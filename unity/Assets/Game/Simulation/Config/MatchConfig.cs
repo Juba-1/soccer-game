@@ -569,8 +569,11 @@ namespace Game.Simulation.Config
         /// <summary>الدائرة تنزل قدام المستلم (باتجاه مرمى الخصم) بهالمسافة.</summary>
         public Fixed KillerLandingAhead;
         public Fixed KillerCircleRadius;
-        /// <summary>نافذة التوقيت قبل ما توصل الكرة (عمود الضوء الأخضر).</summary>
-        public Fixed KillerTimingWindow;
+        /// <summary>
+        /// نافذة التوقيت (عمود الضوء الأخضر): الكرة نازلة وتحت هالارتفاع. مع طيران 1.5 ث
+        /// الكرة تنزل بـ15 م/ث، فمن 2.2 م للأرض = ~8 إطارات (GDD §7).
+        /// </summary>
+        public Fixed KillerVolleyHeight;
         public Fixed KillerShotSpeed;
         public Fixed KillerShotLift;
 
@@ -598,7 +601,7 @@ namespace Game.Simulation.Config
             KillerFlightTime = Fixed.FromRatio(3, 2),
             KillerLandingAhead = Fixed.FromInt(3),
             KillerCircleRadius = Fixed.FromRatio(3, 2),
-            KillerTimingWindow = Fixed.FromRatio(8, 60),
+            KillerVolleyHeight = Fixed.FromRatio(11, 5),
             KillerShotSpeed = Fixed.FromInt(44),
             KillerShotLift = Fixed.FromInt(2),
             SpecialHitStop = Fixed.FromRatio(10, 60),
@@ -725,6 +728,10 @@ namespace Game.Simulation.Config
         public Fixed MarkedDistance, MarkedPenalty;
         /// <summary>لاعب خصم أقرب من كذا لطريق التسديدة = مسكّرة.</summary>
         public Fixed ShotLaneClearance;
+        /// <summary>الضربة القاتلة: الدائرة لازم تكون أقرب من كذا للمرمى (مدى القاتلة، مختبر التسديد)، وما فيه خصم أقرب من SafeRadius لها.</summary>
+        public Fixed KillerMaxDistance, KillerSafeRadius;
+        /// <summary>المستلم يوقف لما يصير أقرب من كذا لمركز الدائرة.</summary>
+        public Fixed CircleStopRadius;
         /// <summary>يمرر لزميل أقرب للضوء منه بكذا على الأقل (بدل ما يلحقه بنفسه).</summary>
         public Fixed SpotlightPassMargin;
         /// <summary>يستخدم القوة لما العداد فوق هالنسبة وهو قريب من المرمى بهالمسافة.</summary>
@@ -755,15 +762,18 @@ namespace Game.Simulation.Config
             MarkedPenalty = Fixed.FromInt(6),
             ShotLaneClearance = Fixed.One,
             SpotlightPassMargin = Fixed.FromInt(5),
+            KillerMaxDistance = Fixed.FromInt(20),
+            KillerSafeRadius = Fixed.FromInt(4),
+            CircleStopRadius = Fixed.FromRatio(3, 10),
             PowerMeterFraction = Fixed.FromRatio(6, 10),
             PowerRange = Fixed.FromInt(20),
             // رد الفعل من 300 لين 120 ملّي ثانية (GDD §10). حتى الخبير ما يتعدى إنسان محترف.
             Levels = new[]
             {
-                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(18, 60), ReactionJitter = Fixed.FromRatio(6, 60), AimError = Fixed.FromRatio(1, 2),    PerfectReleaseChance = Fixed.FromRatio(1, 10),   CounterChance = Fixed.FromRatio(2, 10),   ShootRange = Fixed.FromInt(17), PassAdvantage = Fixed.FromInt(6) },
-                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(14, 60), ReactionJitter = Fixed.FromRatio(4, 60), AimError = Fixed.FromRatio(35, 100), PerfectReleaseChance = Fixed.FromRatio(3, 10),   CounterChance = Fixed.FromRatio(5, 10),   ShootRange = Fixed.FromInt(15), PassAdvantage = Fixed.FromInt(5) },
-                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(10, 60), ReactionJitter = Fixed.FromRatio(3, 60), AimError = Fixed.FromRatio(2, 10),   PerfectReleaseChance = Fixed.FromRatio(55, 100), CounterChance = Fixed.FromRatio(8, 10),   ShootRange = Fixed.FromInt(13), PassAdvantage = Fixed.FromInt(4) },
-                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(7, 60),  ReactionJitter = Fixed.FromRatio(2, 60), AimError = Fixed.FromRatio(1, 10),   PerfectReleaseChance = Fixed.FromRatio(75, 100), CounterChance = Fixed.FromRatio(95, 100), ShootRange = Fixed.FromInt(12), PassAdvantage = Fixed.FromInt(3) },
+                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(18, 60), ReactionJitter = Fixed.FromRatio(6, 60), AimError = Fixed.FromRatio(1, 2),    PerfectReleaseChance = Fixed.FromRatio(1, 10),   CounterChance = Fixed.FromRatio(2, 10),   ShootRange = Fixed.FromInt(17), PassAdvantage = Fixed.FromInt(6), KillerTimingError = Fixed.FromRatio(14, 60), SavesForKiller = false },
+                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(14, 60), ReactionJitter = Fixed.FromRatio(4, 60), AimError = Fixed.FromRatio(35, 100), PerfectReleaseChance = Fixed.FromRatio(3, 10),   CounterChance = Fixed.FromRatio(5, 10),   ShootRange = Fixed.FromInt(15), PassAdvantage = Fixed.FromInt(5), KillerTimingError = Fixed.FromRatio(10, 60), SavesForKiller = true },
+                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(10, 60), ReactionJitter = Fixed.FromRatio(3, 60), AimError = Fixed.FromRatio(2, 10),   PerfectReleaseChance = Fixed.FromRatio(55, 100), CounterChance = Fixed.FromRatio(8, 10),   ShootRange = Fixed.FromInt(13), PassAdvantage = Fixed.FromInt(4), KillerTimingError = Fixed.FromRatio(6, 60), SavesForKiller = true },
+                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(7, 60),  ReactionJitter = Fixed.FromRatio(2, 60), AimError = Fixed.FromRatio(1, 10),   PerfectReleaseChance = Fixed.FromRatio(75, 100), CounterChance = Fixed.FromRatio(95, 100), ShootRange = Fixed.FromInt(12), PassAdvantage = Fixed.FromInt(3), KillerTimingError = Fixed.FromRatio(3, 60), SavesForKiller = true },
             },
         };
     }
@@ -786,5 +796,9 @@ namespace Game.Simulation.Config
         public Fixed ShootRange;
         /// <summary>يمرر لو الزميل أقرب للمرمى منه بكذا على الأقل.</summary>
         public Fixed PassAdvantage;
+        /// <summary>أقصى تأخير في ضغطة اللمسة القاتلة بعد ظهور العمود (النافذة ~9 إطارات: أكبر منها = يفوّت أحياناً).</summary>
+        public Fixed KillerTimingError;
+        /// <summary>يجمع العداد للضربة القاتلة وما يصرفه على التقوية (قرار أذكى من الصرف أول بأول).</summary>
+        public bool SavesForKiller;
     }
 }

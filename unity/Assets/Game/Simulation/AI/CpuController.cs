@@ -22,7 +22,7 @@ namespace Game.Simulation.AI
     /// </summary>
     public sealed class CpuController
     {
-        private enum Plan : byte { None, Kickoff, Shoot, Pass, Clear, Dribble, ChaseSpotlight, Counter, Press, Tackle, Chase, CutPassLane, Switch }
+        private enum Plan : byte { None, Kickoff, Shoot, Pass, Clear, Killer, CutKiller, Dribble, ChaseSpotlight, Counter, Press, Tackle, Chase, CutPassLane, Switch }
 
         private readonly MatchConfig _config;
         private readonly int _controller;
@@ -41,6 +41,7 @@ namespace Game.Simulation.AI
         private FixedVector2 _lockedStick;
         private int _stickLockedUntilTick = MatchState.Never;
         private InputButtons _lastButtons;
+        private int _volleyAtTick = MatchState.Never; // متى يضغط اللمسة القاتلة (توقيت إنسان بخطأ حسب المستوى)
         private PlayerInput _last;
 
         public CpuController(MatchConfig config, int controller, CpuLevel level, ulong seed)
@@ -95,6 +96,11 @@ namespace Game.Simulation.AI
             if (ball.CarrierIndex == me)
             {
                 ThinkWithBall(state, me);
+                return;
+            }
+            if (state.Specials.KillerActive && state.Specials.KillerTeam != _team)
+            {
+                _plan = Plan.CutKiller; // ضربة قاتلة للخصم: أسبق المستلم للدائرة
                 return;
             }
 
@@ -158,6 +164,13 @@ namespace Game.Simulation.AI
                 }
                 _plan = Plan.ChaseSpotlight;
                 return;
+            }
+
+            // العداد ممتلئ: ضربة قاتلة لزميل دائرته في مدى التسديد وما حولها خصوم
+            if (KillerKickSystem.IsReady(state, _config, _team))
+            {
+                int receiver = KillerTarget(state, me);
+                if (receiver >= 0) { _plan = Plan.Killer; _passTarget = receiver; return; }
             }
 
             Fixed goalDist = Dist(p.Position, goal);
@@ -235,6 +248,9 @@ namespace Game.Simulation.AI
                 }
                 return Stick(_lockedStick, _holding);
             }
+            if (KillerKickSystem.IsReceiver(state, me)) return KillerVolley(state, me);
+            _volleyAtTick = MatchState.Never;
+
             // بعد الإفلات: العصا تبقى على الاتجاه لين تطلع الكرة (التمريرة تتوجه بالعصا لحظة خروجها)
             if (state.Tick <= _stickLockedUntilTick) return Stick(_lockedStick, InputButtons.None);
 
@@ -253,6 +269,14 @@ namespace Game.Simulation.AI
                     bool lob = !LaneOpen(state, p.Position, m.Position);
                     int hold = lob ? _config.TicksFor(_config.Kick.LobPassStartup) + 1 : 1;
                     return Press(state, InputButtons.Pass, hold, Toward(p.Position, m.Position + m.Velocity * _config.Ai.Cpu.PassLead));
+
+                case Plan.Killer:
+                    if (state.Ball.CarrierIndex != me || _passTarget < 0) break;
+                    return Press(state, InputButtons.Pass | InputButtons.Turbo, 1, Toward(p.Position, state.Players[_passTarget].Position));
+
+                case Plan.CutKiller:
+                    if (!state.Specials.KillerActive) break;
+                    return Stick(Toward(p.Position, state.Specials.KillerSpot), InputButtons.Turbo);
 
                 case Plan.Clear:
                     if (state.Ball.CarrierIndex != me) break;
@@ -362,6 +386,49 @@ namespace Game.Simulation.AI
             FixedVector2 target = c.Position + (ownGoal - c.Position).Normalized * _config.Ai.Cpu.PressGoalSide;
             bool far = Dist(p.Position, c.Position) > _config.Ai.Cpu.PressTurboDistance;
             return Stick(Toward(p.Position, target), far ? InputButtons.Turbo : InputButtons.None);
+        }
+
+        /// <summary>
+        /// المستلم في ضربة قاتلة: يروح للدائرة ويوقف فيها، ولما يظهر العمود يضغط بعد تأخير عشوائي حسب المستوى
+        /// (الخبير شبه مثالي، السهل يفوّت كثير)، والعصا للزاوية البعيدة عن الحارس.
+        /// </summary>
+        private PlayerInput KillerVolley(MatchState state, int me)
+        {
+            var p = state.Players[me];
+            if (KillerKickSystem.InTimingWindow(state, _config))
+            {
+                if (_volleyAtTick == MatchState.Never) _volleyAtTick = state.Tick + _rng.NextInt(_config.TicksFor(_level.KillerTimingError) + 1);
+                if (state.Tick >= _volleyAtTick)
+                {
+                    int keeper = NearestOpponent(state, PitchRules.OpponentGoalCenter(state, _config, _team), includeKeeper: true);
+                    Fixed side = keeper >= 0 && state.Players[keeper].Position.Y > Fixed.Zero ? -Fixed.One : Fixed.One;
+                    return Press(state, InputButtons.Shoot, 1, new FixedVector2(Fixed.Zero, side * _config.Ai.Cpu.CornerAim));
+                }
+            }
+            return Steering.Seek(p.Position, state.Specials.KillerSpot, _config.Ai.Cpu.CircleStopRadius, Fixed.One, InputButtons.None);
+        }
+
+        /// <summary>أفضل مستلم للضربة القاتلة: دائرته أقرب للمرمى، في مداها، وما حولها خصوم، والتوجيه يختاره. -1 لو ما فيه.</summary>
+        private int KillerTarget(MatchState state, int me)
+        {
+            var cpu = _config.Ai.Cpu;
+            FixedVector2 goal = PitchRules.OpponentGoalCenter(state, _config, _team);
+            FixedVector2 from = state.Players[me].Position;
+            int best = -1;
+            Fixed bestDist = Fixed.Zero;
+            for (int j = 0; j < state.Players.Length; j++)
+            {
+                var m = state.Players[j];
+                if (j == me || m.Team != _team || m.IsGoalkeeper) continue;
+                FixedVector2 spot = m.Position + (goal - m.Position).Normalized * _config.Specials.KillerLandingAhead;
+                Fixed d = Dist(spot, goal);
+                if (d > cpu.KillerMaxDistance) continue;
+                int opp = NearestOpponent(state, spot, includeKeeper: false);
+                if (opp >= 0 && Dist(state.Players[opp].Position, spot) < cpu.KillerSafeRadius) continue;
+                if (KickSystem.FindPassTarget(state, _config, me, Toward(from, m.Position), _config.Kick.PassConeHalfAngleDegrees) != j) continue;
+                if (best < 0 || d < bestDist) { best = j; bestDist = d; }
+            }
+            return best;
         }
 
         /// <summary>حارس الخصم ماسك الكرة: أقف في نص الطريق بينه وبين أقرب زميل له (اللي بيمرر له غالباً).</summary>
@@ -488,6 +555,7 @@ namespace Game.Simulation.AI
         private bool WantsPower(MatchState state, int me)
         {
             var cpu = _config.Ai.Cpu;
+            if (_level.SavesForKiller) return false; // يجمع العداد للضربة القاتلة بدل ما يصرفه قطعة قطعة (نصيحة دليل الأصلية)
             if (state.Meter[_team] < _config.Scoring.MeterMax * cpu.PowerMeterFraction) return false;
             return Dist(state.Players[me].Position, PitchRules.OpponentGoalCenter(state, _config, _team)) <= cpu.PowerRange;
         }

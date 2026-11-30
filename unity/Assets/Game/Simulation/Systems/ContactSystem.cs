@@ -59,7 +59,7 @@ namespace Game.Simulation.Systems
         private static void TryStart(MatchState state, MatchConfig config, int i)
         {
             int c = PitchRules.ControllerOf(state, i);
-            if (c < 0) return;
+            if (c < 0 || KillerKickSystem.IsReceiver(state, i)) return;
             bool carrying = state.Ball.CarrierIndex == i;
             if (carrying)
             {

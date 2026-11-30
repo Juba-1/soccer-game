@@ -25,7 +25,7 @@ namespace Game.Simulation.Systems
 
                 if (!PitchRules.IsLive(state)) continue;
                 int current = state.ControlledPlayer[c];
-                if (state.Ball.CarrierIndex == current) continue;
+                if (state.Ball.CarrierIndex == current || KillerKickSystem.IsReceiver(state, current)) continue;
 
                 // الكرة جاية لك: الضغطة تنحجز لمسة أولى بدل التبديل
                 if (BallComingTo(state, config, current))

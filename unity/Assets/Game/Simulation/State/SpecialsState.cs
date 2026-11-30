@@ -23,8 +23,6 @@ namespace Game.Simulation.State
         public int KillerReceiver;
         /// <summary>مكان الدائرة اللي تنزل فيها الكرة.</summary>
         public FixedVector2 KillerSpot;
-        /// <summary>الخطوة اللي توصل فيها الكرة للدائرة (نهاية نافذة التوقيت).</summary>
-        public int KillerLandTick;
 
         public static SpecialsState None => new SpecialsState
         {
@@ -32,7 +30,6 @@ namespace Game.Simulation.State
             SpotlightEndTick = MatchState.Never,
             KillerTeam = NoTeam,
             KillerReceiver = BallState.NoCarrier,
-            KillerLandTick = MatchState.Never,
         };
 
         public bool SpotlightActive => SpotlightTeam != NoTeam;
@@ -47,7 +44,6 @@ namespace Game.Simulation.State
             h.Add(KillerTeam);
             h.Add(KillerReceiver);
             h.Add(KillerSpot);
-            h.Add(KillerLandTick);
         }
     }
 }

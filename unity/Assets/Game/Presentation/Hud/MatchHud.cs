@@ -95,6 +95,9 @@ namespace Game.Presentation.Hud
                 // الأزرق يتعبى من النص لليسار، والأحمر من النص لليمين
                 float fx = team == 0 ? x + barW * (1f - fill) : x;
                 DrawRect(new Rect(fx, top, barW * fill, barH), fill >= 1f ? MeterFullColor : TeamColors[team]);
+                // عداد ممتلئ: تنبيه للفريقين (GDD §7) يومض
+                if (KillerKickSystem.IsReady(state, config, team) && (Time.unscaledTime * 3f) % 1f < 0.6f)
+                    DrawShadowed(new Rect(x, top + barH + 30f, barW, 24f), "KILLER KICK READY", _info);
 
                 int age = state.Tick - state.LastAwardTick[team];
                 if (state.LastAwardTick[team] != MatchState.Never && age >= 0 && age < config.TicksPerSecond * 2)

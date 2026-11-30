@@ -27,6 +27,7 @@ namespace Game.Simulation.Systems
                 if (state.Tick < state.Players[i].PickupLockUntilTick) continue; // اللي ركلها للتو
                 if (!CanPickUp(state.Players[i].Action)) continue;
                 if (GoalkeeperSystem.HandlesIncomingBall(state, config, i)) continue;
+                if (KillerKickSystem.IsReceiver(state, i)) continue; // ينتظر اللمسة في الهوا
                 Fixed distSq = (state.Players[i].Position - ball.Position).SqrMagnitude;
                 if (distSq > pickupSq) continue;
                 if (best == BallState.NoCarrier || distSq < bestSq)

@@ -39,6 +39,7 @@ internal static class BotMatch
             var previous = new PlayerAction[sim.State.Players.Length];
             int lastSpecial = BallState.SpecialNone;
             bool lastSpotlight = false;
+            bool lastKiller = false;
             var lastPhase = sim.State.Phase;
 
             while (sim.State.Phase != MatchPhase.FullTime)
@@ -50,10 +51,18 @@ internal static class BotMatch
                 var s = sim.State;
                 if (s.Specials.SpotlightActive && !lastSpotlight) teamStats[s.Specials.SpotlightTeam].Spotlights++;
                 lastSpotlight = s.Specials.SpotlightActive;
+                if (s.Specials.KillerActive && !lastKiller) teamStats[s.Specials.KillerTeam].Killers++;
+                lastKiller = s.Specials.KillerActive;
                 if (s.Ball.SpecialShot != BallState.SpecialNone && lastSpecial == BallState.SpecialNone && s.Ball.LastKicker >= 0)
-                    teamStats[s.Players[s.Ball.LastKicker].Team].SpecialShots++;
+                {
+                    var t = teamStats[s.Players[s.Ball.LastKicker].Team];
+                    if (s.Ball.SpecialShot == BallState.SpecialKiller) t.KillerShots++; else t.SpotlightShots++;
+                }
                 if (s.Phase == MatchPhase.GoalScored && lastPhase != MatchPhase.GoalScored && s.Ball.SpecialShot != BallState.SpecialNone && s.Ball.LastKicker >= 0)
-                    teamStats[s.Players[s.Ball.LastKicker].Team].SpecialGoals++;
+                {
+                    var t = teamStats[s.Players[s.Ball.LastKicker].Team];
+                    if (s.Ball.SpecialShot == BallState.SpecialKiller) t.KillerGoals++; else t.SpotlightGoals++;
+                }
                 lastPhase = s.Phase;
                 lastSpecial = s.Ball.SpecialShot;
                 if (s.Phase != MatchPhase.Playing) continue;
@@ -79,18 +88,18 @@ internal static class BotMatch
 
         double total = a.PossessionTicks + b.PossessionTicks;
         Console.WriteLine($"{matches} matches, {halfSeconds}s halves, {playingTicks / 3600.0:F0} min of play");
-        Console.WriteLine($"{"",-8}{"wins",6}{"goals",7}{"shots",7}{"passes",8}{"hits",6}{"poss%",7}{"lights",8}{"special",9}{"sp.goal",9}");
+        Console.WriteLine($"{"",-8}{"wins",6}{"goals",7}{"shots",7}{"passes",8}{"hits",6}{"poss%",7}{"lights",8}{"l.shot",8}{"l.goal",8}{"killer",8}{"k.shot",8}{"k.goal",8}");
         Print($"A {levelA}", a, total);
         Print($"B {levelB}", b, total);
         return 0;
     }
 
     private static void Print(string name, Side s, double totalPossession) =>
-        Console.WriteLine($"{name,-8}{s.Wins,6}{s.Goals,7}{s.Shots,7}{s.Passes,8}{s.Hits,6}{100 * s.PossessionTicks / Math.Max(1, totalPossession),7:F0}{s.Spotlights,8}{s.SpecialShots,9}{s.SpecialGoals,9}");
+        Console.WriteLine($"{name,-8}{s.Wins,6}{s.Goals,7}{s.Shots,7}{s.Passes,8}{s.Hits,6}{100 * s.PossessionTicks / Math.Max(1, totalPossession),7:F0}{s.Spotlights,8}{s.SpotlightShots,8}{s.SpotlightGoals,8}{s.Killers,8}{s.KillerShots,8}{s.KillerGoals,8}");
 
     private sealed class Side
     {
-        public int Wins, Goals, Shots, Passes, Hits, Spotlights, SpecialShots, SpecialGoals;
+        public int Wins, Goals, Shots, Passes, Hits, Spotlights, SpotlightShots, SpotlightGoals, Killers, KillerShots, KillerGoals;
         public long PossessionTicks;
     }
 }

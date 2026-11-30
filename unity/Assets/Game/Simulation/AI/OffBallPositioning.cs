@@ -36,8 +36,11 @@ namespace Game.Simulation.AI
             int team = state.Players[player].Team;
             int owner = PossessingTeam(state);
             FixedVector2 target;
+            // ضربة قاتلة للخصم: أقرب مدافع بدون يد يركض للدائرة يقطعها
+            if (state.Specials.KillerActive && state.Specials.KillerTeam != team && NearestFreeTo(state, team, state.Specials.KillerSpot) == player)
+                target = state.Specials.KillerSpot;
             // الضوء: أقرب زميل بدون يد يروح له (يستقبل فيه ويسدد)، وأقرب مدافع بدون يد يقف فيه (يسكره)
-            if (state.Specials.SpotlightActive && NearestFreeTo(state, team, state.Specials.SpotlightPosition) == player)
+            else if (state.Specials.SpotlightActive && NearestFreeTo(state, team, state.Specials.SpotlightPosition) == player)
                 target = SpotlightIntercept(state, config, player);
             else if (owner == team) target = SupportSpot(state, config, player);
             else if (owner >= 0) target = DefendSpot(state, config, player);

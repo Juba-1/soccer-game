@@ -1,5 +1,6 @@
 using Game.Simulation.Config;
 using Game.Simulation.State;
+using Game.Simulation.Systems;
 using UnityEngine;
 
 namespace Game.Presentation.View
@@ -33,6 +34,12 @@ namespace Game.Presentation.View
         private readonly Transform _spotlight;
         private readonly Transform _spotlightEmblem;
         private readonly Renderer _spotlightRenderer;
+        private readonly Transform _killerCircle;
+        private readonly Transform _killerBeam;
+        private readonly MatchConfig _config;
+        private static readonly Color KillerCircleColor = new Color(0.3f, 1f, 0.35f);
+        private static readonly Color KillerBeamColor = new Color(0.55f, 1f, 0.55f);
+        private const float KillerBeamHeight = 6f;
         private static readonly Color[] SpotlightColors = { new Color(0.55f, 0.75f, 1f), new Color(1f, 0.65f, 0.55f) };
 
         public MatchView(MatchConfig config, MatchState initial)
@@ -71,6 +78,14 @@ namespace Game.Presentation.View
                     .localRotation = Quaternion.Euler(0f, arm * 60f, 0f);
             _spotlight.gameObject.SetActive(false);
 
+            // الضربة القاتلة: دائرة خضراء على الأرض، وعمود ضوء أخضر لما تفتح نافذة اللمسة
+            _config = config;
+            float circle = config.Specials.KillerCircleRadius.ToFloat() * 2f;
+            _killerCircle = CreateShape(PrototypeShapes.Kind.Cylinder, "KillerCircle", new Vector3(circle, 0.015f, circle), KillerCircleColor);
+            _killerBeam = CreateShape(PrototypeShapes.Kind.Cylinder, "KillerBeam", new Vector3(circle * 0.35f, KillerBeamHeight * 0.5f, circle * 0.35f), KillerBeamColor);
+            _killerCircle.gameObject.SetActive(false);
+            _killerBeam.gameObject.SetActive(false);
+
             _controlMarkers = new Transform[initial.ControlledPlayer.Length];
             for (int c = 0; c < _controlMarkers.Length; c++)
                 _controlMarkers[c] = CreateShape(PrototypeShapes.Kind.Cylinder, $"ControlMarker{c}", new Vector3(radius * 3f, 0.02f, radius * 3f), ControlledMarkerColor);
@@ -97,6 +112,7 @@ namespace Game.Presentation.View
             _ball.position = ballPos + Vector3.up * _ballRadius;
 
             DrawSpotlight(previous, current, alpha);
+            DrawKillerCircle(current);
 
             for (int c = 0; c < _controlMarkers.Length; c++)
             {
@@ -104,6 +120,18 @@ namespace Game.Presentation.View
                 Vector3 under = _players[idx].position;
                 _controlMarkers[c].position = new Vector3(under.x, 0.02f, under.z);
             }
+        }
+
+        private void DrawKillerCircle(MatchState current)
+        {
+            var s = current.Specials;
+            _killerCircle.gameObject.SetActive(s.KillerActive);
+            bool beam = KillerKickSystem.InTimingWindow(current, _config);
+            _killerBeam.gameObject.SetActive(beam);
+            if (!s.KillerActive) return;
+            Vector3 spot = WorldSpace.ToWorld(s.KillerSpot);
+            _killerCircle.position = new Vector3(spot.x, 0.025f, spot.z);
+            if (beam) _killerBeam.position = new Vector3(spot.x, KillerBeamHeight * 0.5f, spot.z);
         }
 
         private void DrawSpotlight(MatchState previous, MatchState current, float alpha)
