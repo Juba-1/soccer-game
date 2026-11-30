@@ -48,6 +48,9 @@ namespace Game.Simulation.Systems
                     p.Facing = FixedMath.RotateTowards(p.Facing, stick.Normalized, maxTurn);
                 }
 
+                // الحارس الماسك يلف يوجه تمريرته بس، ما يمشي بالكرة (D-046)
+                if (carrying && p.IsGoalkeeper) stick = FixedVector2.Zero;
+
                 Fixed topSpeed = turbo ? move.TurboSpeed : move.RunSpeed;
                 if (carrying) topSpeed = topSpeed * move.CarrySpeedFactor;
                 if (p.Powered) topSpeed = topSpeed * config.Scoring.PowerSpeedFactor;

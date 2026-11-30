@@ -22,7 +22,7 @@ namespace Game.Simulation.AI
     /// </summary>
     public sealed class CpuController
     {
-        private enum Plan : byte { None, Kickoff, Shoot, Pass, Dribble, Counter, Press, Tackle, Chase, CutPassLane, Switch }
+        private enum Plan : byte { None, Kickoff, Shoot, Pass, Clear, Dribble, Counter, Press, Tackle, Chase, CutPassLane, Switch }
 
         private readonly MatchConfig _config;
         private readonly int _controller;
@@ -124,6 +124,13 @@ namespace Game.Simulation.AI
         {
             var cpu = _config.Ai.Cpu;
             var p = state.Players[me];
+            if (p.IsGoalkeeper)
+            {
+                // الحارس الماسك: يمرر لأفضل زميل (أرضية لو الخط مفتوح، عالية لو لا)، وإلا يشتت
+                _passTarget = BestPass(state, me, mustBeOpen: false);
+                _plan = _passTarget >= 0 ? Plan.Pass : Plan.Clear;
+                return;
+            }
             FixedVector2 goal = PitchRules.OpponentGoalCenter(state, _config, _team);
             int nearest = NearestOpponent(state, p.Position, includeKeeper: false);
             Fixed pressure = nearest >= 0 ? Dist(state.Players[nearest].Position, p.Position) : Fixed.FromInt(99);
@@ -229,6 +236,10 @@ namespace Game.Simulation.AI
                     bool lob = !LaneOpen(state, p.Position, m.Position);
                     int hold = lob ? _config.TicksFor(_config.Kick.LobPassStartup) + 1 : 1;
                     return Press(state, InputButtons.Pass, hold, Toward(p.Position, m.Position + m.Velocity * _config.Ai.Cpu.PassLead));
+
+                case Plan.Clear:
+                    if (state.Ball.CarrierIndex != me) break;
+                    return Press(state, InputButtons.Shoot, 1, FixedVector2.Zero); // العصا في النص = لنص ملعب الخصم
 
                 case Plan.Counter:
                     if (state.Ball.CarrierIndex != me) break;

@@ -63,6 +63,7 @@ namespace Game.Simulation.Systems
             bool carrying = state.Ball.CarrierIndex == i;
             if (carrying)
             {
+                if (state.Players[i].IsGoalkeeper) return; // الحارس الماسك يمرر أو يشتت بس (D-046)
                 // التسديد مع الكرة لـKickSystem؛ هنا القفزة واللفّة بس
                 if (Begin(state, config, i, c, InputButtons.Deke, PlayerAction.Deke)) return;
                 Begin(state, config, i, c, InputButtons.Protect, PlayerAction.Protect);

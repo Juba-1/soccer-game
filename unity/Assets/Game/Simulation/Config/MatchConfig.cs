@@ -488,8 +488,15 @@ namespace Game.Simulation.Config
         public Fixed ArmorMax, ArmorCostChargedShot, ArmorRegenPerSecond;
         /// <summary>أقل نسبة من المدى والإمساك لما الدرع صفر.</summary>
         public Fixed MinArmorFactor;
-        /// <summary>بعد كم يمرر الحارس الكرة اللي مسكها.</summary>
+        /// <summary>بعد كم يمرر الحارس الآلي الكرة اللي مسكها (لو فريقه ما عليه يد).</summary>
         public Fixed DistributeDelay;
+        /// <summary>
+        /// الحارس الماسك الكرة تحت يد اللاعب (D-046): لو ما مرر ولا شتت خلال هالمدة، يمرر آلياً.
+        /// أقل من حماية المسك، فما فيه تضييع وقت ولا ضربة على حارس ماسك.
+        /// </summary>
+        public Fixed ManualHoldLimit;
+        /// <summary>سرعة الكرة لفوق مع تشتيت الحارس (زر التسديد): كرة طويلة عالية تبعد الخطر.</summary>
+        public Fixed ClearanceLift;
         /// <summary>الحارس الماسك الكرة ما ينضرب خلال هذي المدة (GDD §2).</summary>
         public Fixed HoldProtection;
         /// <summary>زميل خصمه أبعد من كذا عنه = مكشوف (الحارس يفضله في التمرير).</summary>
@@ -522,6 +529,8 @@ namespace Game.Simulation.Config
             ArmorRegenPerSecond = Fixed.FromInt(5),
             MinArmorFactor = Fixed.FromRatio(3, 5),
             DistributeDelay = Fixed.One,
+            ManualHoldLimit = Fixed.FromInt(4),
+            ClearanceLift = Fixed.FromInt(7),
             HoldProtection = Fixed.FromInt(5),
             OpenMateDistance = Fixed.FromInt(3),
         };

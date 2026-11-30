@@ -141,30 +141,93 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
-        public void KeeperDistributesToATeammate_AfterOneSecond()
+        public void KeeperOfATeamWithNoController_DistributesByItself_AfterOneSecond()
         {
-            var sim = WithKeeperInGoal();
-            Shoot(sim, 18, 0, Fixed.Zero, 20);
-            RunUntilResolved(sim);
-            Assert.AreEqual(Keeper, sim.State.Ball.CarrierIndex);
-            for (int t = 0; t < 59; t++) sim.Step(new FrameInput());
-            Assert.AreEqual(Keeper, sim.State.Ball.CarrierIndex, "still holding before 1 s");
-            for (int t = 0; t < 90 && !(sim.State.Ball.IsCarried && sim.State.Ball.CarrierIndex != Keeper); t++) sim.Step(new FrameInput());
-            Assert.AreEqual(1, sim.State.Players[sim.State.Ball.CarrierIndex].Team, "a teammate received it");
-        }
-
-        [Test]
-        public void KeeperPickingUpALooseBall_StaysAutomatic_AndDistributes()
-        {
-            var sim = WithKeeperInGoal();
-            int humanPlayer = sim.State.ControlledPlayer[1];
-            // كرة بطيئة (مو تسديدة) توصل للحارس: يلتقطها التقاط عادي
+            // يد وحدة بس (للفريق 0)، فحارس الفريق 1 آلي بالكامل
+            var config = Game.Simulation.Config.MatchConfig.CreateDefault();
+            config.Teams.ControllerCount = 1;
+            config.Ai.OffBallMovement = false;
+            var sim = new MatchSimulation(config, Seed);
+            sim.State.Phase = MatchPhase.Playing;
+            sim.State.Ball = new BallState { CarrierIndex = BallState.NoCarrier, IntendedReceiver = BallState.NoCarrier, LastKicker = BallState.NoCarrier };
+            sim.State.Players[Keeper].Position = new FixedVector2(Fixed.FromRatio(288, 10), Fixed.Zero);
             sim.State.Ball.Position = sim.State.Players[Keeper].Position + new FixedVector2(-Fixed.FromRatio(1, 2), Fixed.Zero);
             sim.Step(new FrameInput());
             Assert.AreEqual(Keeper, sim.State.Ball.CarrierIndex);
-            Assert.AreEqual(humanPlayer, sim.State.ControlledPlayer[1], "the keeper never takes the controller (D-040)");
-            for (int t = 0; t < 150 && sim.State.Ball.CarrierIndex == Keeper; t++) sim.Step(new FrameInput());
-            Assert.AreNotEqual(Keeper, sim.State.Ball.CarrierIndex, "the automatic keeper distributes");
+            for (int t = 0; t < 58; t++) sim.Step(new FrameInput());
+            Assert.AreEqual(Keeper, sim.State.Ball.CarrierIndex, "still holding before 1 s");
+            for (int t = 0; t < 4; t++) sim.Step(new FrameInput());
+            Assert.IsFalse(sim.State.Ball.IsCarried, "released at 1 s");
+            Assert.AreEqual(1, sim.State.Players[sim.State.Ball.IntendedReceiver].Team, "to a teammate");
+        }
+
+        /// <summary>الحارس يمسك كرة بطيئة واليد 1 (فريقه) تنتقل له.</summary>
+        private static MatchSimulation KeeperHoldingBall()
+        {
+            var sim = WithKeeperInGoal();
+            sim.State.Ball.Position = sim.State.Players[Keeper].Position + new FixedVector2(-Fixed.FromRatio(1, 2), Fixed.Zero);
+            sim.Step(new FrameInput());
+            Assert.AreEqual(Keeper, sim.State.Ball.CarrierIndex);
+            return sim;
+        }
+
+        private static FrameInput Controller1(sbyte x, sbyte y, InputButtons buttons = InputButtons.None)
+        {
+            var input = new FrameInput();
+            input[1] = new PlayerInput(x, y, buttons);
+            return input;
+        }
+
+        [Test]
+        public void KeeperWithTheBall_IsControlledByThePlayer_AndCannotWalkWithIt()
+        {
+            var sim = KeeperHoldingBall();
+            Assert.AreEqual(Keeper, sim.State.ControlledPlayer[1], "the player directs the keeper's pass (D-046)");
+            var before = sim.State.Players[Keeper].Position;
+            for (int t = 0; t < 30; t++) sim.Step(Controller1(-127, 0, InputButtons.Turbo));
+            Assert.AreEqual(Keeper, sim.State.Ball.CarrierIndex);
+            Assert.Less((sim.State.Players[Keeper].Position - before).Magnitude, Fixed.FromRatio(1, 10), "turns to aim, does not run");
+        }
+
+        [Test]
+        public void KeeperPass_GoesWhereTheStickPoints_AndControlMovesToTheReceiver()
+        {
+            var sim = KeeperHoldingBall();
+            // الزميل 7 فوق (+Y) والزميل 6 تحت: العصا لفوق تختار 7
+            sim.State.Players[7].Position = new FixedVector2(Fixed.FromInt(20), Fixed.FromInt(10));
+            sim.State.Players[6].Position = new FixedVector2(Fixed.FromInt(20), Fixed.FromInt(-10));
+            var aim = (sim.State.Players[7].Position - sim.State.Players[Keeper].Position).Normalized;
+            sbyte ax = (sbyte)(aim.X * 127).FloorToInt(), ay = (sbyte)(aim.Y * 127).FloorToInt();
+            sim.Step(Controller1(ax, ay, InputButtons.Pass));
+            for (int t = 0; t < 8; t++) sim.Step(Controller1(ax, ay));
+            Assert.IsFalse(sim.State.Ball.IsCarried);
+            Assert.AreEqual(7, sim.State.Ball.IntendedReceiver);
+            Assert.AreEqual(7, sim.State.ControlledPlayer[1]);
+        }
+
+        [Test]
+        public void KeeperClearance_KicksHighAndLongTowardTheStick_AndHandsControlBack()
+        {
+            var sim = KeeperHoldingBall();
+            sim.Step(Controller1(-127, 0, InputButtons.Shoot));
+            for (int t = 0; t < 12; t++) sim.Step(Controller1(-127, 0));
+            var ball = sim.State.Ball;
+            Assert.IsFalse(ball.IsCarried);
+            Assert.Less(ball.Velocity.X, -Fixed.FromInt(15), "long clearance up the pitch (toward -X)");
+            Assert.Greater(ball.Height, Fixed.Zero, "lofted");
+            Assert.IsFalse(sim.State.Players[sim.State.ControlledPlayer[1]].IsGoalkeeper, "control returns to an outfield player");
+        }
+
+        [Test]
+        public void KeeperHeldTooLong_PassesAutomatically()
+        {
+            var sim = KeeperHoldingBall();
+            int limit = sim.Config.TicksFor(sim.Config.Goalkeeper.ManualHoldLimit);
+            for (int t = 0; t < limit - 2; t++) sim.Step(new FrameInput());
+            Assert.AreEqual(Keeper, sim.State.Ball.CarrierIndex, "the player still has time");
+            for (int t = 0; t < 4; t++) sim.Step(new FrameInput());
+            Assert.AreNotEqual(Keeper, sim.State.Ball.CarrierIndex, "no time wasting");
+            Assert.IsFalse(sim.State.Players[sim.State.ControlledPlayer[1]].IsGoalkeeper);
         }
 
         [Test]

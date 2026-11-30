@@ -14,7 +14,7 @@ namespace Game.Simulation.Systems
     /// 4. الصد: الكرة ضمن مداه وارتفاعه ← يمسكها لو سرعتها تنمسك، وإلا يصدها بعيد.
     /// 5. التمرير: بعد ما يمسك الكرة بفترة، يمررها لأفضل زميل.
     /// الدرع: كل صدة لتسديدة مشحونة تنقصه، وكل ما قل صار رد فعله أبطأ ومداه وإمساكه أقل. يرجع ببطء.
-    /// الحارس اللي عليه يد لاعب (لاحقاً: التحكم اليدوي) ما يدخل هنا.
+    /// الحارس الماسك الكرة عليه يد اللاعب (D-046): يوجه التمريرة أو يشتت، والنظام هنا يمرر بداله بس لو طوّل.
     /// </summary>
     public static class GoalkeeperSystem
     {
@@ -22,7 +22,15 @@ namespace Game.Simulation.Systems
         {
             for (int k = 0; k < state.Players.Length; k++)
             {
-                if (!state.Players[k].IsGoalkeeper || PitchRules.ControllerOf(state, k) >= 0) continue;
+                if (!state.Players[k].IsGoalkeeper) continue;
+                if (PitchRules.ControllerOf(state, k) >= 0)
+                {
+                    // الحارس الماسك تحت يد اللاعب: لو طوّل، يمرر آلياً (D-046)
+                    if (PitchRules.IsLive(state) && state.Ball.CarrierIndex == k &&
+                        state.Tick - state.Ball.CarrierSinceTick >= config.TicksFor(config.Goalkeeper.ManualHoldLimit))
+                        Distribute(state, config, k);
+                    continue;
+                }
                 AdvanceDive(state, config, k);
                 if (!PitchRules.IsLive(state)) continue;
 
@@ -180,7 +188,8 @@ namespace Game.Simulation.Systems
             var gk = config.Goalkeeper;
             Calm(state, config, k);
             if (state.Players[k].Action != PlayerAction.None) return;
-            if (state.Tick - state.Ball.CarrierSinceTick < config.TicksFor(gk.DistributeDelay)) return;
+            bool controlled = PitchRules.ControllerOf(state, k) >= 0; // اللاعب طوّل: نمرر بداله فوراً
+            if (!controlled && state.Tick - state.Ball.CarrierSinceTick < config.TicksFor(gk.DistributeDelay)) return;
 
             int team = state.Players[k].Team;
             int best = -1, bestOpen = -1;

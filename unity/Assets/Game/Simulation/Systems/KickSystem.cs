@@ -147,7 +147,7 @@ namespace Game.Simulation.Systems
                 if (dir == FixedVector2.Zero) dir = aim;
             }
             Release(state, config, i, dir * k.GroundPassSpeed, Fixed.Zero, config.TicksFor(k.GroundPassRecovery));
-            GiveControlToReceiver(state, i, mate);
+            GiveControlToReceiver(state, config, i, mate);
         }
 
         /// <summary>تمريرة أرضية فورية لزميل محدد (البداية التلقائية من الوسط).</summary>
@@ -157,7 +157,7 @@ namespace Game.Simulation.Systems
             FixedVector2 dir = (state.Players[mate].Position - state.Ball.Position).Normalized;
             if (dir == FixedVector2.Zero) dir = state.Players[passer].Facing;
             Release(state, config, passer, dir * k.GroundPassSpeed, Fixed.Zero, config.TicksFor(k.GroundPassRecovery));
-            GiveControlToReceiver(state, passer, mate);
+            GiveControlToReceiver(state, config, passer, mate);
         }
 
         private static void FireLob(MatchState state, MatchConfig config, int i, PlayerInput pin)
@@ -177,13 +177,18 @@ namespace Game.Simulation.Systems
             FixedVector2 horizontal = (target - from) / k.LobFlightTime;
             Fixed up = config.Ball.Gravity * k.LobFlightTime / 2;
             Release(state, config, i, horizontal, up, config.TicksFor(k.LobPassRecovery));
-            GiveControlToReceiver(state, i, mate);
+            GiveControlToReceiver(state, config, i, mate);
         }
 
         private static void FireShot(MatchState state, MatchConfig config, int i, int c, PlayerInput pin, Fixed speed, int recovery)
         {
             var k = config.Kick;
             var p = state.Players[i];
+            if (p.IsGoalkeeper)
+            {
+                FireClearance(state, config, i, pin, speed, recovery);
+                return;
+            }
             FixedVector2 goal = PitchRules.OpponentGoalCenter(state, config, p.Team);
             // العصا الجانبية (على عرض الملعب) تختار نقطة على خط المرمى
             Fixed aimY = Fixed.Zero;
@@ -198,6 +203,20 @@ namespace Game.Simulation.Systems
             if (p.Powered) speed = speed * config.Scoring.PowerShotFactor;
             Release(state, config, i, dir * speed, k.ShotLift, recovery);
             state.Ball.LastKickKind = BallState.KickShot;
+        }
+
+        /// <summary>
+        /// تشتيت الحارس (زر التسديد وهو ماسك): كرة عالية طويلة باتجاه العصا، أو لنص ملعب الخصم لو العصا في النص.
+        /// تنحسب تمريرة مو تسديدة (ما تعطي نقاط تسديدة على المرمى).
+        /// </summary>
+        private static void FireClearance(MatchState state, MatchConfig config, int i, PlayerInput pin, Fixed speed, int recovery)
+        {
+            var p = state.Players[i];
+            FixedVector2 dir = pin.HasMove
+                ? pin.MoveVector.Normalized
+                : new FixedVector2(Fixed.FromInt(PitchRules.AttackSign(state, p.Team)), Fixed.Zero);
+            Release(state, config, i, dir * speed, config.Goalkeeper.ClearanceLift, recovery);
+            GiveControlToReceiver(state, config, i, BallState.NoCarrier);
         }
 
         private static void Release(MatchState state, MatchConfig config, int i, FixedVector2 velocity, Fixed up, int recovery)
@@ -221,12 +240,18 @@ namespace Game.Simulation.Systems
         /// التحكم ينتقل للمستلم لحظة التمريرة (مو لما يلتقطها)، عشان تقدر تحركه
         /// وتحجز له لمسة أولى والكرة في الطريق.
         /// </summary>
-        private static void GiveControlToReceiver(MatchState state, int passer, int receiver)
+        private static void GiveControlToReceiver(MatchState state, MatchConfig config, int passer, int receiver)
         {
             state.Ball.IntendedReceiver = receiver >= 0 ? receiver : BallState.NoCarrier;
-            if (receiver < 0) return;
             int c = PitchRules.ControllerOf(state, passer);
-            if (c >= 0) state.ControlledPlayer[c] = receiver;
+            if (c < 0) return;
+            if (receiver >= 0) state.ControlledPlayer[c] = receiver;
+            // الحارس ما يبقى تحت اليد بعد ما تطلع الكرة منه: ترجع اليد لأهم لاعب ميدان
+            else if (state.Players[passer].IsGoalkeeper)
+            {
+                int target = SwitchSystem.SmartTarget(state, config, passer);
+                if (target >= 0) state.ControlledPlayer[c] = target;
+            }
         }
 
         /// <summary>اتجاه العصا لو فيه، وإلا اتجاه الوجه.</summary>
