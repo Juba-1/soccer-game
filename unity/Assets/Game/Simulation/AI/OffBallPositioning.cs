@@ -65,7 +65,7 @@ namespace Game.Simulation.AI
             int team = state.Players[player].Team;
             int attack = PitchRules.AttackSign(state, team);
             FixedVector2 anchor = BallAnchor(state);
-            Fixed formationY = FormationSlot(config, player).Y;
+            Fixed formationY = FormationSlot(state, config, player).Y;
 
             FixedVector2 target;
             if (formationY == Fixed.Zero)
@@ -183,7 +183,7 @@ namespace Game.Simulation.AI
         {
             var pitch = config.Pitch;
             int attack = PitchRules.AttackSign(state, state.Players[player].Team);
-            FixedVector2 slot = FormationSlot(config, player);
+            FixedVector2 slot = FormationSlot(state, config, player);
             return new FixedVector2(
                 slot.X * pitch.HalfLength * attack + state.Ball.Position.X * config.Ai.OffBall.ShapeBallFollow,
                 slot.Y * pitch.HalfWidth);
@@ -228,9 +228,15 @@ namespace Game.Simulation.AI
         private static FixedVector2 BallAnchor(MatchState state) =>
             state.Ball.CarrierIndex >= 0 ? state.Players[state.Ball.CarrierIndex].Position : state.Ball.Position;
 
-        /// <summary>خانة اللاعب في تشكيلة البداية (نسب من نص الطول والعرض، للفريق اللي يهاجم +X).</summary>
-        private static FixedVector2 FormationSlot(MatchConfig config, int player) =>
-            config.Teams.KickoffFormation[player % config.Teams.PlayersPerTeam];
+        /// <summary>
+        /// خانة اللاعب في تشكيلة البداية كنسب من نص الطول والعرض. العرض معكوس للفريق اللي يهاجم -X،
+        /// مثل ResetForKickoff بالضبط (فجناح اليسار يبقى في ممره ما يقطع الملعب).
+        /// </summary>
+        private static FixedVector2 FormationSlot(MatchState state, MatchConfig config, int player)
+        {
+            FixedVector2 f = config.Teams.KickoffFormation[player % config.Teams.PlayersPerTeam];
+            return new FixedVector2(f.X, f.Y * PitchRules.AttackSign(state, state.Players[player].Team));
+        }
 
         private static FixedVector2 KeepOnPitch(MatchConfig config, FixedVector2 p)
         {
