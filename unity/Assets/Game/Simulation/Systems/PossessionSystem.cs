@@ -39,11 +39,34 @@ namespace Game.Simulation.Systems
 
             ball.CarrierIndex = best;
             ball.IntendedReceiver = BallState.NoCarrier;
+            ScorePickup(state, config, best);
+            ball.LastKicker = BallState.NoCarrier;
+            ball.LastKickKind = BallState.KickNone;
             // اللمسات المحجوزة عند غيره تنلغي (الكرة ما وصلتهم)
             for (int i = 0; i < state.Players.Length; i++)
                 if (i != best) state.Players[i].QueuedKick = Game.Simulation.Input.InputButtons.None;
             BallPhysicsSystem.FollowCarrier(state, config);
             GiveControlToCarrier(state, config, best);
+        }
+
+        /// <summary>
+        /// نقاط الالتقاط: زميل استلم تمريرة = تمريرة مكتملة. الحارس الخصم مسك تسديدة = تسديدة على المرمى.
+        /// الخصم أخذ الكرة = كومبو الفريق الثاني ينقطع.
+        /// </summary>
+        private static void ScorePickup(MatchState state, MatchConfig config, int receiver)
+        {
+            var ball = state.Ball;
+            int team = state.Players[receiver].Team;
+            if (ball.LastKicker >= 0)
+            {
+                int kickerTeam = state.Players[ball.LastKicker].Team;
+                if (ball.LastKickKind == BallState.KickPass && kickerTeam == team && ball.LastKicker != receiver)
+                    ScoringSystem.Award(state, config, team, ScoreKind.Pass);
+                else if (ball.LastKickKind == BallState.KickShot && kickerTeam != team && state.Players[receiver].IsGoalkeeper)
+                    ScoringSystem.Award(state, config, kickerTeam, ScoreKind.ShotOnTarget);
+            }
+            for (int t = 0; t < config.Teams.TeamCount; t++)
+                if (t != team) ScoringSystem.BreakCombo(state, t);
         }
 
         /// <summary>

@@ -21,6 +21,9 @@ namespace Game.Simulation.Systems
             for (int team = 0; team < config.Teams.TeamCount; team++)
             {
                 if (PitchRules.AttackSign(state, team) != side) continue;
+                var ballNow = state.Ball;
+                if (ballNow.LastKickKind == BallState.KickShot && ballNow.LastKicker >= 0 && state.Players[ballNow.LastKicker].Team == team)
+                    ScoringSystem.Award(state, config, team, ScoreKind.ShotOnTarget);
                 MatchFlowSystem.RegisterGoal(state, config, team);
                 return;
             }

@@ -20,6 +20,12 @@ namespace Game.Simulation.State
         public int CarrierIndex;
         /// <summary>الزميل اللي انرسلت له التمريرة (لين أحد يلتقطها)، أو NoCarrier.</summary>
         public int IntendedReceiver;
+        /// <summary>آخر لاعب ركل الكرة (للنقاط)، أو NoCarrier.</summary>
+        public int LastKicker;
+        /// <summary>نوع آخر ركلة: 0 ما فيه، 1 تمريرة، 2 تسديدة.</summary>
+        public int LastKickKind;
+
+        public const int KickNone = 0, KickPass = 1, KickShot = 2;
 
         public bool IsCarried => CarrierIndex != NoCarrier;
 
@@ -31,6 +37,8 @@ namespace Game.Simulation.State
             hasher.Add(VerticalVelocity);
             hasher.Add(CarrierIndex);
             hasher.Add(IntendedReceiver);
+            hasher.Add(LastKicker);
+            hasher.Add(LastKickKind);
         }
     }
 }

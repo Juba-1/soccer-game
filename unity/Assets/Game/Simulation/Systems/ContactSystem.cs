@@ -172,17 +172,26 @@ namespace Game.Simulation.Systems
             ref PlayerState h = ref state.Players[i];
             h.ActionResolved = true;
 
+            int targetTeam = state.Players[target].Team;
             // الحماية تغلب الضربة
-            if (IsActiveFrame(state, config, target, PlayerAction.Protect)) return;
+            if (IsActiveFrame(state, config, target, PlayerAction.Protect))
+            {
+                ScoringSystem.Award(state, config, targetTeam, ScoreKind.Block);
+                return;
+            }
             // التفادي بتوقيت: الضربة تطيش والضارب يتعاقب
             if (IsActiveFrame(state, config, target, PlayerAction.Dodge))
             {
                 Timing(config, PlayerAction.Hit, out _, out _, out int rec);
                 h.ActionRecoveryOverride = rec + config.TicksFor(c.DodgedHitExtraRecovery);
+                ScoringSystem.Award(state, config, targetTeam, ScoreKind.Block);
                 return;
             }
+            // المقوّى ما يطيح (GDD §6)
+            if (state.Players[target].Powered) return;
 
             KnockDown(state, config, target, hitter.Facing);
+            ScoringSystem.Award(state, config, hitter.Team, ScoreKind.Knockdown);
             HitStopSystem.Start(state, config, c.HitStopOnHit);
         }
 
@@ -218,11 +227,24 @@ namespace Game.Simulation.Systems
             if ((state.Ball.Position - s.Position).SqrMagnitude > reachSq &&
                 (state.Players[carrier].Position - s.Position).SqrMagnitude > reachSq) return;
 
-            // المراوغة (القفزة) تغلب الزحلقة: تعدي من فوقها
-            if (IsActiveFrame(state, config, carrier, PlayerAction.Deke)) return;
+            // المراوغة (القفزة) تغلب الزحلقة: تعدي من فوقها (مرة وحدة لكل زحلقة)
+            if (IsActiveFrame(state, config, carrier, PlayerAction.Deke))
+            {
+                if (!s.ActionResolved)
+                {
+                    s.ActionResolved = true;
+                    s.ActionRecoveryOverride = config.TicksFor(c.SlideMissRecovery);
+                    ScoringSystem.Award(state, config, state.Players[carrier].Team, ScoreKind.Deke);
+                }
+                return;
+            }
 
             // سرقة: الكرة للمتزحلق، والزحلقة تنتهي برجوع قصير
+            ScoringSystem.BreakCombo(state, state.Players[carrier].Team);
+            ScoringSystem.Award(state, config, s.Team, ScoreKind.Steal);
             state.Ball.CarrierIndex = i;
+            state.Ball.LastKicker = BallState.NoCarrier;
+            state.Ball.LastKickKind = BallState.KickNone;
             state.Ball.IntendedReceiver = BallState.NoCarrier;
             ref PlayerState victim = ref state.Players[carrier];
             if (victim.Action == PlayerAction.PassWindup || victim.Action == PlayerAction.ShotWindup) victim.Action = PlayerAction.None;

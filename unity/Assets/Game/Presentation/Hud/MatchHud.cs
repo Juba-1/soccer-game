@@ -37,6 +37,7 @@ namespace Game.Presentation.Hud
                 DrawShadowed(new Rect(0f, Screen.height * 0.35f, w, 90f), banner, _banner);
 
             DrawChargeBars(state, config);
+            DrawMeters(state, config);
         }
 
         private static string PeriodName(MatchState state)
@@ -56,6 +57,37 @@ namespace Game.Presentation.Hud
                     return state.Score[0] > state.Score[1] ? "BLUE WINS" : "RED WINS";
                 case MatchPhase.Kickoff: return state.Tick - state.PhaseStartTick < 60 ? "KICK OFF" : null;
                 default: return null;
+            }
+        }
+
+        private static readonly string[] AwardNames = { "PASS", "SHOT", "BLOCK", "DEKE", "KNOCKDOWN", "STEAL" };
+        private static readonly Color MeterFullColor = new Color(1f, 0.95f, 0.4f);
+
+        /// <summary>
+        /// عداد القوة لكل فريق تحت النتيجة (يسار للأزرق ويمين للأحمر)، ورسالة آخر نقاط تحته لثانيتين.
+        /// </summary>
+        private void DrawMeters(MatchState state, MatchConfig config)
+        {
+            const float barW = 260f, barH = 14f, top = 92f;
+            float w = Screen.width;
+            float max = config.Scoring.MeterMax.ToFloat();
+            for (int team = 0; team < state.Meter.Length && team < 2; team++)
+            {
+                float x = team == 0 ? w * 0.5f - 20f - barW : w * 0.5f + 20f;
+                float fill = Mathf.Clamp01(state.Meter[team].ToFloat() / max);
+                DrawRect(new Rect(x - 1f, top - 1f, barW + 2f, barH + 2f), Color.black);
+                // الأزرق يتعبى من النص لليسار، والأحمر من النص لليمين
+                float fx = team == 0 ? x + barW * (1f - fill) : x;
+                DrawRect(new Rect(fx, top, barW * fill, barH), fill >= 1f ? MeterFullColor : TeamColors[team]);
+
+                int age = state.Tick - state.LastAwardTick[team];
+                if (state.LastAwardTick[team] != MatchState.Never && age >= 0 && age < config.TicksPerSecond * 2)
+                {
+                    int kind = state.LastAwardKind[team];
+                    string name = kind >= 0 && kind < AwardNames.Length ? AwardNames[kind] : "";
+                    string text = $"+{state.LastAwardPoints[team]} {name} x{state.LastAwardMultiplier[team]}";
+                    DrawShadowed(new Rect(x, top + barH + 4f, barW, 28f), text, _info);
+                }
             }
         }
 

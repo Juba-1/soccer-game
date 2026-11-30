@@ -26,6 +26,7 @@ namespace Game.Presentation.View
         private readonly Transform _root;
         private readonly PrototypeShapes _shapes = new PrototypeShapes();
         private readonly Transform[] _players;
+        private readonly Transform[] _powerAuras;
         private readonly Transform _ball;
         private readonly Transform[] _controlMarkers;
         private readonly float _ballRadius;
@@ -42,6 +43,14 @@ namespace Game.Presentation.View
                 var p = initial.Players[i];
                 var color = p.IsGoalkeeper ? KeeperColors[p.Team % KeeperColors.Length] : TeamColors[p.Team % TeamColors.Length];
                 _players[i] = CreatePlayer($"Player{i}", radius, color);
+            }
+
+            _powerAuras = new Transform[_players.Length];
+            for (int i = 0; i < _players.Length; i++)
+            {
+                // هالة التقوية: أسطوانة رفيعة حول اللاعب تظهر بس وهو مقوّى
+                _powerAuras[i] = CreateShape(PrototypeShapes.Kind.Cylinder, $"PowerAura{i}", new Vector3(radius * 3.2f, 0.05f, radius * 3.2f), new Color(1f, 0.9f, 0.3f));
+                _powerAuras[i].gameObject.SetActive(false);
             }
 
             _ballRadius = config.Ball.Radius.ToFloat() * BallVisualScale;
@@ -63,6 +72,8 @@ namespace Game.Presentation.View
                 Vector3 facing = WorldSpace.Direction(b.Facing);
                 Quaternion look = facing.sqrMagnitude > 0f ? Quaternion.LookRotation(facing, Vector3.up) : _players[i].rotation;
                 PosePlayer(_players[i], pos, look, b, current.Tick);
+                _powerAuras[i].gameObject.SetActive(b.Powered);
+                if (b.Powered) _powerAuras[i].position = new Vector3(pos.x, 0.9f + Mathf.Sin(current.Tick * 0.3f) * 0.5f, pos.z);
             }
 
             var ballA = previous.Ball;

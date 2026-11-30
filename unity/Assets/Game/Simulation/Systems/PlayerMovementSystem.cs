@@ -50,6 +50,7 @@ namespace Game.Simulation.Systems
 
                 Fixed topSpeed = turbo ? move.TurboSpeed : move.RunSpeed;
                 if (carrying) topSpeed = topSpeed * move.CarrySpeedFactor;
+                if (p.Powered) topSpeed = topSpeed * config.Scoring.PowerSpeedFactor;
 
                 FixedVector2 targetVelocity = p.Facing * (stick.Magnitude * topSpeed);
                 Fixed maxChange = playerInput.HasMove ? accelPerTick : decelPerTick;

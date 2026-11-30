@@ -195,7 +195,9 @@ namespace Game.Simulation.Systems
             FixedVector2 target = new FixedVector2(goal.X, aimY);
             FixedVector2 dir = (target - state.Ball.Position).Normalized;
             if (dir == FixedVector2.Zero) dir = p.Facing;
+            if (p.Powered) speed = speed * config.Scoring.PowerShotFactor;
             Release(state, config, i, dir * speed, k.ShotLift, recovery);
+            state.Ball.LastKickKind = BallState.KickShot;
         }
 
         private static void Release(MatchState state, MatchConfig config, int i, FixedVector2 velocity, Fixed up, int recovery)
@@ -204,6 +206,8 @@ namespace Game.Simulation.Systems
             ref BallState ball = ref state.Ball;
             ball.CarrierIndex = BallState.NoCarrier;
             ball.IntendedReceiver = BallState.NoCarrier;
+            ball.LastKicker = i;
+            ball.LastKickKind = BallState.KickPass; // التسديدة تغيره بعد الإطلاق
             ball.Velocity = velocity;
             ball.VerticalVelocity = up;
             FixedVector2 dir = velocity.Normalized;

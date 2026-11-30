@@ -43,6 +43,8 @@ namespace Game.Simulation.State
         public int RecoveryEndTick;
         /// <summary>ما يقدر يلتقط الكرة قبل هذي الخطوة (بعد ما يركلها).</summary>
         public int PickupLockUntilTick;
+        /// <summary>مقوّى هذي الخطوة (زر القوة ممسوك والعداد فيه نقاط).</summary>
+        public bool Powered;
         /// <summary>الفعل الحالي أصاب أو طاش خلاص (الضربة ما تصيب مرتين).</summary>
         public bool ActionResolved;
         /// <summary>رجوع إضافي على الفعل الحالي (عقاب التفادي، أو اختصار الزحلقة الناجحة).</summary>
@@ -63,6 +65,7 @@ namespace Game.Simulation.State
             hasher.Add(PickupLockUntilTick);
             hasher.Add((int)QueuedKick);
             hasher.Add(ActionResolved);
+            hasher.Add(Powered);
             hasher.Add(ActionRecoveryOverride);
         }
     }

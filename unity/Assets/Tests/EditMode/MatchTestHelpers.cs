@@ -35,6 +35,7 @@ namespace Game.Tests.EditMode
                 Position = new FixedVector2(Fixed.Zero, Fixed.FromInt(12)),
                 CarrierIndex = BallState.NoCarrier,
                 IntendedReceiver = BallState.NoCarrier,
+                LastKicker = BallState.NoCarrier,
             };
             // الاختبارات اللي تستخدم هذا تختبر اللعب الحر
             sim.State.Phase = MatchPhase.Playing;

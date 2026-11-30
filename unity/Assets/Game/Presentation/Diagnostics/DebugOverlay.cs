@@ -34,8 +34,8 @@ namespace Game.Presentation.Diagnostics
             GUILayout.BeginArea(new Rect(16, Screen.height - 84, 1200, 80));
             GUILayout.Label($"FPS {_fps} (uncapped)   Tick {state.Tick} ({ticksPerSecond}/s)   Hash {state.ComputeHash():X16}", _style);
             string carrier = state.Ball.IsCarried ? $"P{state.Ball.CarrierIndex}" : "free";
-            GUILayout.Label($"Ball: {carrier}   Pad: A/Cross pass·switch  X/Square shoot·hit  B/Circle deke·slide  Y/Triangle spin·dodge  RT/R2 turbo  R-stick switch", _style);
-            GUILayout.Label("Keys: WASD move  J pass·switch  K shoot·hit  L deke·slide  I spin·dodge  Shift turbo  arrows switch", _style);
+            GUILayout.Label($"Ball: {carrier}   Pad: A/Cross pass·switch  X/Square shoot·hit  B/Circle deke·slide  Y/Triangle spin·dodge  RT/R2 turbo  LT/L2 power  R-stick switch", _style);
+            GUILayout.Label("Keys: WASD move  J pass·switch  K shoot·hit  L deke·slide  I spin·dodge  Shift turbo  Space power  arrows switch", _style);
             GUILayout.EndArea();
         }
     }

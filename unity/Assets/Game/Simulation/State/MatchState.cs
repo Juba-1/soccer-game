@@ -39,6 +39,18 @@ namespace Game.Simulation.State
         public int[] Score;
         /// <summary>المباراة متوقفة لحظة الاصطدام (Hit-stop) لين قبل هذي الخطوة.</summary>
         public int HitStopUntilTick;
+
+        // النقاط والكومبو (لكل فريق). ScoringSystem يكتبها.
+        /// <summary>عداد القوة (النقاط) لكل فريق، من 0 لين السقف.</summary>
+        public Fixed[] Meter;
+        /// <summary>عدد الأفعال في الكومبو الحالي.</summary>
+        public int[] ComboCount;
+        /// <summary>أنواع الأفعال المختلفة في الكومبو الحالي (بت لكل نوع).</summary>
+        public int[] ComboKinds;
+        /// <summary>خطوة آخر فعل في الكومبو.</summary>
+        public int[] ComboLastTick;
+        /// <summary>آخر نقاط انحسبت (للواجهة: "+80 مراوغة ×4").</summary>
+        public int[] LastAwardTick, LastAwardPoints, LastAwardKind, LastAwardMultiplier;
         public PlayerState[] Players;
         public BallState Ball;
         /// <summary>رقم اللاعب اللي تتحكم فيه كل يد.</summary>
@@ -86,6 +98,14 @@ namespace Game.Simulation.State
                 KickoffTeam = 0,
                 HitStopUntilTick = Never,
                 Score = new int[teams.TeamCount],
+                Meter = new Fixed[teams.TeamCount],
+                ComboCount = new int[teams.TeamCount],
+                ComboKinds = new int[teams.TeamCount],
+                ComboLastTick = NewTickArray(teams.TeamCount),
+                LastAwardTick = NewTickArray(teams.TeamCount),
+                LastAwardPoints = new int[teams.TeamCount],
+                LastAwardKind = new int[teams.TeamCount],
+                LastAwardMultiplier = new int[teams.TeamCount],
                 ControlledPlayer = new int[teams.ControllerCount],
                 HeldButtons = new InputButtons[teams.ControllerCount],
                 PressTick = NewTickArray(teams.ControllerCount * ButtonCount),
@@ -112,7 +132,7 @@ namespace Game.Simulation.State
                     };
                 }
             }
-            state.Ball = new BallState { CarrierIndex = BallState.NoCarrier, IntendedReceiver = BallState.NoCarrier };
+            state.Ball = new BallState { CarrierIndex = BallState.NoCarrier, IntendedReceiver = BallState.NoCarrier, LastKicker = BallState.NoCarrier };
             return state;
         }
 
@@ -136,6 +156,14 @@ namespace Game.Simulation.State
             {
                 Players = new PlayerState[Players.Length],
                 Score = new int[Score.Length],
+                Meter = new Fixed[Meter.Length],
+                ComboCount = new int[ComboCount.Length],
+                ComboKinds = new int[ComboKinds.Length],
+                ComboLastTick = new int[ComboLastTick.Length],
+                LastAwardTick = new int[LastAwardTick.Length],
+                LastAwardPoints = new int[LastAwardPoints.Length],
+                LastAwardKind = new int[LastAwardKind.Length],
+                LastAwardMultiplier = new int[LastAwardMultiplier.Length],
                 ControlledPlayer = new int[ControlledPlayer.Length],
                 HeldButtons = new InputButtons[HeldButtons.Length],
                 PressTick = new int[PressTick.Length],
@@ -161,6 +189,14 @@ namespace Game.Simulation.State
             KickoffTeam = other.KickoffTeam;
             HitStopUntilTick = other.HitStopUntilTick;
             Array.Copy(other.Score, Score, Score.Length);
+            Array.Copy(other.Meter, Meter, Meter.Length);
+            Array.Copy(other.ComboCount, ComboCount, ComboCount.Length);
+            Array.Copy(other.ComboKinds, ComboKinds, ComboKinds.Length);
+            Array.Copy(other.ComboLastTick, ComboLastTick, ComboLastTick.Length);
+            Array.Copy(other.LastAwardTick, LastAwardTick, LastAwardTick.Length);
+            Array.Copy(other.LastAwardPoints, LastAwardPoints, LastAwardPoints.Length);
+            Array.Copy(other.LastAwardKind, LastAwardKind, LastAwardKind.Length);
+            Array.Copy(other.LastAwardMultiplier, LastAwardMultiplier, LastAwardMultiplier.Length);
             Array.Copy(other.Players, Players, Players.Length);
             Ball = other.Ball;
             Array.Copy(other.ControlledPlayer, ControlledPlayer, ControlledPlayer.Length);
@@ -183,7 +219,18 @@ namespace Game.Simulation.State
             h.Add(PeriodClockTicks);
             h.Add(KickoffTeam);
             h.Add(HitStopUntilTick);
-            for (int i = 0; i < Score.Length; i++) h.Add(Score[i]);
+            for (int i = 0; i < Score.Length; i++)
+            {
+                h.Add(Score[i]);
+                h.Add(Meter[i]);
+                h.Add(ComboCount[i]);
+                h.Add(ComboKinds[i]);
+                h.Add(ComboLastTick[i]);
+                h.Add(LastAwardTick[i]);
+                h.Add(LastAwardPoints[i]);
+                h.Add(LastAwardKind[i]);
+                h.Add(LastAwardMultiplier[i]);
+            }
             h.Add(Players.Length);
             for (int i = 0; i < Players.Length; i++) Players[i].AddToHash(ref h);
             Ball.AddToHash(ref h);

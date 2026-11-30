@@ -21,6 +21,7 @@ namespace Game.Simulation.Config
         public MatchRulesConfig Rules;
         public SwitchConfig Switching;
         public ContactConfig Contact;
+        public ScoringConfig Scoring;
 
         public Fixed DeltaTime => Fixed.FromRatio(1, TicksPerSecond);
 
@@ -65,6 +66,7 @@ namespace Game.Simulation.Config
             Rules = MatchRulesConfig.CreateDefault(),
             Switching = SwitchConfig.CreateDefault(),
             Contact = ContactConfig.CreateDefault(),
+            Scoring = ScoringConfig.CreateDefault(),
         };
     }
 
@@ -383,5 +385,68 @@ namespace Game.Simulation.Config
             HitStopOnSteal = Fixed.FromRatio(4, 60),
             HitStopOnChargedShot = Fixed.FromRatio(6, 60),
         };
+    }
+
+    /// <summary>
+    /// النقاط والكومبو وعداد القوة (GDD §6). النقاط = عداد القوة المشترك للفريق.
+    /// كل فعل ناجح: نقاطه × (المضاعف × عدد الأفعال المختلفة في الكومبو الحالي).
+    /// </summary>
+    public sealed class ScoringConfig
+    {
+        public int PassPoints, ShotOnTargetPoints, BlockPoints, DekePoints, KnockdownPoints, StealPoints;
+        /// <summary>أقصى وقت بين فعلين عشان يكملون نفس الكومبو.</summary>
+        public Fixed ComboWindow;
+        /// <summary>أقصى عدد أفعال في الكومبو الواحد؛ اللي بعده يبدأ كومبو جديد.</summary>
+        public int ComboMaxActions;
+        /// <summary>المضاعف لكل فعل مختلف (2: فعل = ×2، فعلين مختلفين = ×4…).</summary>
+        public int MultiplierPerDistinctAction;
+        /// <summary>سقف عداد الفريق.</summary>
+        public Fixed MeterMax;
+        /// <summary>التقوية: كم نقطة تنصرف كل ثانية طول ما زر القوة ممسوك.</summary>
+        public Fixed PowerDrainPerSecond;
+        /// <summary>مضاعف السرعة وقت التقوية.</summary>
+        public Fixed PowerSpeedFactor;
+        /// <summary>مضاعف قوة التسديد وقت التقوية.</summary>
+        public Fixed PowerShotFactor;
+
+        public static ScoringConfig CreateDefault() => new ScoringConfig
+        {
+            PassPoints = 10, ShotOnTargetPoints = 10, BlockPoints = 15, DekePoints = 20, KnockdownPoints = 20, StealPoints = 20,
+            ComboWindow = Fixed.FromInt(3),
+            ComboMaxActions = 4,
+            MultiplierPerDistinctAction = 2,
+            MeterMax = Fixed.FromInt(1000),
+            PowerDrainPerSecond = Fixed.FromInt(150),
+            PowerSpeedFactor = Fixed.FromRatio(6, 5),
+            PowerShotFactor = Fixed.FromRatio(13, 10),
+        };
+
+        public int PointsFor(ScoreKind kind)
+        {
+            switch (kind)
+            {
+                case ScoreKind.Pass: return PassPoints;
+                case ScoreKind.ShotOnTarget: return ShotOnTargetPoints;
+                case ScoreKind.Block: return BlockPoints;
+                case ScoreKind.Deke: return DekePoints;
+                case ScoreKind.Knockdown: return KnockdownPoints;
+                case ScoreKind.Steal: return StealPoints;
+                default: return 0;
+            }
+        }
+    }
+
+    /// <summary>أنواع الأفعال اللي تعطي نقاط. الترتيب ثابت (يدخل في بصمة الحالة).</summary>
+    public enum ScoreKind
+    {
+        None = -1,
+        Pass = 0,
+        ShotOnTarget = 1,
+        /// <summary>حماية أو تفادي صد ضربة.</summary>
+        Block = 2,
+        /// <summary>قفزة عدت من فوق زحلقة.</summary>
+        Deke = 3,
+        Knockdown = 4,
+        Steal = 5,
     }
 }
