@@ -134,6 +134,7 @@ namespace Game.Simulation.Systems
             FixedVector2 from = state.Ball.Position;
             FixedVector2 aim = AimDirection(state, i, pin);
             int mate = FindPassTarget(state, config, i, aim);
+            if (mate < 0 && state.Phase == MatchPhase.Kickoff) mate = NearestTeammate(state, i);
             FixedVector2 dir = aim;
             if (mate >= 0)
             {
@@ -163,6 +164,7 @@ namespace Game.Simulation.Systems
             FixedVector2 from = state.Ball.Position;
             FixedVector2 aim = AimDirection(state, i, pin);
             int mate = FindPassTarget(state, config, i, aim);
+            if (mate < 0 && state.Phase == MatchPhase.Kickoff) mate = NearestTeammate(state, i);
             FixedVector2 target = from + aim * k.LobDefaultDistance;
             if (mate >= 0)
             {
@@ -224,6 +226,25 @@ namespace Game.Simulation.Systems
         /// <summary>اتجاه العصا لو فيه، وإلا اتجاه الوجه.</summary>
         private static FixedVector2 AimDirection(MatchState state, int i, PlayerInput pin) =>
             pin.HasMove ? pin.MoveVector.Normalized : state.Players[i].Facing;
+
+        /// <summary>
+        /// أقرب زميل ميدان (غير الحارس) بأي اتجاه. للبداية من الوسط: GDD §2 تقول "تمريرة لزميل"،
+        /// فلو العصا مو باتجاه أحد، ما تروح الكرة للخصم.
+        /// </summary>
+        public static int NearestTeammate(MatchState state, int passer)
+        {
+            var from = state.Players[passer];
+            int best = -1;
+            Fixed bestSq = Fixed.Zero;
+            for (int j = 0; j < state.Players.Length; j++)
+            {
+                var p = state.Players[j];
+                if (j == passer || p.Team != from.Team || p.IsGoalkeeper) continue;
+                Fixed d = (p.Position - from.Position).SqrMagnitude;
+                if (best < 0 || d < bestSq) { best = j; bestSq = d; }
+            }
+            return best;
+        }
 
         /// <summary>
         /// أفضل زميل داخل مخروط التوجيه: الأقرب للاتجاه، ثم الأقرب مسافة، ثم الرقم الأصغر.

@@ -96,6 +96,20 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
+        public void KickoffPass_WithNeutralStick_GoesToATeammate_NotForward()
+        {
+            var sim = NewSim();
+            // العصا في النص: الوجه +X، وكل الزملاء ورا. لازم تروح لزميل مو للخصم اللي قدام
+            for (int t = 0; t < 10 && sim.State.Ball.IsCarried; t++) sim.Step(Controller0(0, 0, t == 0 ? InputButtons.Pass : InputButtons.None));
+            Assert.IsFalse(sim.State.Ball.IsCarried);
+            int receiver = sim.State.Ball.IntendedReceiver;
+            Assert.GreaterOrEqual(receiver, 0);
+            Assert.AreEqual(0, sim.State.Players[receiver].Team);
+            RunUntil(sim, () => sim.State.Ball.IsCarried, 180);
+            Assert.AreEqual(0, sim.State.Players[sim.State.Ball.CarrierIndex].Team, "the kicking team keeps the ball");
+        }
+
+        [Test]
         public void Kickoff_AutoPassesAfterThreeSeconds()
         {
             var sim = NewSim();
