@@ -133,7 +133,7 @@ namespace Game.Simulation.Systems
             var k = config.Kick;
             FixedVector2 from = state.Ball.Position;
             FixedVector2 aim = AimDirection(state, i, pin);
-            int mate = FindPassTarget(state, config, i, aim);
+            int mate = FindPassTarget(state, config, i, aim, ConeFor(config, pin));
             if (mate < 0 && state.Phase == MatchPhase.Kickoff) mate = NearestTeammate(state, i);
             FixedVector2 dir = aim;
             if (mate >= 0)
@@ -163,7 +163,7 @@ namespace Game.Simulation.Systems
             var k = config.Kick;
             FixedVector2 from = state.Ball.Position;
             FixedVector2 aim = AimDirection(state, i, pin);
-            int mate = FindPassTarget(state, config, i, aim);
+            int mate = FindPassTarget(state, config, i, aim, ConeFor(config, pin));
             if (mate < 0 && state.Phase == MatchPhase.Kickoff) mate = NearestTeammate(state, i);
             FixedVector2 target = from + aim * k.LobDefaultDistance;
             if (mate >= 0)
@@ -227,6 +227,10 @@ namespace Game.Simulation.Systems
         private static FixedVector2 AimDirection(MatchState state, int i, PlayerInput pin) =>
             pin.HasMove ? pin.MoveVector.Normalized : state.Players[i].Facing;
 
+        /// <summary>العصا موجهة = المخروط الضيق؛ العصا في النص = المخروط الواسع حول الوجه.</summary>
+        private static Fixed ConeFor(MatchConfig config, PlayerInput pin) =>
+            pin.HasMove ? config.Kick.PassConeHalfAngleDegrees : config.Kick.NeutralPassConeHalfAngleDegrees;
+
         /// <summary>
         /// أقرب زميل ميدان (غير الحارس) بأي اتجاه. للبداية من الوسط: GDD §2 تقول "تمريرة لزميل"،
         /// فلو العصا مو باتجاه أحد، ما تروح الكرة للخصم.
@@ -250,10 +254,10 @@ namespace Game.Simulation.Systems
         /// أفضل زميل داخل مخروط التوجيه: الأقرب للاتجاه، ثم الأقرب مسافة، ثم الرقم الأصغر.
         /// يرجع -1 لو ما فيه أحد (التمريرة تروح باتجاه العصا).
         /// </summary>
-        public static int FindPassTarget(MatchState state, MatchConfig config, int passer, FixedVector2 aim)
+        public static int FindPassTarget(MatchState state, MatchConfig config, int passer, FixedVector2 aim, Fixed coneHalfAngleDegrees)
         {
             var k = config.Kick;
-            Fixed cosCone = FixedMath.Cos(FixedMath.DegreesToRadians(k.PassConeHalfAngleDegrees));
+            Fixed cosCone = FixedMath.Cos(FixedMath.DegreesToRadians(coneHalfAngleDegrees));
             Fixed maxRangeSq = k.PassMaxRange * k.PassMaxRange;
             var from = state.Players[passer];
             int best = -1;

@@ -74,6 +74,27 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
+        public void NeutralStickPass_FindsTeammateBesideYou_NotTheOpponentAhead()
+        {
+            var sim = SimWithBall(out int p); // يطالع +Y؛ الزملاء على الجنب (±X)، وخصم قدامه
+            sim.State.Players[6].Position = sim.State.Players[p].Position + new FixedVector2(Fixed.Zero, Fixed.FromInt(8));
+            // زميل على الجنب وقدام شوي (60° من الوجه): خارج 35° وداخل 90°
+            sim.State.Players[2].Position = sim.State.Players[p].Position + new FixedVector2(Fixed.FromInt(6), Fixed.FromRatio(346, 100));
+            KickFrame(sim, InputButtons.Pass, 1);
+            int r = sim.State.Ball.IntendedReceiver;
+            Assert.AreEqual(2, r, "the teammate 60° to the side, not the opponent straight ahead");
+        }
+
+        [Test]
+        public void AimedStickPass_KeepsTheNarrowCone()
+        {
+            var sim = SimWithBall(out _);
+            // العصا لفوق (+Y)؛ الزملاء على ±X خارج 35° → تروح مع العصا بدون مستلم
+            KickFrame(sim, InputButtons.Pass, 1, 0, 127);
+            Assert.AreEqual(-1, sim.State.Ball.IntendedReceiver);
+        }
+
+        [Test]
         public void LobPass_HoldFor10Frames_LeavesOnFrame11_FliesAboutOneSecondAndReachesTeammate()
         {
             var sim = SimWithBall(out _);

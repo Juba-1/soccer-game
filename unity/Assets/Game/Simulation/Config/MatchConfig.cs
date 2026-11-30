@@ -222,6 +222,11 @@ namespace Game.Simulation.Config
         public Fixed LobDefaultDistance;
         /// <summary>نصف زاوية مخروط التوجيه التلقائي للتمريرة حول اتجاه العصا (بالدرجات).</summary>
         public Fixed PassConeHalfAngleDegrees;
+        /// <summary>
+        /// نفس الشي لما العصا في النص (ما حدد اتجاه): مخروط أوسع حول وجه اللاعب،
+        /// عشان "مرر" بدون اتجاه تروح لزميل بدل ما تروح للفراغ أو الخصم (D-026).
+        /// </summary>
+        public Fixed NeutralPassConeHalfAngleDegrees;
         /// <summary>أبعد زميل يدخل في التوجيه التلقائي.</summary>
         public Fixed PassMaxRange;
         // تسديدة: ضغطة = عادية، مسك = شحن
@@ -258,6 +263,7 @@ namespace Game.Simulation.Config
             LobFlightTime = Fixed.One,
             LobDefaultDistance = Fixed.FromInt(15),
             PassConeHalfAngleDegrees = Fixed.FromInt(35),
+            NeutralPassConeHalfAngleDegrees = Fixed.FromInt(90),
             PassMaxRange = Fixed.FromInt(35),
             ShotStartup = Fixed.FromRatio(8, 60),
             ShotRecovery = Fixed.FromRatio(16, 60),
