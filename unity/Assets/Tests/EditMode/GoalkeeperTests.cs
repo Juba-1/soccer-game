@@ -93,7 +93,7 @@ namespace Game.Tests.EditMode
             var sim = WithKeeperInGoal();
             Shoot(sim, 10, 0, Fixed.FromRatio(5, 2), 20);
             int reaction = GoalkeeperSystem.ReactionTicks(sim.Config, sim.State.Players[Keeper].Armor);
-            Assert.AreEqual(8, reaction, "8 frames at full armor");
+            Assert.AreEqual(sim.Config.TicksFor(sim.Config.Goalkeeper.ReactionAtFullArmor), reaction, "full armor = fastest reaction");
             int alertTick = -1, diveTick = -1;
             for (int t = 0; t < 60 && diveTick < 0; t++)
             {
@@ -103,6 +103,17 @@ namespace Game.Tests.EditMode
                 if (k.Action == PlayerAction.GkDive) diveTick = k.ActionStartTick;
             }
             Assert.AreEqual(reaction, diveTick - alertTick);
+        }
+
+        [Test]
+        public void Dive_StopsWhereTheBallCrosses_InsteadOfOvershooting()
+        {
+            var sim = WithKeeperInGoal();
+            sim.State.Players[Keeper].Position = new FixedVector2(Fixed.FromRatio(288, 10), -Fixed.One);
+            // تسديدة من زاوية للنص: الحارس يطير شوي لفوق ولازم يوقف عند Y≈0، مو يكمل لآخر مداه
+            Shoot(sim, 20, -8, Fixed.Zero, 26);
+            RunUntilResolved(sim);
+            Assert.AreEqual(0, sim.State.Score[0], "a shot at the middle is saved");
         }
 
         [Test]

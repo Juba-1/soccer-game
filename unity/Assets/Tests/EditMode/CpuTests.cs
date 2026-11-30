@@ -17,7 +17,7 @@ namespace Game.Tests.EditMode
         private static MatchConfig ShortMatchConfig()
         {
             var config = MatchConfig.CreateDefault();
-            config.Rules.HalfDuration = Fixed.FromInt(60);
+            config.Rules.HalfDuration = Fixed.FromInt(90);
             return config;
         }
 
@@ -64,7 +64,7 @@ namespace Game.Tests.EditMode
             // نفس الفرق ونفس السرعات: الفرق بس في رد الفعل ودقة القرار والتنفيذ
             var config = ShortMatchConfig();
             int expertWins = 0;
-            const int matches = 6;
+            const int matches = 8;
             for (int m = 0; m < matches; m++)
             {
                 // نبدل الجهات: الخبير يلعب مرة باليد 0 ومرة باليد 1

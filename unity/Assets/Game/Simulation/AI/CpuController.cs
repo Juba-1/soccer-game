@@ -301,7 +301,8 @@ namespace Game.Simulation.AI
             // تسديدة الضوء ما تنشحن، بس العصا لازم تبقى على الزاوية لين نهاية القفزة
             if (SpotlightSystem.IsInside(state, _config, me)) hold = _config.TicksFor(_config.Specials.SpotlightShotWindup) + 1;
             else if (Roll(_level.PerfectReleaseChance)) hold = full + _rng.NextInt(perfect);
-            else if (Roll(_config.Ai.Cpu.QuickShotShare)) hold = 1 + _rng.NextInt(startup);
+            else if (Dist(state.Players[me].Position, PitchRules.OpponentGoalCenter(state, _config, _team)) <= _config.Ai.Cpu.QuickShotRange
+                     && Roll(_config.Ai.Cpu.QuickShotShare)) hold = 1 + _rng.NextInt(startup); // قريب: سريعة تكفي
             else hold = startup + 1 + _rng.NextInt(full - startup - 1);
 
             // يصوب للزاوية البعيدة عن الحارس، مع خطأ حسب المستوى

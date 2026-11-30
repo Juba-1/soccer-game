@@ -96,16 +96,16 @@ namespace Game.Simulation.Systems
             s.SpotlightVelocity = new FixedVector2(vx, vy);
         }
 
-        /// <summary>منطقة الضوء: نص ملعب الخصم، ومركز الضوء يبقى داخل الملعب وبعيد عن خط المرمى.</summary>
+        /// <summary>منطقة الضوء في نص الخصم: مدى التسديد قدام المرمى، مو جنب القائم ولا من بعيد ولا لاصق بالجدار.</summary>
         private static void GetBounds(MatchState state, MatchConfig config, int team, out Fixed minX, out Fixed maxX, out Fixed maxY)
         {
             var sp = config.Specials;
             int attack = PitchRules.AttackSign(state, team);
-            Fixed near = sp.SpotlightRadius;
-            Fixed far = config.Pitch.HalfLength - sp.SpotlightGoalLineGap;
+            Fixed near = config.Pitch.HalfLength - sp.SpotlightMaxDistance; // أقرب للنص
+            Fixed far = config.Pitch.HalfLength - sp.SpotlightGoalLineGap;  // أقرب للمرمى
             minX = attack > 0 ? near : -far;
             maxX = attack > 0 ? far : -near;
-            maxY = config.Pitch.HalfWidth - sp.SpotlightRadius;
+            maxY = Fixed.Min(sp.SpotlightMaxLateral, config.Pitch.HalfWidth - sp.SpotlightRadius);
         }
     }
 }

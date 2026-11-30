@@ -37,7 +37,11 @@ namespace Game.Simulation.Systems
                 if (state.Ball.CarrierIndex == k) { Distribute(state, config, k); continue; }
                 if (state.Ball.IsCarried) { Calm(state, config, k); continue; }
 
-                if (TryPredictCrossing(state, config, k, out Fixed crossY)) React(state, config, k, crossY);
+                if (TryPredictCrossing(state, config, k, out Fixed crossY))
+                {
+                    React(state, config, k, crossY);
+                    StopDiveAtCrossing(state, config, k, crossY);
+                }
                 else Calm(state, config, k);
                 TrySave(state, config, k);
             }
@@ -140,6 +144,22 @@ namespace Game.Simulation.Systems
             p.ActionResolved = false;
             p.Facing = new FixedVector2(Fixed.Zero, lateral > Fixed.Zero ? Fixed.One : -Fixed.One);
             p.Velocity = p.Facing * gk.DiveSpeed;
+        }
+
+        /// <summary>
+        /// الطيران يوقف عند نقطة عبور الكرة، ما يتعداها: الحارس يطير للكرة مو لآخر مداه
+        /// (لو تعداها، الكرة اللي جاية على النص تدخل وراه).
+        /// </summary>
+        private static void StopDiveAtCrossing(MatchState state, MatchConfig config, int k, Fixed crossY)
+        {
+            ref PlayerState p = ref state.Players[k];
+            if (p.Action != PlayerAction.GkDive || p.Velocity.Y == Fixed.Zero) return;
+            Fixed remaining = crossY - p.Position.Y;
+            Fixed step = p.Velocity.Y * config.DeltaTime;
+            bool passedOrArriving = remaining * p.Velocity.Y <= Fixed.Zero || Fixed.Abs(remaining) <= Fixed.Abs(step);
+            if (!passedOrArriving) return;
+            p.Position = new FixedVector2(p.Position.X, crossY);
+            p.Velocity = FixedVector2.Zero;
         }
 
         private static void Calm(MatchState state, MatchConfig config, int k)

@@ -513,14 +513,14 @@ namespace Game.Simulation.Config
             MaxLateral = Fixed.FromInt(4),
             ShotDetectSpeed = Fixed.FromInt(8),
             ShotDetectHorizon = Fixed.FromRatio(3, 2),
-            ReactionAtFullArmor = Fixed.FromRatio(8, 60),
+            ReactionAtFullArmor = Fixed.FromRatio(10, 60),
             ReactionAtZeroArmor = Fixed.FromRatio(14, 60),
-            DiveSpeed = Fixed.FromInt(9),
-            DiveTime = Fixed.FromRatio(21, 60),
+            DiveSpeed = Fixed.FromInt(7),
+            DiveTime = Fixed.FromRatio(24, 60),
             DiveRecovery = Fixed.FromRatio(24, 60),
             NoDiveDistance = Fixed.FromRatio(1, 2),
-            Reach = Fixed.One,
-            DiveReachBonus = Fixed.FromRatio(3, 5),
+            Reach = Fixed.FromRatio(7, 10),
+            DiveReachBonus = Fixed.FromRatio(3, 10),
             ReachHeight = Fixed.FromRatio(23, 10),
             CatchMaxSpeed = Fixed.FromInt(28),
             ParryRestitution = Fixed.FromRatio(7, 20),
@@ -552,8 +552,11 @@ namespace Game.Simulation.Config
         public Fixed SpotlightRadius;
         /// <summary>سرعة مشي الضوء. أبطأ من الجري بالكرة، فتلحقه، بس لازم تلاحقه.</summary>
         public Fixed SpotlightSpeed;
-        /// <summary>الضوء ما يقرب من خط المرمى أكثر من كذا (عشان التسديدة ما تكون من جنب القائم).</summary>
-        public Fixed SpotlightGoalLineGap;
+        /// <summary>
+        /// منطقة الضوء (على بعد من خط مرمى الخصم): مو أقرب من GoalLineGap (التسديدة ما تكون من جنب القائم)،
+        /// ومو أبعد من MaxDistance (من أبعد ما تدخل حتى تسديدة الضوء، مختبر التسديد)، وعرضياً لين MaxLateral من النص.
+        /// </summary>
+        public Fixed SpotlightGoalLineGap, SpotlightMaxDistance, SpotlightMaxLateral;
         /// <summary>تجهيز تسديدة الضوء (القفزة والضربة البطيئة). المدافع يقدر يقطعها فيها.</summary>
         public Fixed SpotlightShotWindup;
         public Fixed SpotlightShotSpeed;
@@ -587,6 +590,8 @@ namespace Game.Simulation.Config
             SpotlightRadius = Fixed.FromRatio(3, 2),
             SpotlightSpeed = Fixed.FromRatio(7, 2),
             SpotlightGoalLineGap = Fixed.FromInt(9),
+            SpotlightMaxDistance = Fixed.FromInt(19),
+            SpotlightMaxLateral = Fixed.FromInt(10),
             SpotlightShotWindup = Fixed.FromRatio(14, 60),
             SpotlightShotSpeed = Fixed.FromInt(40),
             SpotlightShotLift = Fixed.FromInt(3),
@@ -702,8 +707,8 @@ namespace Game.Simulation.Config
         public Fixed HitRangeFactor;
         /// <summary>يصوب التمريرة قدام الزميل بقدر حركته خلال هالوقت.</summary>
         public Fixed PassLead;
-        /// <summary>نسبة التسديدات السريعة بدون شحن (لما ما تكون مثالية).</summary>
-        public Fixed QuickShotShare;
+        /// <summary>نسبة التسديدات السريعة بدون شحن (لما ما تكون مثالية)، وأبعد مسافة تنفع فيها (أبعد منها لازم شحن، مختبر التسديد).</summary>
+        public Fixed QuickShotShare, QuickShotRange;
         /// <summary>كم يميل بالعصا للزاوية البعيدة عن الحارس (0..1).</summary>
         public Fixed CornerAim;
         /// <summary>يفلت الشحن بدري لو خصم أقرب من كذا.</summary>
@@ -738,6 +743,7 @@ namespace Game.Simulation.Config
             HitRangeFactor = Fixed.FromRatio(9, 10),
             PassLead = Fixed.FromRatio(3, 10),
             QuickShotShare = Fixed.FromRatio(1, 4),
+            QuickShotRange = Fixed.FromInt(8),
             CornerAim = Fixed.FromRatio(7, 10),
             ShotPanicRange = Fixed.FromRatio(3, 2),
             DribbleAvoidRange = Fixed.FromInt(5),
@@ -754,10 +760,10 @@ namespace Game.Simulation.Config
             // رد الفعل من 300 لين 120 ملّي ثانية (GDD §10). حتى الخبير ما يتعدى إنسان محترف.
             Levels = new[]
             {
-                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(18, 60), ReactionJitter = Fixed.FromRatio(6, 60), AimError = Fixed.FromRatio(1, 2),    PerfectReleaseChance = Fixed.FromRatio(1, 10),   CounterChance = Fixed.FromRatio(2, 10),   ShootRange = Fixed.FromInt(14), PassAdvantage = Fixed.FromInt(6) },
-                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(14, 60), ReactionJitter = Fixed.FromRatio(4, 60), AimError = Fixed.FromRatio(35, 100), PerfectReleaseChance = Fixed.FromRatio(3, 10),   CounterChance = Fixed.FromRatio(5, 10),   ShootRange = Fixed.FromInt(16), PassAdvantage = Fixed.FromInt(5) },
-                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(10, 60), ReactionJitter = Fixed.FromRatio(3, 60), AimError = Fixed.FromRatio(2, 10),   PerfectReleaseChance = Fixed.FromRatio(55, 100), CounterChance = Fixed.FromRatio(8, 10),   ShootRange = Fixed.FromInt(18), PassAdvantage = Fixed.FromInt(4) },
-                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(7, 60),  ReactionJitter = Fixed.FromRatio(2, 60), AimError = Fixed.FromRatio(1, 10),   PerfectReleaseChance = Fixed.FromRatio(75, 100), CounterChance = Fixed.FromRatio(95, 100), ShootRange = Fixed.FromInt(20), PassAdvantage = Fixed.FromInt(3) },
+                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(18, 60), ReactionJitter = Fixed.FromRatio(6, 60), AimError = Fixed.FromRatio(1, 2),    PerfectReleaseChance = Fixed.FromRatio(1, 10),   CounterChance = Fixed.FromRatio(2, 10),   ShootRange = Fixed.FromInt(17), PassAdvantage = Fixed.FromInt(6) },
+                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(14, 60), ReactionJitter = Fixed.FromRatio(4, 60), AimError = Fixed.FromRatio(35, 100), PerfectReleaseChance = Fixed.FromRatio(3, 10),   CounterChance = Fixed.FromRatio(5, 10),   ShootRange = Fixed.FromInt(15), PassAdvantage = Fixed.FromInt(5) },
+                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(10, 60), ReactionJitter = Fixed.FromRatio(3, 60), AimError = Fixed.FromRatio(2, 10),   PerfectReleaseChance = Fixed.FromRatio(55, 100), CounterChance = Fixed.FromRatio(8, 10),   ShootRange = Fixed.FromInt(13), PassAdvantage = Fixed.FromInt(4) },
+                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(7, 60),  ReactionJitter = Fixed.FromRatio(2, 60), AimError = Fixed.FromRatio(1, 10),   PerfectReleaseChance = Fixed.FromRatio(75, 100), CounterChance = Fixed.FromRatio(95, 100), ShootRange = Fixed.FromInt(12), PassAdvantage = Fixed.FromInt(3) },
             },
         };
     }
@@ -773,7 +779,10 @@ namespace Game.Simulation.Config
         public Fixed PerfectReleaseChance;
         /// <summary>احتمال يرد على ضربة/زحلقة بالحركة الصح.</summary>
         public Fixed CounterChance;
-        /// <summary>يسدد من هالمسافة أو أقرب.</summary>
+        /// <summary>
+        /// يسدد من هالمسافة أو أقرب. المستوى الأعلى يصبر لين يقرب (مختبر التسديد: التسديدة المشحونة تدخل من ~14 م بس)،
+        /// والأسهل يستعجل من بعيد. (حركة الضوء والضربة القاتلة لها قراراتها.)
+        /// </summary>
         public Fixed ShootRange;
         /// <summary>يمرر لو الزميل أقرب للمرمى منه بكذا على الأقل.</summary>
         public Fixed PassAdvantage;

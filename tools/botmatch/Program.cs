@@ -12,11 +12,13 @@ using Game.Simulation.State;
 ///
 ///   dotnet run --project tools/botmatch -- [مباريات] [مستوى أ] [مستوى ب] [ثواني الشوط]
 ///   المستويات: 0 سهل، 1 عادي، 2 صعب، 3 خبير.  مثال: dotnet run --project tools/botmatch -- 40 1 1 90
+///   مختبر التسديد (نسبة الأهداف لكل نوع تسديدة ومسافة): dotnet run --project tools/botmatch -- shots
 /// </summary>
 internal static class BotMatch
 {
     private static int Main(string[] args)
     {
+        if (args.Length > 0 && args[0] == "shots") return ShotLab.Run();
         int matches = args.Length > 0 ? int.Parse(args[0]) : 20;
         var levelA = (CpuLevel)(args.Length > 1 ? int.Parse(args[1]) : 1);
         var levelB = (CpuLevel)(args.Length > 2 ? int.Parse(args[2]) : 1);
