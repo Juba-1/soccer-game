@@ -1,6 +1,6 @@
 using System;
 using System.IO;
-using Game.Presentation;
+using Game.Presentation.Match;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
@@ -25,12 +25,11 @@ namespace Game.Editor
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             var cameraGo = new GameObject("Main Camera");
-            var cam = cameraGo.AddComponent<Camera>();
-            cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(0.08f, 0.32f, 0.16f);
+            cameraGo.AddComponent<Camera>();
             cameraGo.tag = "MainCamera";
 
-            new GameObject("Bootstrap").AddComponent<Bootstrap>();
+            // كل شي ثاني (الملعب، اللاعبين، الإضاءة) يبنيه MatchRunner وقت التشغيل
+            new GameObject("MatchRunner").AddComponent<MatchRunner>();
 
             EditorSceneManager.SaveScene(scene, MainScenePath);
             RegisterScene();
