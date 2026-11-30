@@ -37,12 +37,17 @@ namespace Game.Simulation.Systems
             BounceOffWalls(ref ball, config, previousX);
         }
 
-        /// <summary>تحط الكرة قدام اللاعب الماسكها وتمشي بسرعته.</summary>
+        /// <summary>
+        /// تحط الكرة قدام اللاعب الماسكها وتمشي بسرعته. لو اللاعب لاصق بالجدار ووجهه له، الكرة توقف عند الجدار
+        /// (ما تدخل فيه، وإلا لو انركلت من هناك تطلع من الملعب).
+        /// </summary>
         public static void FollowCarrier(MatchState state, MatchConfig config)
         {
             ref BallState ball = ref state.Ball;
             PlayerState carrier = state.Players[ball.CarrierIndex];
-            ball.Position = carrier.Position + carrier.Facing * config.Ball.CarryOffset;
+            FixedVector2 p = carrier.Position + carrier.Facing * config.Ball.CarryOffset;
+            Fixed maxX = config.Pitch.HalfLength - config.Ball.Radius, maxY = config.Pitch.HalfWidth - config.Ball.Radius;
+            ball.Position = new FixedVector2(Fixed.Clamp(p.X, -maxX, maxX), Fixed.Clamp(p.Y, -maxY, maxY));
             ball.Velocity = carrier.Velocity;
             ball.Height = Fixed.Zero;
             ball.VerticalVelocity = Fixed.Zero;
