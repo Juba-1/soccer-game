@@ -50,6 +50,7 @@ namespace Game.Simulation.Systems
             ScorePickup(state, config, player);
             ball.LastKicker = BallState.NoCarrier;
             ball.LastKickKind = BallState.KickNone;
+            ball.SpecialShot = BallState.SpecialNone;
             // اللمسات المحجوزة عند غيره تنلغي (الكرة ما وصلتهم)
             for (int i = 0; i < state.Players.Length; i++)
                 if (i != player) state.Players[i].QueuedKick = Game.Simulation.Input.InputButtons.None;

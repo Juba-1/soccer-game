@@ -69,12 +69,31 @@ namespace Game.Simulation.Systems
             return Steering.Seek(p.Position, target, gk.ArriveStopRadius, gk.ArriveSlowRadius, InputButtons.None);
         }
 
+        /// <summary>كم ينقص الدرع من صدة: الحركات الخاصة أكثر، والتسديدة المشحونة (أسرع من العادية) أقل، والعادية ولا شي.</summary>
+        private static Fixed ArmorCost(MatchConfig config, BallState ball, Fixed speed)
+        {
+            if (ball.SpecialShot == BallState.SpecialKiller) return config.Specials.KillerArmorCost;
+            if (ball.SpecialShot == BallState.SpecialSpotlight) return config.Specials.SpotlightArmorCost;
+            return speed > config.Kick.ShotSpeed ? config.Goalkeeper.ArmorCostChargedShot : Fixed.Zero;
+        }
+
         /// <summary>زمن رد الفعل حسب الدرع: كامل = أسرع، صفر = أبطأ.</summary>
         public static int ReactionTicks(MatchConfig config, Fixed armor)
         {
             var gk = config.Goalkeeper;
             Fixed missing = Fixed.One - Fixed.Clamp(armor / gk.ArmorMax, Fixed.Zero, Fixed.One);
             return config.TicksFor(gk.ReactionAtFullArmor + (gk.ReactionAtZeroArmor - gk.ReactionAtFullArmor) * missing);
+        }
+
+        /// <summary>
+        /// الضربة الخاصة (ضربة بطيئة سينمائية) تربك قراءة الحارس: رد فعله يتأخر.
+        /// هذا اللي يخليها أخطر من التسديدة المشحونة حتى لو سرعتها قريبة.
+        /// </summary>
+        private static int SpecialShotDelay(MatchConfig config, int special)
+        {
+            if (special == BallState.SpecialKiller) return config.TicksFor(config.Specials.KillerKeeperDelay);
+            if (special == BallState.SpecialSpotlight) return config.TicksFor(config.Specials.SpotlightKeeperDelay);
+            return 0;
         }
 
         /// <summary>نسبة المدى والإمساك حسب الدرع (من MinArmorFactor لين 1).</summary>
@@ -110,7 +129,7 @@ namespace Game.Simulation.Systems
             ref PlayerState p = ref state.Players[k];
             if (p.GkAlertTick == MatchState.Never) p.GkAlertTick = state.Tick;
             if (p.Action != PlayerAction.None) return;
-            if (state.Tick - p.GkAlertTick < ReactionTicks(config, p.Armor)) return;
+            if (state.Tick - p.GkAlertTick < ReactionTicks(config, p.Armor) + SpecialShotDelay(config, state.Ball.SpecialShot)) return;
 
             var gk = config.Goalkeeper;
             Fixed lateral = crossY - p.Position.Y;
@@ -160,7 +179,7 @@ namespace Game.Simulation.Systems
             if (DistanceSqToSegment(p.Position, from, ball.Position) > reach * reach) return;
 
             Fixed speed = ball.Velocity.Magnitude;
-            if (speed > config.Kick.ShotSpeed) p.Armor = Fixed.Max(Fixed.Zero, p.Armor - gk.ArmorCostChargedShot);
+            p.Armor = Fixed.Max(Fixed.Zero, p.Armor - ArmorCost(config, ball, speed));
 
             p.Action = PlayerAction.None;
             p.GkAlertTick = MatchState.Never;
@@ -179,6 +198,7 @@ namespace Game.Simulation.Systems
             ball.VerticalVelocity = gk.ParryLift;
             ball.LastKicker = BallState.NoCarrier;
             ball.LastKickKind = BallState.KickNone;
+            ball.SpecialShot = BallState.SpecialNone;
             p.PickupLockUntilTick = state.Tick + config.TicksFor(gk.ParryPickupLock);
         }
 

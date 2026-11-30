@@ -36,6 +36,7 @@ namespace Game.Simulation
             }
             MatchFlowSystem.Step(State, Config);
             PowerSystem.Step(State, Config, input);
+            SpotlightSystem.Step(State, Config);
             KickSystem.Step(State, Config, input);
             SwitchSystem.Step(State, Config, input);
             ContactSystem.Step(State, Config, input);

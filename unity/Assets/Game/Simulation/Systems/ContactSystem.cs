@@ -252,9 +252,10 @@ namespace Game.Simulation.Systems
             state.Ball.CarrierSinceTick = state.Tick;
             state.Ball.LastKicker = BallState.NoCarrier;
             state.Ball.LastKickKind = BallState.KickNone;
+            state.Ball.SpecialShot = BallState.SpecialNone;
             state.Ball.IntendedReceiver = BallState.NoCarrier;
             ref PlayerState victim = ref state.Players[carrier];
-            if (victim.Action == PlayerAction.PassWindup || victim.Action == PlayerAction.ShotWindup) victim.Action = PlayerAction.None;
+            if (KickSystem.IsKickWindup(victim.Action)) victim.Action = PlayerAction.None;
             s.ActionResolved = true;
             s.Velocity = FixedVector2.Zero;
             Timing(config, PlayerAction.Slide, out int startup, out int active, out _);

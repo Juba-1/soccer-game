@@ -34,6 +34,8 @@ namespace Game.Simulation.Systems
                 p.GkAlertTick = Shift(p.GkAlertTick);
             }
             state.Ball.CarrierSinceTick = Shift(state.Ball.CarrierSinceTick);
+            state.Specials.SpotlightEndTick = Shift(state.Specials.SpotlightEndTick);
+            state.Specials.KillerLandTick = Shift(state.Specials.KillerLandTick);
             for (int s = 0; s < state.PressTick.Length; s++)
             {
                 state.PressTick[s] = Shift(state.PressTick[s]);

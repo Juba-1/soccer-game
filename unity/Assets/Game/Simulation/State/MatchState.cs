@@ -51,6 +51,13 @@ namespace Game.Simulation.State
         public int[] ComboLastTick;
         /// <summary>آخر نقاط انحسبت (للواجهة: "+80 مراوغة ×4").</summary>
         public int[] LastAwardTick, LastAwardPoints, LastAwardKind, LastAwardMultiplier;
+        /// <summary>
+        /// الضوء (GDD §7): وقت هجوم كل فريق في نص الخصم (بالخطوات) من آخر ضوء، والوقت اللي يطلع بعده الضوء الجاي.
+        /// الحد 0 = لسا ما انسحب (يسحبه SpotlightSystem من المولد أول مرة).
+        /// </summary>
+        public int[] SpotlightProgress, SpotlightThreshold;
+        /// <summary>الضوء والضربة القاتلة الشغالين.</summary>
+        public SpecialsState Specials;
         public PlayerState[] Players;
         public BallState Ball;
         /// <summary>رقم اللاعب اللي تتحكم فيه كل يد.</summary>
@@ -106,6 +113,9 @@ namespace Game.Simulation.State
                 LastAwardPoints = new int[teams.TeamCount],
                 LastAwardKind = new int[teams.TeamCount],
                 LastAwardMultiplier = new int[teams.TeamCount],
+                SpotlightProgress = new int[teams.TeamCount],
+                SpotlightThreshold = new int[teams.TeamCount],
+                Specials = SpecialsState.None,
                 ControlledPlayer = new int[teams.ControllerCount],
                 HeldButtons = new InputButtons[teams.ControllerCount],
                 PressTick = NewTickArray(teams.ControllerCount * ButtonCount),
@@ -166,6 +176,8 @@ namespace Game.Simulation.State
                 LastAwardPoints = new int[LastAwardPoints.Length],
                 LastAwardKind = new int[LastAwardKind.Length],
                 LastAwardMultiplier = new int[LastAwardMultiplier.Length],
+                SpotlightProgress = new int[SpotlightProgress.Length],
+                SpotlightThreshold = new int[SpotlightThreshold.Length],
                 ControlledPlayer = new int[ControlledPlayer.Length],
                 HeldButtons = new InputButtons[HeldButtons.Length],
                 PressTick = new int[PressTick.Length],
@@ -199,6 +211,9 @@ namespace Game.Simulation.State
             Array.Copy(other.LastAwardPoints, LastAwardPoints, LastAwardPoints.Length);
             Array.Copy(other.LastAwardKind, LastAwardKind, LastAwardKind.Length);
             Array.Copy(other.LastAwardMultiplier, LastAwardMultiplier, LastAwardMultiplier.Length);
+            Array.Copy(other.SpotlightProgress, SpotlightProgress, SpotlightProgress.Length);
+            Array.Copy(other.SpotlightThreshold, SpotlightThreshold, SpotlightThreshold.Length);
+            Specials = other.Specials;
             Array.Copy(other.Players, Players, Players.Length);
             Ball = other.Ball;
             Array.Copy(other.ControlledPlayer, ControlledPlayer, ControlledPlayer.Length);
@@ -232,7 +247,10 @@ namespace Game.Simulation.State
                 h.Add(LastAwardPoints[i]);
                 h.Add(LastAwardKind[i]);
                 h.Add(LastAwardMultiplier[i]);
+                h.Add(SpotlightProgress[i]);
+                h.Add(SpotlightThreshold[i]);
             }
+            Specials.AddToHash(ref h);
             h.Add(Players.Length);
             for (int i = 0; i < Players.Length; i++) Players[i].AddToHash(ref h);
             Ball.AddToHash(ref h);

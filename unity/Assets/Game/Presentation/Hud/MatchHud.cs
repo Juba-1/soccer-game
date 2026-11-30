@@ -68,7 +68,11 @@ namespace Game.Presentation.Hud
                     if (state.Score[0] == state.Score[1]) return "FULL TIME";
                     return state.Score[0] > state.Score[1] ? "BLUE WINS" : "RED WINS";
                 case MatchPhase.Kickoff: return state.Tick - state.PhaseStartTick < 60 ? "KICK OFF" : null;
-                default: return null;
+                default:
+                    // الضربة الخاصة طايرة: اسمها على الشاشة لين تنتهي
+                    if (state.Ball.SpecialShot == BallState.SpecialSpotlight) return "SPOTLIGHT SHOT!";
+                    if (state.Ball.SpecialShot == BallState.SpecialKiller) return "KILLER KICK!";
+                    return null;
             }
         }
 

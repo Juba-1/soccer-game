@@ -29,6 +29,10 @@ namespace Game.Simulation.State
 
         public const int KickNone = 0, KickPass = 1, KickShot = 2;
 
+        /// <summary>آخر تسديدة كانت حركة خاصة؟ (الحارس يتعب منها أكثر، والعرض يبرزها.)</summary>
+        public int SpecialShot;
+        public const int SpecialNone = 0, SpecialSpotlight = 1, SpecialKiller = 2;
+
         public bool IsCarried => CarrierIndex != NoCarrier;
 
         public void AddToHash(ref StateHasher hasher)
@@ -42,6 +46,7 @@ namespace Game.Simulation.State
             hasher.Add(CarrierSinceTick);
             hasher.Add(LastKicker);
             hasher.Add(LastKickKind);
+            hasher.Add(SpecialShot);
         }
     }
 }

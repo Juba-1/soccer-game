@@ -79,6 +79,8 @@ namespace Game.Simulation.Systems
                 }
             }
 
+            state.Specials = SpecialsState.None; // أي ضوء أو ضربة قاتلة تنتهي مع البداية الجديدة
+
             // لاعب الوسط للفريق اللي يبدأ يوقف ورا الكرة في نص الملعب
             int taker = MatchState.PlayerIndex(config, kickoffTeam, 1);
             Fixed takerSide = Fixed.FromInt(PitchRules.AttackSign(state, kickoffTeam));

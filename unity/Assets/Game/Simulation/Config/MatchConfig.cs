@@ -23,6 +23,7 @@ namespace Game.Simulation.Config
         public ContactConfig Contact;
         public ScoringConfig Scoring;
         public GoalkeeperConfig Goalkeeper;
+        public SpecialsConfig Specials;
         public AiConfig Ai;
 
         public Fixed DeltaTime => Fixed.FromRatio(1, TicksPerSecond);
@@ -70,6 +71,7 @@ namespace Game.Simulation.Config
             Contact = ContactConfig.CreateDefault(),
             Scoring = ScoringConfig.CreateDefault(),
             Goalkeeper = GoalkeeperConfig.CreateDefault(),
+            Specials = SpecialsConfig.CreateDefault(),
             Ai = AiConfig.CreateDefault(),
         };
     }
@@ -537,6 +539,72 @@ namespace Game.Simulation.Config
     }
 
     /// <summary>
+    /// الحركات الخاصة (GDD §7، D-048): الضوء والضربة القاتلة. المسافات بالمتر والأزمنة بالثواني.
+    /// </summary>
+    public sealed class SpecialsConfig
+    {
+        // ── الضوء: شعار الفريق يمشي على أرض نص الخصم، تدخله بالكرة وتسدد ──
+        /// <summary>الضوء يطلع بعد كذا ثانية (عشوائي حتمي بين الحدين) من هجوم الفريق في نص الخصم.</summary>
+        public Fixed SpotlightMinAttackTime, SpotlightMaxAttackTime;
+        /// <summary>كم يعيش الضوء.</summary>
+        public Fixed SpotlightLifetime;
+        /// <summary>نص قطر الضوء: حامل الكرة داخله لو مركزه أقرب من كذا.</summary>
+        public Fixed SpotlightRadius;
+        /// <summary>سرعة مشي الضوء. أبطأ من الجري بالكرة، فتلحقه، بس لازم تلاحقه.</summary>
+        public Fixed SpotlightSpeed;
+        /// <summary>الضوء ما يقرب من خط المرمى أكثر من كذا (عشان التسديدة ما تكون من جنب القائم).</summary>
+        public Fixed SpotlightGoalLineGap;
+        /// <summary>تجهيز تسديدة الضوء (القفزة والضربة البطيئة). المدافع يقدر يقطعها فيها.</summary>
+        public Fixed SpotlightShotWindup;
+        public Fixed SpotlightShotSpeed;
+        /// <summary>الكرة تطلع عالية شوي فوق الأرض.</summary>
+        public Fixed SpotlightShotLift;
+
+        // ── الضربة القاتلة: العداد ممتلئ + تيربو وتمرير ──
+        /// <summary>زمن طيران الرفعة لين تنزل في الدائرة.</summary>
+        public Fixed KillerFlightTime;
+        /// <summary>الدائرة تنزل قدام المستلم (باتجاه مرمى الخصم) بهالمسافة.</summary>
+        public Fixed KillerLandingAhead;
+        public Fixed KillerCircleRadius;
+        /// <summary>نافذة التوقيت قبل ما توصل الكرة (عمود الضوء الأخضر).</summary>
+        public Fixed KillerTimingWindow;
+        public Fixed KillerShotSpeed;
+        public Fixed KillerShotLift;
+
+        // ── مشترك ──
+        /// <summary>توقف المباراة لحظة ضربة خاصة (الأقوى في اللعبة، GDD §4: 10 إطارات).</summary>
+        public Fixed SpecialHitStop;
+        /// <summary>تأخير إضافي في رد فعل الحارس قدام تسديدة الضوء والضربة القاتلة (الضربة البطيئة تربك قراءته).</summary>
+        public Fixed SpotlightKeeperDelay, KillerKeeperDelay;
+        /// <summary>كم ينقص درع الحارس لو صد تسديدة الضوء أو الضربة القاتلة.</summary>
+        public Fixed SpotlightArmorCost, KillerArmorCost;
+
+        public static SpecialsConfig CreateDefault() => new SpecialsConfig
+        {
+            SpotlightMinAttackTime = Fixed.FromInt(6),
+            SpotlightMaxAttackTime = Fixed.FromInt(12),
+            SpotlightLifetime = Fixed.FromInt(6),
+            SpotlightRadius = Fixed.FromRatio(3, 2),
+            SpotlightSpeed = Fixed.FromRatio(7, 2),
+            SpotlightGoalLineGap = Fixed.FromInt(9),
+            SpotlightShotWindup = Fixed.FromRatio(14, 60),
+            SpotlightShotSpeed = Fixed.FromInt(40),
+            SpotlightShotLift = Fixed.FromInt(3),
+            KillerFlightTime = Fixed.FromRatio(3, 2),
+            KillerLandingAhead = Fixed.FromInt(3),
+            KillerCircleRadius = Fixed.FromRatio(3, 2),
+            KillerTimingWindow = Fixed.FromRatio(8, 60),
+            KillerShotSpeed = Fixed.FromInt(44),
+            KillerShotLift = Fixed.FromInt(2),
+            SpecialHitStop = Fixed.FromRatio(10, 60),
+            SpotlightKeeperDelay = Fixed.FromRatio(6, 60),
+            KillerKeeperDelay = Fixed.FromRatio(10, 60),
+            SpotlightArmorCost = Fixed.FromInt(30),
+            KillerArmorCost = Fixed.FromInt(40),
+        };
+    }
+
+    /// <summary>
     /// الذكاء الاصطناعي (GDD §10). كله يطلع مدخلات مثل الإنسان بالضبط (D-010)، والأرقام هنا عشان
     /// المصمم يعدل السلوك بدون كود (research/notes/03 §ج).
     /// </summary>
@@ -652,6 +720,8 @@ namespace Game.Simulation.Config
         public Fixed MarkedDistance, MarkedPenalty;
         /// <summary>لاعب خصم أقرب من كذا لطريق التسديدة = مسكّرة.</summary>
         public Fixed ShotLaneClearance;
+        /// <summary>يمرر لزميل أقرب للضوء منه بكذا على الأقل (بدل ما يلحقه بنفسه).</summary>
+        public Fixed SpotlightPassMargin;
         /// <summary>يستخدم القوة لما العداد فوق هالنسبة وهو قريب من المرمى بهالمسافة.</summary>
         public Fixed PowerMeterFraction, PowerRange;
         /// <summary>مستويات الصعوبة بترتيب CpuLevel.</summary>
@@ -678,6 +748,7 @@ namespace Game.Simulation.Config
             MarkedDistance = Fixed.FromInt(2),
             MarkedPenalty = Fixed.FromInt(6),
             ShotLaneClearance = Fixed.One,
+            SpotlightPassMargin = Fixed.FromInt(5),
             PowerMeterFraction = Fixed.FromRatio(6, 10),
             PowerRange = Fixed.FromInt(20),
             // رد الفعل من 300 لين 120 ملّي ثانية (GDD §10). حتى الخبير ما يتعدى إنسان محترف.

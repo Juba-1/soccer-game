@@ -36,7 +36,10 @@ namespace Game.Simulation.AI
             int team = state.Players[player].Team;
             int owner = PossessingTeam(state);
             FixedVector2 target;
-            if (owner == team) target = SupportSpot(state, config, player);
+            // الضوء: أقرب زميل بدون يد يروح له (يستقبل فيه ويسدد)، وأقرب مدافع بدون يد يقف فيه (يسكره)
+            if (state.Specials.SpotlightActive && NearestFreeTo(state, team, state.Specials.SpotlightPosition) == player)
+                target = SpotlightIntercept(state, config, player);
+            else if (owner == team) target = SupportSpot(state, config, player);
             else if (owner >= 0) target = DefendSpot(state, config, player);
             else if (LooseBallChaser(state, config, team) == player) target = Intercept(state, config, player);
             else target = ShapeSpot(state, config, player);
@@ -192,6 +195,30 @@ namespace Game.Simulation.AI
                 if (DistanceToSegment(state.Players[j].Position, a, b) < clearance) return false;
             }
             return true;
+        }
+
+        /// <summary>لاعب ميدان بدون يد وما يسوي فعل، الأقرب لنقطة. -1 لو ما فيه.</summary>
+        private static int NearestFreeTo(MatchState state, int team, FixedVector2 point)
+        {
+            int best = -1;
+            Fixed bestSq = Fixed.Zero;
+            for (int i = 0; i < state.Players.Length; i++)
+            {
+                var p = state.Players[i];
+                if (p.Team != team || p.IsGoalkeeper || p.Action != PlayerAction.None || PitchRules.ControllerOf(state, i) >= 0) continue;
+                Fixed d = (p.Position - point).SqrMagnitude;
+                if (best < 0 || d < bestSq) { best = i; bestSq = d; }
+            }
+            return best;
+        }
+
+        /// <summary>وين بيكون الضوء لما يوصله (الضوء يمشي، فيسبقه بدل ما يلاحقه من ورا).</summary>
+        public static FixedVector2 SpotlightIntercept(MatchState state, MatchConfig config, int player)
+        {
+            var s = state.Specials;
+            Fixed dist = (s.SpotlightPosition - state.Players[player].Position).Magnitude;
+            Fixed t = Fixed.Min(dist / config.Movement.TurboSpeed, config.Ai.OffBall.ChaseLookahead);
+            return s.SpotlightPosition + s.SpotlightVelocity * t;
         }
 
         /// <summary>موقع الحامل، أو الكرة لو طايرة لزميل.</summary>

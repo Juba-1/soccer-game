@@ -31,6 +31,7 @@ namespace Game.Simulation.Systems
                         break;
                     case PlayerAction.PassWindup:
                     case PlayerAction.ShotWindup:
+                    case PlayerAction.SpotlightWindup:
                         // لو الكرة راحت منه وهو يجهز (خطف لاحقاً)، الفعل ينلغي
                         if (state.Ball.CarrierIndex != i) { p.Action = PlayerAction.None; break; }
                         Advance(state, config, i, c, pin);
@@ -41,6 +42,10 @@ namespace Game.Simulation.Systems
                 }
             }
         }
+
+        /// <summary>اللاعب يجهز ركلة (تمريرة، تسديدة، تسديدة ضوء).</summary>
+        public static bool IsKickWindup(PlayerAction a) =>
+            a == PlayerAction.PassWindup || a == PlayerAction.ShotWindup || a == PlayerAction.SpotlightWindup;
 
         private static void TryStart(MatchState state, MatchConfig config, int i, int c, PlayerInput pin)
         {
@@ -61,6 +66,12 @@ namespace Game.Simulation.Systems
             if (state.Phase == MatchPhase.Kickoff)
             {
                 Begin(state, config, i, c, pin, InputButtons.Pass, PlayerAction.PassWindup);
+                return;
+            }
+            // داخل ضوء فريقك: ضغطة التسديد = تسديدة الضوء
+            if (SpotlightSystem.IsInside(state, config, i) && Begin(state, config, i, c, pin, InputButtons.Shoot, PlayerAction.SpotlightWindup))
+            {
+                SpotlightSystem.Consume(state);
                 return;
             }
             // التسديد أولاً لو انضغط الاثنين مع بعض (ترتيب ثابت)
@@ -84,6 +95,13 @@ namespace Game.Simulation.Systems
             ref PlayerState p = ref state.Players[i];
             var k = config.Kick;
             int frame = state.Tick - p.ActionStartTick + 1;
+
+            if (p.Action == PlayerAction.SpotlightWindup)
+            {
+                // قفزة وضربة بطيئة: ما تنشحن، تطلع بعد التجهيز بقوتها الخاصة
+                if (frame > config.TicksFor(config.Specials.SpotlightShotWindup)) FireSpotlightShot(state, config, i, pin);
+                return;
+            }
 
             if (p.Action == PlayerAction.PassWindup)
             {
@@ -205,6 +223,32 @@ namespace Game.Simulation.Systems
             state.Ball.LastKickKind = BallState.KickShot;
         }
 
+        private static void FireSpotlightShot(MatchState state, MatchConfig config, int i, PlayerInput pin)
+        {
+            var sp = config.Specials;
+            FireSpecialShot(state, config, i, pin, sp.SpotlightShotSpeed, sp.SpotlightShotLift, BallState.SpecialSpotlight);
+        }
+
+        /// <summary>
+        /// تسديدة خاصة (الضوء أو الضربة القاتلة) لمرمى الخصم، والعصا الجانبية تختار الزاوية مثل التسديدة العادية.
+        /// الكرة تطلع من مكانها الحالي (حتى لو في الهوا، مثل لمسة الضربة القاتلة).
+        /// </summary>
+        public static void FireSpecialShot(MatchState state, MatchConfig config, int i, PlayerInput pin, Fixed speed, Fixed lift, int special)
+        {
+            var p = state.Players[i];
+            FixedVector2 goal = PitchRules.OpponentGoalCenter(state, config, p.Team);
+            Fixed side = Fixed.FromRatio(pin.MoveY, PlayerInput.AxisMax);
+            FixedVector2 target = new FixedVector2(goal.X, side * config.Pitch.GoalHalfWidth * config.Kick.ShotAimSpread);
+            FixedVector2 dir = (target - state.Ball.Position).Normalized;
+            if (dir == FixedVector2.Zero) dir = p.Facing;
+            if (p.Powered) speed = speed * config.Scoring.PowerShotFactor;
+            state.Ball.CarrierIndex = i; // Release يفترض إن الكرة عنده (اللمسة في الهوا تاخذها لحظة الضربة)
+            Release(state, config, i, dir * speed, lift, config.TicksFor(config.Kick.ChargedShotRecovery));
+            state.Ball.LastKickKind = BallState.KickShot;
+            state.Ball.SpecialShot = special;
+            HitStopSystem.Start(state, config, config.Specials.SpecialHitStop);
+        }
+
         /// <summary>
         /// تشتيت الحارس (زر التسديد وهو ماسك): كرة عالية طويلة باتجاه العصا، أو لنص ملعب الخصم لو العصا في النص.
         /// تنحسب تمريرة مو تسديدة (ما تعطي نقاط تسديدة على المرمى).
@@ -219,7 +263,8 @@ namespace Game.Simulation.Systems
             GiveControlToReceiver(state, config, i, BallState.NoCarrier);
         }
 
-        private static void Release(MatchState state, MatchConfig config, int i, FixedVector2 velocity, Fixed up, int recovery)
+        /// <summary>الكرة تطلع من اللاعب i بسرعة معينة، واللاعب يدخل الرجوع. كل ركلة تمر من هنا.</summary>
+        public static void Release(MatchState state, MatchConfig config, int i, FixedVector2 velocity, Fixed up, int recovery)
         {
             ref PlayerState p = ref state.Players[i];
             ref BallState ball = ref state.Ball;
@@ -227,6 +272,7 @@ namespace Game.Simulation.Systems
             ball.IntendedReceiver = BallState.NoCarrier;
             ball.LastKicker = i;
             ball.LastKickKind = BallState.KickPass; // التسديدة تغيره بعد الإطلاق
+            ball.SpecialShot = BallState.SpecialNone;
             ball.Velocity = velocity;
             ball.VerticalVelocity = up;
             FixedVector2 dir = velocity.Normalized;

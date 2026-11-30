@@ -22,7 +22,7 @@ namespace Game.Simulation.AI
     /// </summary>
     public sealed class CpuController
     {
-        private enum Plan : byte { None, Kickoff, Shoot, Pass, Clear, Dribble, Counter, Press, Tackle, Chase, CutPassLane, Switch }
+        private enum Plan : byte { None, Kickoff, Shoot, Pass, Clear, Dribble, ChaseSpotlight, Counter, Press, Tackle, Chase, CutPassLane, Switch }
 
         private readonly MatchConfig _config;
         private readonly int _controller;
@@ -143,6 +143,23 @@ namespace Game.Simulation.AI
                 if (a == PlayerAction.Slide) { _plan = Plan.Counter; _counterButton = InputButtons.Deke; return; }
             }
 
+            // الضوء: داخله = تسديدة الضوء. زميل أقرب له وخطه مفتوح = مرر له. وإلا الحق الضوء.
+            if (state.Specials.SpotlightActive && state.Specials.SpotlightTeam == _team)
+            {
+                if (SpotlightSystem.IsInside(state, _config, me)) { _plan = Plan.Shoot; return; }
+                int spotMate = NearestMateTo(state, me, state.Specials.SpotlightPosition);
+                if (spotMate >= 0 && Dist(state.Players[spotMate].Position, state.Specials.SpotlightPosition) + cpu.SpotlightPassMargin < Dist(p.Position, state.Specials.SpotlightPosition)
+                    && LaneOpen(state, p.Position, state.Players[spotMate].Position)
+                    && KickSystem.FindPassTarget(state, _config, me, Toward(p.Position, state.Players[spotMate].Position), _config.Kick.PassConeHalfAngleDegrees) == spotMate)
+                {
+                    _plan = Plan.Pass;
+                    _passTarget = spotMate;
+                    return;
+                }
+                _plan = Plan.ChaseSpotlight;
+                return;
+            }
+
             Fixed goalDist = Dist(p.Position, goal);
             bool angleOk = Fixed.Abs(goal.X - p.Position.X) > cpu.MinShotDepth;
             if (goalDist <= _level.ShootRange && angleOk && ShotLaneOpen(state, p.Position, goal))
@@ -258,6 +275,11 @@ namespace Game.Simulation.AI
                     if (state.Ball.CarrierIndex != me) break;
                     return Dribble(state, me);
 
+                case Plan.ChaseSpotlight:
+                    if (state.Ball.CarrierIndex != me || !state.Specials.SpotlightActive) break;
+                    if (SpotlightSystem.IsInside(state, _config, me)) return StartShot(state, me); // وصل: يسدد على طول
+                    return Stick(Toward(p.Position, OffBallPositioning.SpotlightIntercept(state, _config, me)), InputButtons.Turbo);
+
                 case Plan.Press:
                     return PressCarrier(state, me);
 
@@ -276,7 +298,9 @@ namespace Game.Simulation.AI
             int perfect = _config.TicksFor(k.PerfectReleaseWindow);
             // مسك N خطوة: N ≤ التجهيز = عادية، أكثر = شحن، بين الامتلاء ونهاية النافذة = مثالية
             int hold;
-            if (Roll(_level.PerfectReleaseChance)) hold = full + _rng.NextInt(perfect);
+            // تسديدة الضوء ما تنشحن، بس العصا لازم تبقى على الزاوية لين نهاية القفزة
+            if (SpotlightSystem.IsInside(state, _config, me)) hold = _config.TicksFor(_config.Specials.SpotlightShotWindup) + 1;
+            else if (Roll(_level.PerfectReleaseChance)) hold = full + _rng.NextInt(perfect);
             else if (Roll(_config.Ai.Cpu.QuickShotShare)) hold = 1 + _rng.NextInt(startup);
             else hold = startup + 1 + _rng.NextInt(full - startup - 1);
 
@@ -420,6 +444,20 @@ namespace Game.Simulation.AI
                 int marker = NearestOpponent(state, m.Position, includeKeeper: false);
                 if (marker >= 0 && Dist(state.Players[marker].Position, m.Position) < cpu.MarkedDistance) score = score - cpu.MarkedPenalty;
                 if (best < 0 || score > bestScore) { best = j; bestScore = score; }
+            }
+            return best;
+        }
+
+        private int NearestMateTo(MatchState state, int me, FixedVector2 point)
+        {
+            int best = -1;
+            Fixed bestSq = Fixed.Zero;
+            for (int j = 0; j < state.Players.Length; j++)
+            {
+                var m = state.Players[j];
+                if (j == me || m.Team != _team || m.IsGoalkeeper) continue;
+                Fixed d = (m.Position - point).SqrMagnitude;
+                if (best < 0 || d < bestSq) { best = j; bestSq = d; }
             }
             return best;
         }

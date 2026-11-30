@@ -30,6 +30,10 @@ namespace Game.Presentation.View
         private readonly Transform _ball;
         private readonly Transform[] _controlMarkers;
         private readonly float _ballRadius;
+        private readonly Transform _spotlight;
+        private readonly Transform _spotlightEmblem;
+        private readonly Renderer _spotlightRenderer;
+        private static readonly Color[] SpotlightColors = { new Color(0.55f, 0.75f, 1f), new Color(1f, 0.65f, 0.55f) };
 
         public MatchView(MatchConfig config, MatchState initial)
         {
@@ -56,6 +60,17 @@ namespace Game.Presentation.View
             _ballRadius = config.Ball.Radius.ToFloat() * BallVisualScale;
             _ball = CreateShape(PrototypeShapes.Kind.Sphere, "Ball", Vector3.one * (_ballRadius * 2f), Color.white);
 
+            // الضوء: دائرة بلون الفريق، وفيها شعار مؤقت (نجمة) يلف، لين يجي شعار كل فريق
+            float spotDiameter = config.Specials.SpotlightRadius.ToFloat() * 2f;
+            _spotlight = CreateShape(PrototypeShapes.Kind.Cylinder, "Spotlight", new Vector3(spotDiameter, 0.02f, spotDiameter), Color.white);
+            _spotlightRenderer = _spotlight.GetComponent<Renderer>();
+            _spotlightEmblem = new GameObject("SpotlightEmblem").transform;
+            _spotlightEmblem.SetParent(_spotlight, false);
+            for (int arm = 0; arm < 3; arm++)
+                _shapes.Create(PrototypeShapes.Kind.Box, "EmblemArm", _spotlightEmblem, new Vector3(0.75f, 2f, 0.12f), Color.white)
+                    .localRotation = Quaternion.Euler(0f, arm * 60f, 0f);
+            _spotlight.gameObject.SetActive(false);
+
             _controlMarkers = new Transform[initial.ControlledPlayer.Length];
             for (int c = 0; c < _controlMarkers.Length; c++)
                 _controlMarkers[c] = CreateShape(PrototypeShapes.Kind.Cylinder, $"ControlMarker{c}", new Vector3(radius * 3f, 0.02f, radius * 3f), ControlledMarkerColor);
@@ -81,12 +96,28 @@ namespace Game.Presentation.View
             Vector3 ballPos = Vector3.Lerp(WorldSpace.ToWorld(ballA.Position, ballA.Height), WorldSpace.ToWorld(ballB.Position, ballB.Height), alpha);
             _ball.position = ballPos + Vector3.up * _ballRadius;
 
+            DrawSpotlight(previous, current, alpha);
+
             for (int c = 0; c < _controlMarkers.Length; c++)
             {
                 int idx = current.ControlledPlayer[c];
                 Vector3 under = _players[idx].position;
                 _controlMarkers[c].position = new Vector3(under.x, 0.02f, under.z);
             }
+        }
+
+        private void DrawSpotlight(MatchState previous, MatchState current, float alpha)
+        {
+            var s = current.Specials;
+            _spotlight.gameObject.SetActive(s.SpotlightActive);
+            if (!s.SpotlightActive) return;
+            var from = previous.Specials.SpotlightActive ? previous.Specials.SpotlightPosition : s.SpotlightPosition;
+            Vector3 pos = Vector3.Lerp(WorldSpace.ToWorld(from), WorldSpace.ToWorld(s.SpotlightPosition), alpha);
+            _spotlight.position = new Vector3(pos.x, 0.03f, pos.z);
+            // لون الفريق صاحب الضوء، مع نبض خفيف يلفت النظر
+            float pulse = 0.85f + Mathf.Sin(current.Tick * 0.25f) * 0.15f;
+            _spotlightRenderer.material.color = SpotlightColors[s.SpotlightTeam % SpotlightColors.Length] * pulse;
+            _spotlightEmblem.localRotation = Quaternion.Euler(0f, current.Tick * 2f, 0f);
         }
 
         /// <summary>
@@ -104,6 +135,10 @@ namespace Game.Presentation.View
                     return;
                 case PlayerAction.Slide: // مايل لورا وواطي
                     body.SetPositionAndRotation(ground + Vector3.up * 0.55f, look * Quaternion.Euler(-60f, 0f, 0f));
+                    return;
+                case PlayerAction.SpotlightWindup: // قفزة عالية وضربة بطيئة
+                    float leap = Mathf.Sin(Mathf.Clamp01(frame / 14f) * Mathf.PI) * 1.2f;
+                    body.SetPositionAndRotation(ground + up + Vector3.up * leap, look * Quaternion.Euler(-20f, 0f, 0f));
                     return;
                 case PlayerAction.Deke: // قفزة
                     float hop = Mathf.Sin(Mathf.Clamp01(frame / 16f) * Mathf.PI) * 0.7f;

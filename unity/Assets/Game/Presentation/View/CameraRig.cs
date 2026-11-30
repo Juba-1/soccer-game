@@ -21,9 +21,11 @@ namespace Game.Presentation.View
         private const float YawSmoothTime = 0.6f;
         private const float ModeBlendTime = 0.5f;      // انتقال ناعم بين الأوضاع بدل قفزة
         private const float GoalMomentZoom = 0.75f;    // لحظة الهدف: تقرب 25%
+        private const float SpecialShotZoom = 0.85f;   // الضربة الخاصة طايرة: تقرب 15% (GDD §9: اللحظات الكبيرة)
         private const float GoalMomentSmoothTime = 0.25f;
         // الاهتزاز: نموذج "الصدمة" (trauma). الاهتزاز = صدمة²، فالصغيرة خفيفة والكبيرة واضحة
         private const float HitStopTrauma = 0.35f;
+        private const float SpecialShotTrauma = 0.6f;   // تسديدة الضوء والضربة القاتلة
         private const float GoalTrauma = 0.7f;
         private const float TraumaDecayPerSecond = 1.5f;
         private const float ShakeMaxOffset = 0.45f;    // متر
@@ -53,6 +55,7 @@ namespace Game.Presentation.View
         private float _shakeTime;
         private int _lastHitStopUntil;
         private MatchPhase _lastPhase;
+        private int _lastSpecialShot;
 
         public CameraRig(Camera camera, MatchConfig config, CameraMode mode)
         {
@@ -99,7 +102,8 @@ namespace Game.Presentation.View
 
             float goalLineGap = _halfLength - Mathf.Abs(target.x);
             float zoomGoal = 1f - profile.GoalZoomStrength * (1f - Mathf.Clamp01(goalLineGap / GoalZoomRange));
-            float momentGoal = state.Phase == MatchPhase.GoalScored ? GoalMomentZoom : 1f;
+            float momentGoal = state.Phase == MatchPhase.GoalScored ? GoalMomentZoom
+                : state.Ball.SpecialShot != BallState.SpecialNone ? SpecialShotZoom : 1f;
             float yawGoal = profile.DiagonalYawDegrees * _attackSign;
 
             float visibleHalf = distance * tanHalfH;
@@ -192,6 +196,9 @@ namespace Game.Presentation.View
                 _trauma = Mathf.Min(1f, _trauma + HitStopTrauma);
             if (state.Phase == MatchPhase.GoalScored && _lastPhase != MatchPhase.GoalScored)
                 _trauma = Mathf.Min(1f, _trauma + GoalTrauma);
+            if (state.Ball.SpecialShot != BallState.SpecialNone && _lastSpecialShot == BallState.SpecialNone)
+                _trauma = Mathf.Min(1f, _trauma + SpecialShotTrauma);
+            _lastSpecialShot = state.Ball.SpecialShot;
             _lastHitStopUntil = state.HitStopUntilTick;
             _lastPhase = state.Phase;
             return restart;

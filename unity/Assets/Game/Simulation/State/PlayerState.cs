@@ -26,6 +26,8 @@ namespace Game.Simulation.State
         KnockedDown = 9,
         /// <summary>حارس يطير للكرة.</summary>
         GkDive = 10,
+        /// <summary>تسديدة الضوء: يقفز ويضرب الكرة بحركة بطيئة.</summary>
+        SpotlightWindup = 11,
     }
 
     /// <summary>حالة لاعب واحد. بيانات فقط، بدون منطق (المنطق في Systems).</summary>
