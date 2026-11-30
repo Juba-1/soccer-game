@@ -11,6 +11,7 @@ namespace Game.Tests.EditMode
         public void BufferedPress_LastsExactlySixTicks()
         {
             var sim = NewSim();
+            SpreadPlayersApart(sim); // لعب حر بدون كرة: الضغطات ما تنستهلك في تمريرة
             Assert.AreEqual(6, sim.Config.TicksFor(sim.Config.Controls.InputBufferTime));
 
             sim.Step(Controller0(0, 0, InputButtons.Pass)); // انضغط في الخطوة 0
@@ -26,6 +27,7 @@ namespace Game.Tests.EditMode
         public void ConsumedPress_IsGone()
         {
             var sim = NewSim();
+            SpreadPlayersApart(sim); // لعب حر بدون كرة: الضغطات ما تنستهلك في تمريرة
             sim.Step(Controller0(0, 0, InputButtons.Shoot));
             InputTrackingSystem.ConsumePress(sim.State, 0, InputButtons.Shoot);
             Assert.IsFalse(InputTrackingSystem.HasBufferedPress(sim.State, sim.Config, 0, InputButtons.Shoot));
@@ -35,6 +37,7 @@ namespace Game.Tests.EditMode
         public void HoldingButton_DoesNotCreateNewPresses_AndCountsHeldTicks()
         {
             var sim = NewSim();
+            SpreadPlayersApart(sim); // لعب حر بدون كرة: الضغطات ما تنستهلك في تمريرة
             sim.Step(Controller0(0, 0, InputButtons.Shoot));
             InputTrackingSystem.ConsumePress(sim.State, 0, InputButtons.Shoot);
             for (int t = 0; t < 9; t++) sim.Step(Controller0(0, 0, InputButtons.Shoot));
@@ -47,6 +50,7 @@ namespace Game.Tests.EditMode
         public void Release_IsRecordedOnTheTickItHappens()
         {
             var sim = NewSim();
+            SpreadPlayersApart(sim); // لعب حر بدون كرة: الضغطات ما تنستهلك في تمريرة
             sim.Step(Controller0(0, 0, InputButtons.Pass));
             sim.Step(Controller0(0, 0));
             Assert.AreEqual(1, sim.State.ReleaseTick[0]);

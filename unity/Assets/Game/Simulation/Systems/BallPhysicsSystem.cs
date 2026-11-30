@@ -32,8 +32,9 @@ namespace Game.Simulation.Systems
                 if (ball.Velocity.SqrMagnitude < cfg.StopSpeed * cfg.StopSpeed) ball.Velocity = FixedVector2.Zero;
             }
 
+            Fixed previousX = ball.Position.X;
             ball.Position = ball.Position + ball.Velocity * dt;
-            BounceOffWalls(ref ball, config);
+            BounceOffWalls(ref ball, config, previousX);
         }
 
         /// <summary>تحط الكرة قدام اللاعب الماسكها وتمشي بسرعته.</summary>
@@ -66,24 +67,48 @@ namespace Game.Simulation.Systems
             }
         }
 
-        private static void BounceOffWalls(ref BallState ball, MatchConfig config)
+        /// <summary>
+        /// الجدران ترد الكرة، إلا فتحة المرمى: الكرة تدخل لين الشبكة الخلفية، والشبكة تمسكها
+        /// (ارتداد ضعيف من الخلف والجوانب). مين يسجل يقرره GoalSystem.
+        /// </summary>
+        private static void BounceOffWalls(ref BallState ball, MatchConfig config, Fixed previousX)
         {
+            var pitch = config.Pitch;
             Fixed r = config.Ball.Radius;
-            Fixed e = config.Pitch.WallRestitution;
-            Fixed maxX = config.Pitch.HalfLength - r;
-            Fixed maxY = config.Pitch.HalfWidth - r;
+            Fixed e = pitch.WallRestitution;
+            Fixed net = pitch.NetRestitution;
+            Fixed lineX = pitch.HalfLength - r;
+            Fixed backX = pitch.HalfLength + pitch.GoalDepth - r;
+            Fixed mouthY = pitch.GoalHalfWidth - r;
+            Fixed maxY = pitch.HalfWidth - r;
             Fixed x = ball.Position.X, y = ball.Position.Y;
             Fixed vx = ball.Velocity.X, vy = ball.Velocity.Y;
 
-            // انعكاس حول الجدار: الجزء اللي تعدى يرجع لداخل الملعب
-            if (x > maxX) { x = maxX - (x - maxX); vx = -Fixed.Abs(vx) * e; }
-            else if (x < -maxX) { x = -maxX + (-maxX - x); vx = Fixed.Abs(vx) * e; }
-            if (y > maxY) { y = maxY - (y - maxY); vy = -Fixed.Abs(vy) * e; }
-            else if (y < -maxY) { y = -maxY + (-maxY - y); vy = Fixed.Abs(vy) * e; }
+            bool inMouth = Fixed.Abs(y) <= mouthY && ball.Height <= pitch.GoalHeight - r;
+            // "داخل المرمى" حسب مكانها قبل الخطوة: الكرة اللي تضرب الجدار جنب المرمى
+            // ما تنحسب داخله حتى لو تعدت الخط في هذي الخطوة
+            bool insideGoal = Fixed.Abs(previousX) > lineX;
 
-            // حماية: لو تعدت أكثر من عرض الملعب في خطوة وحدة (مستحيل بالسرعات الطبيعية)
-            x = Fixed.Clamp(x, -maxX, maxX);
-            y = Fixed.Clamp(y, -maxY, maxY);
+            if (Fixed.Abs(x) > lineX && (inMouth || insideGoal))
+            {
+                // داخل المرمى: الشبكة الخلفية والجانبية
+                if (x > backX) { x = backX - (x - backX); vx = -Fixed.Abs(vx) * net; }
+                else if (x < -backX) { x = -backX + (-backX - x); vx = Fixed.Abs(vx) * net; }
+                if (y > mouthY) { y = mouthY; vy = -Fixed.Abs(vy) * net; }
+                else if (y < -mouthY) { y = -mouthY; vy = Fixed.Abs(vy) * net; }
+                x = Fixed.Clamp(x, -backX, backX);
+            }
+            else
+            {
+                // انعكاس حول الجدار: الجزء اللي تعدى يرجع لداخل الملعب
+                if (x > lineX) { x = lineX - (x - lineX); vx = -Fixed.Abs(vx) * e; }
+                else if (x < -lineX) { x = -lineX + (-lineX - x); vx = Fixed.Abs(vx) * e; }
+                if (y > maxY) { y = maxY - (y - maxY); vy = -Fixed.Abs(vy) * e; }
+                else if (y < -maxY) { y = -maxY + (-maxY - y); vy = Fixed.Abs(vy) * e; }
+                // حماية: لو تعدت أكثر من عرض الملعب في خطوة وحدة (مستحيل بالسرعات الطبيعية)
+                x = Fixed.Clamp(x, -lineX, lineX);
+                y = Fixed.Clamp(y, -maxY, maxY);
+            }
 
             ball.Position = new FixedVector2(x, y);
             ball.Velocity = new FixedVector2(vx, vy);

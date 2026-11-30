@@ -24,7 +24,9 @@ namespace Game.Simulation.Systems
             {
                 ref PlayerState p = ref state.Players[i];
                 // وهو يجهز أو يرجع من فعل: ما يتحرك ولا يلف، بس يوقف تدريجياً
-                PlayerInput playerInput = p.Action == PlayerAction.None ? InputFor(state, i, input) : PlayerInput.Neutral;
+                // وخارج اللعب الحر (بداية، هدف، نهاية) الكل واقف
+                bool free = p.Action == PlayerAction.None && PitchRules.IsLive(state);
+                PlayerInput playerInput = free ? InputFor(state, i, input) : PlayerInput.Neutral;
 
                 bool carrying = state.Ball.CarrierIndex == i;
                 bool turbo = playerInput.IsHeld(InputButtons.Turbo);

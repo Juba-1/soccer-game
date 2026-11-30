@@ -5,6 +5,17 @@ using Game.Simulation.Input;
 
 namespace Game.Simulation.State
 {
+    /// <summary>مرحلة المباراة. اللعب الحر بس في Playing؛ الباقي اللاعبين واقفين.</summary>
+    public enum MatchPhase : byte
+    {
+        /// <summary>بداية من الوسط: الماسك يمرر (أو تمرر تلقائياً)، والباقي واقفين.</summary>
+        Kickoff = 0,
+        Playing = 1,
+        /// <summary>احتفال بعد الهدف، الوقت واقف.</summary>
+        GoalScored = 2,
+        FullTime = 3,
+    }
+
     /// <summary>
     /// كل حالة المباراة في لحظة واحدة. القاعدة الذهبية:
     /// أي شي يأثر على المستقبل لازم يكون هنا، ولازم يدخل في CopyFrom وComputeHash.
@@ -14,6 +25,18 @@ namespace Game.Simulation.State
     {
         public int Tick;
         public DeterministicRandom Rng;
+
+        public MatchPhase Phase;
+        /// <summary>الخطوة اللي بدأت فيها المرحلة الحالية.</summary>
+        public int PhaseStartTick;
+        /// <summary>رقم الفترة: 0 و1 الشوطين، 2 وفوق أشواط إضافية بهدف ذهبي.</summary>
+        public int Period;
+        /// <summary>خطوات اللعب الفعلي في الفترة الحالية (الوقت يوقف في الأهداف والبدايات).</summary>
+        public int PeriodClockTicks;
+        /// <summary>الفريق اللي يبدأ البداية الجاية.</summary>
+        public int KickoffTeam;
+        /// <summary>الأهداف لكل فريق.</summary>
+        public int[] Score;
         public PlayerState[] Players;
         public BallState Ball;
         /// <summary>رقم اللاعب اللي تتحكم فيه كل يد.</summary>
@@ -37,7 +60,7 @@ namespace Game.Simulation.State
 
         private MatchState() { }
 
-        /// <summary>مباراة جديدة بتشكيلة البداية والكرة في النص.</summary>
+        /// <summary>يحجز حالة مباراة جديدة. MatchSimulation يرتبها للبداية بعدها.</summary>
         public static MatchState Create(MatchConfig config, ulong seed)
         {
             if (config == null) throw new ArgumentNullException(nameof(config));
@@ -52,6 +75,12 @@ namespace Game.Simulation.State
                 Tick = 0,
                 Rng = new DeterministicRandom(seed),
                 Players = new PlayerState[config.TotalPlayers],
+                Phase = MatchPhase.Kickoff,
+                PhaseStartTick = 0,
+                Period = 0,
+                PeriodClockTicks = 0,
+                KickoffTeam = 0,
+                Score = new int[teams.TeamCount],
                 ControlledPlayer = new int[teams.ControllerCount],
                 HeldButtons = new InputButtons[teams.ControllerCount],
                 PressTick = NewTickArray(teams.ControllerCount * ButtonCount),
@@ -59,20 +88,17 @@ namespace Game.Simulation.State
                 ReleaseTick = NewTickArray(teams.ControllerCount * ButtonCount),
             };
 
+            // هوية اللاعبين بس. المواقع ومين ماسك الكرة يحددها MatchFlowSystem.ResetForKickoff
+            // (مكان واحد لتشكيلة البداية).
             for (int team = 0; team < teams.TeamCount; team++)
             {
-                // الفريق 0 يهاجم +X، والفريق 1 يهاجم -X
-                Fixed side = team == 0 ? Fixed.One : -Fixed.One;
                 for (int slot = 0; slot < teams.PlayersPerTeam; slot++)
                 {
-                    var f = teams.KickoffFormation[slot];
                     state.Players[PlayerIndex(config, team, slot)] = new PlayerState
                     {
                         Team = team,
                         IsGoalkeeper = slot == 0,
-                        Position = new FixedVector2(f.X * config.Pitch.HalfLength * side, f.Y * config.Pitch.HalfWidth * side),
-                        Velocity = FixedVector2.Zero,
-                        Facing = new FixedVector2(side, Fixed.Zero),
+                        Facing = new FixedVector2(Fixed.One, Fixed.Zero),
                         Action = PlayerAction.None,
                         ActionStartTick = Never,
                         RecoveryEndTick = Never,
@@ -80,19 +106,7 @@ namespace Game.Simulation.State
                     };
                 }
             }
-
-            // كل يد تبدأ على أول لاعب ميدان في فريقها
-            for (int c = 0; c < teams.ControllerCount; c++)
-                state.ControlledPlayer[c] = PlayerIndex(config, ControllerTeam(config, c), 1);
-
-            state.Ball = new BallState
-            {
-                Position = FixedVector2.Zero,
-                Velocity = FixedVector2.Zero,
-                Height = Fixed.Zero,
-                VerticalVelocity = Fixed.Zero,
-                CarrierIndex = BallState.NoCarrier,
-            };
+            state.Ball = new BallState { CarrierIndex = BallState.NoCarrier };
             return state;
         }
 
@@ -115,6 +129,7 @@ namespace Game.Simulation.State
             var copy = new MatchState
             {
                 Players = new PlayerState[Players.Length],
+                Score = new int[Score.Length],
                 ControlledPlayer = new int[ControlledPlayer.Length],
                 HeldButtons = new InputButtons[HeldButtons.Length],
                 PressTick = new int[PressTick.Length],
@@ -132,6 +147,12 @@ namespace Game.Simulation.State
                 throw new ArgumentException("States have different shapes.");
             Tick = other.Tick;
             Rng = other.Rng;
+            Phase = other.Phase;
+            PhaseStartTick = other.PhaseStartTick;
+            Period = other.Period;
+            PeriodClockTicks = other.PeriodClockTicks;
+            KickoffTeam = other.KickoffTeam;
+            Array.Copy(other.Score, Score, Score.Length);
             Array.Copy(other.Players, Players, Players.Length);
             Ball = other.Ball;
             Array.Copy(other.ControlledPlayer, ControlledPlayer, ControlledPlayer.Length);
@@ -147,6 +168,12 @@ namespace Game.Simulation.State
             var h = new StateHasher();
             h.Add(Tick);
             h.Add(Rng.State);
+            h.Add((int)Phase);
+            h.Add(PhaseStartTick);
+            h.Add(Period);
+            h.Add(PeriodClockTicks);
+            h.Add(KickoffTeam);
+            for (int i = 0; i < Score.Length; i++) h.Add(Score[i]);
             h.Add(Players.Length);
             for (int i = 0; i < Players.Length; i++) Players[i].AddToHash(ref h);
             Ball.AddToHash(ref h);

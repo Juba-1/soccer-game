@@ -20,6 +20,7 @@ namespace Game.Simulation
         {
             Config = config ?? throw new ArgumentNullException(nameof(config));
             State = MatchState.Create(config, seed);
+            MatchFlowSystem.ResetForKickoff(State, Config, kickoffTeam: 0);
         }
 
         public int Tick => State.Tick;
@@ -27,10 +28,12 @@ namespace Game.Simulation
         public void Step(in FrameInput input)
         {
             InputTrackingSystem.Step(State, input);
+            MatchFlowSystem.Step(State, Config);
             KickSystem.Step(State, Config, input);
             PlayerMovementSystem.Step(State, Config, input);
             PlayerCollisionSystem.Step(State, Config);
             BallPhysicsSystem.Step(State, Config);
+            GoalSystem.Step(State, Config);
             PossessionSystem.Step(State, Config);
             State.Tick++;
         }

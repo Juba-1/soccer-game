@@ -30,8 +30,16 @@ namespace Game.Tests.EditMode
                 players[i].Velocity = FixedVector2.Zero;
                 players[i].Facing = new FixedVector2(Fixed.Zero, Fixed.One); // الكل يطالع +Y: ممرات جري فاضية
             }
-            sim.State.Ball.Position = new FixedVector2(Fixed.Zero, Fixed.FromInt(12));
-            sim.State.Ball.CarrierIndex = BallState.NoCarrier;
+            sim.State.Ball = new BallState
+            {
+                Position = new FixedVector2(Fixed.Zero, Fixed.FromInt(12)),
+                CarrierIndex = BallState.NoCarrier,
+            };
+            // الاختبارات اللي تستخدم هذا تختبر اللعب الحر
+            sim.State.Phase = MatchPhase.Playing;
+            sim.State.PhaseStartTick = sim.State.Tick;
+            sim.State.ControlledPlayer[0] = 1;
+            sim.State.ControlledPlayer[1] = 5;
         }
 
         public static int ControlledBy0(MatchSimulation sim) => sim.State.ControlledPlayer[0];

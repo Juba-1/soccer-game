@@ -14,6 +14,7 @@ namespace Game.Simulation.Systems
     {
         public static void Step(MatchState state, MatchConfig config)
         {
+            if (state.Phase == MatchPhase.GoalScored || state.Phase == MatchPhase.FullTime) return;
             ref BallState ball = ref state.Ball;
             if (ball.IsCarried || ball.Height > config.Ball.PickupMaxHeight) return;
 

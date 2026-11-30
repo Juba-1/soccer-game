@@ -10,21 +10,23 @@ namespace Game.Tests.EditMode
     public class MatchSetupTests
     {
         [Test]
-        public void Kickoff_TeamsAreMirroredAndBallCentered()
+        public void Kickoff_TeamsAreMirrored_AndTakerHoldsBallOnCenterSpot()
         {
             var sim = NewSim();
             var cfg = sim.Config;
             Assert.AreEqual(8, sim.State.Players.Length);
+            Assert.AreEqual(MatchPhase.Kickoff, sim.State.Phase);
             for (int slot = 0; slot < cfg.Teams.PlayersPerTeam; slot++)
             {
                 var home = sim.State.Players[MatchState.PlayerIndex(cfg, 0, slot)];
                 var away = sim.State.Players[MatchState.PlayerIndex(cfg, 1, slot)];
-                Assert.AreEqual(-home.Position, away.Position, "away must be the point mirror of home (fairness)");
                 Assert.AreEqual(slot == 0, home.IsGoalkeeper);
                 Assert.Less(home.Position.X, Fixed.Zero, "home starts in own half");
+                if (slot != 1) Assert.AreEqual(-home.Position, away.Position, "away is the point mirror of home (fairness)");
             }
-            Assert.AreEqual(FixedVector2.Zero, sim.State.Ball.Position);
-            Assert.IsFalse(sim.State.Ball.IsCarried);
+            int taker = MatchState.PlayerIndex(cfg, 0, 1);
+            Assert.AreEqual(taker, sim.State.Ball.CarrierIndex);
+            Assert.AreEqual(FixedVector2.Zero, sim.State.Ball.Position, "ball on the center spot");
         }
 
         [Test]
@@ -255,26 +257,40 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
-        public void FastBall_NeverLeavesPitch_AndLosesSpeedOnWalls()
+        public void FastBall_NeverLeavesTheEnclosure()
         {
             var sim = NewSim();
             SpreadPlayersApart(sim);
             sim.State.Ball.Velocity = new FixedVector2(Fixed.FromInt(40), Fixed.FromInt(31));
             var cfg = sim.Config;
-            Fixed maxX = cfg.Pitch.HalfLength - cfg.Ball.Radius;
+            Fixed lineX = cfg.Pitch.HalfLength - cfg.Ball.Radius;
+            Fixed backX = cfg.Pitch.HalfLength + cfg.Pitch.GoalDepth - cfg.Ball.Radius;
+            Fixed mouthY = cfg.Pitch.GoalHalfWidth - cfg.Ball.Radius;
             Fixed maxY = cfg.Pitch.HalfWidth - cfg.Ball.Radius;
 
-            bool bounced = false;
-            for (int t = 0; t < 600; t++)
+            for (int t = 0; t < 1200; t++)
             {
                 sim.Step(new FrameInput());
-                if (sim.State.Ball.IsCarried) break;
                 var b = sim.State.Ball;
-                Assert.LessOrEqual(Fixed.Abs(b.Position.X), maxX);
-                Assert.LessOrEqual(Fixed.Abs(b.Position.Y), maxY);
-                if (b.Velocity.X < Fixed.Zero) bounced = true;
+                if (b.IsCarried) break;
+                Assert.LessOrEqual(Fixed.Abs(b.Position.Y), maxY, $"tick {t}");
+                Assert.LessOrEqual(Fixed.Abs(b.Position.X), backX, $"tick {t}");
+                if (Fixed.Abs(b.Position.X) > lineX)
+                    Assert.LessOrEqual(Fixed.Abs(b.Position.Y), mouthY, $"past the line only inside the goal mouth (tick {t})");
             }
-            Assert.IsTrue(bounced, "ball bounced back off the end wall");
+        }
+
+        [Test]
+        public void BallHittingEndWallBesideGoal_BouncesBack_AndStaysOutOfGoal()
+        {
+            var sim = NewSim();
+            SpreadPlayersApart(sim);
+            sim.State.Ball.Position = new FixedVector2(Fixed.FromInt(25), Fixed.FromInt(10));
+            sim.State.Ball.Velocity = new FixedVector2(Fixed.FromInt(30), Fixed.Zero);
+            for (int t = 0; t < 30; t++) sim.Step(new FrameInput());
+            Assert.Less(sim.State.Ball.Velocity.X, Fixed.Zero, "bounced");
+            Assert.AreEqual(10.0, sim.State.Ball.Position.Y.ToDouble(), 0.01, "no sideways jump into the net");
+            Assert.AreEqual(MatchPhase.Playing, sim.State.Phase);
         }
     }
 

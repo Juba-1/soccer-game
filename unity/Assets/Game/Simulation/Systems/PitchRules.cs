@@ -9,8 +9,18 @@ namespace Game.Simulation.Systems
     /// </summary>
     public static class PitchRules
     {
-        /// <summary>اتجاه هجوم الفريق على X: +1 أو -1.</summary>
-        public static int AttackSign(MatchState state, int team) => team == 0 ? 1 : -1;
+        /// <summary>
+        /// اتجاه هجوم الفريق على X: +1 أو -1. الفريق 0 يهاجم +X في الفترات الزوجية،
+        /// والفرق تبدل الجهات كل فترة (D-022).
+        /// </summary>
+        public static int AttackSign(MatchState state, int team)
+        {
+            int sign = team == 0 ? 1 : -1;
+            return state.Period % 2 == 0 ? sign : -sign;
+        }
+
+        /// <summary>اللعب الحر (حركة، ركل، التقاط) مسموح بس في مرحلة اللعب.</summary>
+        public static bool IsLive(MatchState state) => state.Phase == MatchPhase.Playing;
 
         /// <summary>مركز مرمى الخصم اللي يهاجمه الفريق.</summary>
         public static FixedVector2 OpponentGoalCenter(MatchState state, MatchConfig config, int team) =>

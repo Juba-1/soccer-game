@@ -18,6 +18,7 @@ namespace Game.Simulation.Systems
     {
         public static void Step(MatchState state, MatchConfig config, in FrameInput input)
         {
+            if (state.Phase != MatchPhase.Playing && state.Phase != MatchPhase.Kickoff) return;
             for (int i = 0; i < state.Players.Length; i++)
             {
                 ref PlayerState p = ref state.Players[i];
@@ -45,6 +46,12 @@ namespace Game.Simulation.Systems
         {
             if (state.Ball.CarrierIndex != i || c < 0) return;
 
+            // في البداية من الوسط مسموح التمرير بس
+            if (state.Phase == MatchPhase.Kickoff)
+            {
+                Begin(state, config, i, c, pin, InputButtons.Pass, PlayerAction.PassWindup);
+                return;
+            }
             // التسديد أولاً لو انضغط الاثنين مع بعض (ترتيب ثابت)
             if (Begin(state, config, i, c, pin, InputButtons.Shoot, PlayerAction.ShotWindup)) return;
             Begin(state, config, i, c, pin, InputButtons.Pass, PlayerAction.PassWindup);
@@ -126,6 +133,15 @@ namespace Game.Simulation.Systems
                 if (dir == FixedVector2.Zero) dir = aim;
             }
             Release(state, config, i, dir * k.GroundPassSpeed, Fixed.Zero, config.TicksFor(k.GroundPassRecovery));
+        }
+
+        /// <summary>تمريرة أرضية فورية لزميل محدد (البداية التلقائية من الوسط).</summary>
+        public static void ForceGroundPass(MatchState state, MatchConfig config, int passer, int mate)
+        {
+            var k = config.Kick;
+            FixedVector2 dir = (state.Players[mate].Position - state.Ball.Position).Normalized;
+            if (dir == FixedVector2.Zero) dir = state.Players[passer].Facing;
+            Release(state, config, passer, dir * k.GroundPassSpeed, Fixed.Zero, config.TicksFor(k.GroundPassRecovery));
         }
 
         private static void FireLob(MatchState state, MatchConfig config, int i, PlayerInput pin)

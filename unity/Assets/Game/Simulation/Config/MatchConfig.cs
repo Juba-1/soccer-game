@@ -18,6 +18,7 @@ namespace Game.Simulation.Config
         public BallConfig Ball;
         public ControlsConfig Controls;
         public KickConfig Kick;
+        public MatchRulesConfig Rules;
 
         public Fixed DeltaTime => Fixed.FromRatio(1, TicksPerSecond);
 
@@ -59,6 +60,7 @@ namespace Game.Simulation.Config
             Ball = BallConfig.CreateDefault(),
             Controls = ControlsConfig.CreateDefault(),
             Kick = KickConfig.CreateDefault(),
+            Rules = MatchRulesConfig.CreateDefault(),
         };
     }
 
@@ -74,6 +76,10 @@ namespace Game.Simulation.Config
         public Fixed GoalHeight;
         /// <summary>نسبة السرعة اللي تبقى للكرة بعد ارتدادها من الجدار.</summary>
         public Fixed WallRestitution;
+        /// <summary>عمق المرمى خلف خط المرمى (الشبكة).</summary>
+        public Fixed GoalDepth;
+        /// <summary>نسبة السرعة اللي تبقى للكرة بعد ما تضرب الشبكة (صغيرة: الشبكة تمسك الكرة).</summary>
+        public Fixed NetRestitution;
 
         public static PitchConfig CreateDefault() => new PitchConfig
         {
@@ -82,6 +88,8 @@ namespace Game.Simulation.Config
             GoalHalfWidth = Fixed.FromRatio(7, 2),    // مرمى 7 م
             GoalHeight = Fixed.FromRatio(5, 2),
             WallRestitution = Fixed.FromRatio(7, 10),
+            GoalDepth = Fixed.FromRatio(3, 2),
+            NetRestitution = Fixed.FromRatio(1, 5),
         };
     }
 
@@ -255,6 +263,27 @@ namespace Game.Simulation.Config
             ShotLift = Fixed.FromInt(2),
             ShotAimSpread = Fixed.FromRatio(8, 10),
             KickerPickupLock = Fixed.FromRatio(1, 4),
+        };
+    }
+
+    /// <summary>قواعد المباراة (GDD §2). المدة حرة للاعب، والمصنف والبطولات تفرض قيمة موحدة (D-014).</summary>
+    public sealed class MatchRulesConfig
+    {
+        /// <summary>مدة الشوط بالثواني (1 إلى 10 دقائق).</summary>
+        public Fixed HalfDuration;
+        /// <summary>مدة كل شوط إضافي (هدف ذهبي).</summary>
+        public Fixed ExtraPeriodDuration;
+        /// <summary>مدة الاحتفال بعد الهدف قبل البداية الجديدة (≤ 3 ث).</summary>
+        public Fixed GoalCelebrationTime;
+        /// <summary>لو اللاعب ما مرر من البداية خلال هذي المدة، تمرر تلقائياً.</summary>
+        public Fixed KickoffAutoPassTime;
+
+        public static MatchRulesConfig CreateDefault() => new MatchRulesConfig
+        {
+            HalfDuration = Fixed.FromInt(180),
+            ExtraPeriodDuration = Fixed.FromInt(60),
+            GoalCelebrationTime = Fixed.FromRatio(5, 2),
+            KickoffAutoPassTime = Fixed.FromInt(3),
         };
     }
 }
