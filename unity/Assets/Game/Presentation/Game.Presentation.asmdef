@@ -1,0 +1,14 @@
+{
+  "name": "Game.Presentation",
+  "rootNamespace": "Game.Presentation",
+  "references": ["Game.Simulation"],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

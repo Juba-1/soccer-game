@@ -47,3 +47,14 @@
 
 ## سجل القرارات
 أي قرار مهم (تقني أو تصميمي) ينكتب في `DECISIONS.md`: القرار، والسبب، والبدائل اللي رفضناها.
+
+## الأوامر
+- اختبارات المحاكاة بدون Unity (ثواني): `dotnet test tools/simtest/SimTests.csproj`
+- CI على كل push: `.github/workflows/ci.yml` (اختبارات المحاكاة دائماً، وUnity + نسخة الويب لما تكون أسرار Unity موجودة)
+- نسخة Unity: `6000.3.29f1` (Unity 6.3 LTS)
+
+## هيكل الكود
+- `unity/Assets/Game/Simulation/` منطق اللعب. **ممنوع فيه أي اعتماد على UnityEngine** (مفروض بالـasmdef: `noEngineReferences`).
+- `unity/Assets/Game/Presentation/` العرض والأصوات والمؤثرات والمدخلات.
+- `unity/Assets/Game/Editor/` أدوات المحرر وسكربت البناء.
+- `unity/Assets/Tests/EditMode/` الاختبارات (تشتغل في Unity وفي `tools/simtest`).
