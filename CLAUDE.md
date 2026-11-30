@@ -58,6 +58,18 @@
 - CI على كل push: `.github/workflows/ci.yml`. اختبارات المحاكاة دائماً. Unity + نسخة الويب (غالية في الدقائق) بس على الفرع الرئيسي، أو تشغيل يدوي، أو commit فيه `[unity]`، وقبل أي دمج للرئيسي لازم تنجح.
 - نسخة Unity: `6000.3.29f1` (Unity 6.3 LTS)
 
+## السكلز والأدوات
+- **قاعدة دائمة:** أي سكل أو ريبو أو أداة متوفرة وتحسن الشغل، تُستخدم مباشرة وقت الحاجة بدون انتظار طلب من علي.
+- **سكلز المشروع** في `.claude/skills/` (من `gamedev-skills/awesome-gamedev-agent-skills`، رخصة Apache-2.0، النسخ في `skills-lock.json`). أهمها:
+  - `camera-systems` و`game-feel`: أي شغل على الكاميرا أو الإحساس (اهتزاز، توقف ضربة، مؤثرات).
+  - `game-ai` و`ai-behavior-trees-utility-ai`: الذكاء الاصطناعي.
+  - `input-systems` و`unity-input-system`: المدخلات والأيادي.
+  - `unity-csharp-scripting` (فيه `scripts/check_unity_project.py` لفحص ملفات .meta)، `unity-build-pipeline`، `performance-optimization`.
+  - `game-ui-ux`، `audio-design`، `shader-programming`، `unity-animation`: مرحلة الشكل والواجهات.
+  - `steam-publish`: الإطلاق.
+- **تحديثها:** `npx skills update` من جذر الريبو.
+- **أدوات لاحقة** (`claude/game-dev-knowledge-base.md` في المشروع): Polyfork وreference-to-game وblender-skills لمرحلة الفن، وOpen Code Review قبل الدمج الكبير.
+
 ## هيكل الكود
 الخريطة الكاملة (وين كل شي، ووش تلمس ووش ما تلمس): `docs/architecture.md`.
 - `unity/Assets/Game/Simulation/` منطق اللعب. **ممنوع فيه أي اعتماد على UnityEngine** (مفروض بالـasmdef: `noEngineReferences`).
