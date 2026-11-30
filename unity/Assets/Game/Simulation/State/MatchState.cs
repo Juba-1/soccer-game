@@ -73,6 +73,10 @@ namespace Game.Simulation.State
                         Position = new FixedVector2(f.X * config.Pitch.HalfLength * side, f.Y * config.Pitch.HalfWidth * side),
                         Velocity = FixedVector2.Zero,
                         Facing = new FixedVector2(side, Fixed.Zero),
+                        Action = PlayerAction.None,
+                        ActionStartTick = Never,
+                        RecoveryEndTick = Never,
+                        PickupLockUntilTick = Never,
                     };
                 }
             }

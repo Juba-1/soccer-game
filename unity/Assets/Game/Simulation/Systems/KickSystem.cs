@@ -1,0 +1,216 @@
+using Game.Simulation.Config;
+using Game.Simulation.Core;
+using Game.Simulation.Input;
+using Game.Simulation.State;
+
+namespace Game.Simulation.Systems
+{
+    /// <summary>
+    /// التمرير والتسديد للاعب الماسك الكرة (GDD §5).
+    ///
+    /// العد: الضغطة نفسها = إطار 1. الكرة تطلع في الإطار (التجهيز + 1)، وبعده إطارات الرجوع.
+    /// - تمرير: إفلات قبل نهاية تجهيز العالية = أرضية (تطلع بعد 5 إطارات على الأقل)،
+    ///   مسك لين نهاية تجهيز العالية = تمريرة عالية.
+    /// - تسديد: إفلات خلال تجهيز العادية = تسديدة عادية. مسك أطول = شحن يزيد السرعة لين الامتلاء.
+    ///   إفلات خلال النافذة المثالية بعد الامتلاء = بونص. مسك بعدها = تنطلق تلقائياً بدون بونص.
+    /// </summary>
+    public static class KickSystem
+    {
+        public static void Step(MatchState state, MatchConfig config, in FrameInput input)
+        {
+            for (int i = 0; i < state.Players.Length; i++)
+            {
+                ref PlayerState p = ref state.Players[i];
+                int c = PitchRules.ControllerOf(state, i);
+                PlayerInput pin = c >= 0 ? input[c] : PlayerInput.Neutral;
+                switch (p.Action)
+                {
+                    case PlayerAction.None:
+                        TryStart(state, config, i, c, pin);
+                        break;
+                    case PlayerAction.PassWindup:
+                    case PlayerAction.ShotWindup:
+                        // لو الكرة راحت منه وهو يجهز (خطف لاحقاً)، الفعل ينلغي
+                        if (state.Ball.CarrierIndex != i) { p.Action = PlayerAction.None; break; }
+                        Advance(state, config, i, c, pin);
+                        break;
+                    case PlayerAction.Recovery:
+                        if (state.Tick > p.RecoveryEndTick) p.Action = PlayerAction.None;
+                        break;
+                }
+            }
+        }
+
+        private static void TryStart(MatchState state, MatchConfig config, int i, int c, PlayerInput pin)
+        {
+            if (state.Ball.CarrierIndex != i || c < 0) return;
+
+            // التسديد أولاً لو انضغط الاثنين مع بعض (ترتيب ثابت)
+            if (Begin(state, config, i, c, pin, InputButtons.Shoot, PlayerAction.ShotWindup)) return;
+            Begin(state, config, i, c, pin, InputButtons.Pass, PlayerAction.PassWindup);
+        }
+
+        private static bool Begin(MatchState state, MatchConfig config, int i, int c, PlayerInput pin, InputButtons button, PlayerAction action)
+        {
+            if (!InputTrackingSystem.HasBufferedPress(state, config, c, button)) return false;
+            ref PlayerState p = ref state.Players[i];
+            p.Action = action;
+            p.ActionStartTick = state.PressTick[MatchState.ButtonSlot(c, InputTrackingSystem.IndexOf(button))];
+            InputTrackingSystem.ConsumePress(state, c, button);
+            Advance(state, config, i, c, pin); // يمكن تطلع في نفس الخطوة لو الضغطة محفوظة من قبل
+            return true;
+        }
+
+        private static void Advance(MatchState state, MatchConfig config, int i, int c, PlayerInput pin)
+        {
+            ref PlayerState p = ref state.Players[i];
+            var k = config.Kick;
+            int frame = state.Tick - p.ActionStartTick + 1;
+
+            if (p.Action == PlayerAction.PassWindup)
+            {
+                bool held = c >= 0 && InputTrackingSystem.IsHeld(state, c, InputButtons.Pass);
+                int lobStartup = config.TicksFor(k.LobPassStartup);
+                if (held && frame > lobStartup) FireLob(state, config, i, pin);
+                else if (!held && frame > config.TicksFor(k.GroundPassStartup)) FireGroundPass(state, config, i, pin);
+                return;
+            }
+
+            // تسديد
+            bool shootHeld = c >= 0 && InputTrackingSystem.IsHeld(state, c, InputButtons.Shoot);
+            int startup = config.TicksFor(k.ShotStartup);
+            int full = config.TicksFor(k.FullChargeTime);
+            int perfect = config.TicksFor(k.PerfectReleaseWindow);
+            int heldFrames = shootHeld ? frame : ReleasedHeldFrames(state, c, p.ActionStartTick, frame);
+
+            if (shootHeld && frame >= full + perfect)
+            {
+                FireShot(state, config, i, c, pin, k.MaxChargedShotSpeed, config.TicksFor(k.ChargedShotRecovery));
+                return;
+            }
+            if (shootHeld || frame <= startup) return;
+
+            if (heldFrames <= startup)
+            {
+                FireShot(state, config, i, c, pin, k.ShotSpeed, config.TicksFor(k.ShotRecovery));
+                return;
+            }
+            int charged = heldFrames < full ? heldFrames : full;
+            Fixed t = Fixed.FromRatio(charged - startup, full - startup);
+            Fixed speed = k.ShotSpeed + (k.MaxChargedShotSpeed - k.ShotSpeed) * t;
+            if (heldFrames >= full) speed = speed * k.PerfectReleaseBonus;
+            FireShot(state, config, i, c, pin, speed, config.TicksFor(k.ChargedShotRecovery));
+        }
+
+        /// <summary>كم إطار انمسك الزر قبل ما ينفلت (للفعل اللي بدأ في startTick).</summary>
+        private static int ReleasedHeldFrames(MatchState state, int c, int startTick, int frameNow)
+        {
+            if (c < 0) return frameNow;
+            int release = state.ReleaseTick[MatchState.ButtonSlot(c, InputTrackingSystem.IndexOf(InputButtons.Shoot))];
+            return release == MatchState.Never || release < startTick ? 1 : release - startTick;
+        }
+
+        private static void FireGroundPass(MatchState state, MatchConfig config, int i, PlayerInput pin)
+        {
+            var k = config.Kick;
+            FixedVector2 from = state.Ball.Position;
+            FixedVector2 aim = AimDirection(state, i, pin);
+            int mate = FindPassTarget(state, config, i, aim);
+            FixedVector2 dir = aim;
+            if (mate >= 0)
+            {
+                // نصوب على مكانه المتوقع لما توصله الكرة (تقدير بدون الاحتكاك)
+                var m = state.Players[mate];
+                Fixed travel = (m.Position - from).Magnitude / k.GroundPassSpeed;
+                dir = (m.Position + m.Velocity * travel - from).Normalized;
+                if (dir == FixedVector2.Zero) dir = aim;
+            }
+            Release(state, config, i, dir * k.GroundPassSpeed, Fixed.Zero, config.TicksFor(k.GroundPassRecovery));
+        }
+
+        private static void FireLob(MatchState state, MatchConfig config, int i, PlayerInput pin)
+        {
+            var k = config.Kick;
+            FixedVector2 from = state.Ball.Position;
+            FixedVector2 aim = AimDirection(state, i, pin);
+            int mate = FindPassTarget(state, config, i, aim);
+            FixedVector2 target = from + aim * k.LobDefaultDistance;
+            if (mate >= 0)
+            {
+                var m = state.Players[mate];
+                target = m.Position + m.Velocity * k.LobFlightTime;
+            }
+            // تطير LobFlightTime بالضبط وتنزل على الهدف (ما فيه احتكاك في الهوا)
+            FixedVector2 horizontal = (target - from) / k.LobFlightTime;
+            Fixed up = config.Ball.Gravity * k.LobFlightTime / 2;
+            Release(state, config, i, horizontal, up, config.TicksFor(k.LobPassRecovery));
+        }
+
+        private static void FireShot(MatchState state, MatchConfig config, int i, int c, PlayerInput pin, Fixed speed, int recovery)
+        {
+            var k = config.Kick;
+            var p = state.Players[i];
+            FixedVector2 goal = PitchRules.OpponentGoalCenter(state, config, p.Team);
+            // العصا الجانبية (على عرض الملعب) تختار نقطة على خط المرمى
+            Fixed aimY = Fixed.Zero;
+            if (c >= 0)
+            {
+                Fixed side = Fixed.FromRatio(pin.MoveY, PlayerInput.AxisMax);
+                aimY = side * config.Pitch.GoalHalfWidth * k.ShotAimSpread;
+            }
+            FixedVector2 target = new FixedVector2(goal.X, aimY);
+            FixedVector2 dir = (target - state.Ball.Position).Normalized;
+            if (dir == FixedVector2.Zero) dir = p.Facing;
+            Release(state, config, i, dir * speed, k.ShotLift, recovery);
+        }
+
+        private static void Release(MatchState state, MatchConfig config, int i, FixedVector2 velocity, Fixed up, int recovery)
+        {
+            ref PlayerState p = ref state.Players[i];
+            ref BallState ball = ref state.Ball;
+            ball.CarrierIndex = BallState.NoCarrier;
+            ball.Velocity = velocity;
+            ball.VerticalVelocity = up;
+            FixedVector2 dir = velocity.Normalized;
+            if (dir != FixedVector2.Zero) p.Facing = dir;
+            p.Action = PlayerAction.Recovery;
+            p.RecoveryEndTick = state.Tick + recovery;
+            p.PickupLockUntilTick = state.Tick + config.TicksFor(config.Kick.KickerPickupLock);
+        }
+
+        /// <summary>اتجاه العصا لو فيه، وإلا اتجاه الوجه.</summary>
+        private static FixedVector2 AimDirection(MatchState state, int i, PlayerInput pin) =>
+            pin.HasMove ? pin.MoveVector.Normalized : state.Players[i].Facing;
+
+        /// <summary>
+        /// أفضل زميل داخل مخروط التوجيه: الأقرب للاتجاه، ثم الأقرب مسافة، ثم الرقم الأصغر.
+        /// يرجع -1 لو ما فيه أحد (التمريرة تروح باتجاه العصا).
+        /// </summary>
+        public static int FindPassTarget(MatchState state, MatchConfig config, int passer, FixedVector2 aim)
+        {
+            var k = config.Kick;
+            Fixed cosCone = FixedMath.Cos(FixedMath.DegreesToRadians(k.PassConeHalfAngleDegrees));
+            Fixed maxRangeSq = k.PassMaxRange * k.PassMaxRange;
+            var from = state.Players[passer];
+            int best = -1;
+            Fixed bestCos = Fixed.Zero, bestDistSq = Fixed.Zero;
+
+            for (int j = 0; j < state.Players.Length; j++)
+            {
+                if (j == passer || state.Players[j].Team != from.Team) continue;
+                FixedVector2 delta = state.Players[j].Position - from.Position;
+                Fixed distSq = delta.SqrMagnitude;
+                if (distSq == Fixed.Zero || distSq > maxRangeSq) continue;
+                Fixed cos = FixedVector2.Dot(delta.Normalized, aim);
+                if (cos < cosCone) continue;
+                if (best < 0 || cos > bestCos || (cos == bestCos && distSq < bestDistSq))
+                {
+                    best = j;
+                    bestCos = cos;
+                    bestDistSq = distSq;
+                }
+            }
+            return best;
+        }
+    }
+}

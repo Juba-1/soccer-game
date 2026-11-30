@@ -27,6 +27,7 @@ namespace Game.Simulation
         public void Step(in FrameInput input)
         {
             InputTrackingSystem.Step(State, input);
+            KickSystem.Step(State, Config, input);
             PlayerMovementSystem.Step(State, Config, input);
             PlayerCollisionSystem.Step(State, Config);
             BallPhysicsSystem.Step(State, Config);

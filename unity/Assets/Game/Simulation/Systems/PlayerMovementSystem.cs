@@ -22,8 +22,9 @@ namespace Game.Simulation.Systems
 
             for (int i = 0; i < state.Players.Length; i++)
             {
-                PlayerInput playerInput = InputFor(state, i, input);
                 ref PlayerState p = ref state.Players[i];
+                // وهو يجهز أو يرجع من فعل: ما يتحرك ولا يلف، بس يوقف تدريجياً
+                PlayerInput playerInput = p.Action == PlayerAction.None ? InputFor(state, i, input) : PlayerInput.Neutral;
 
                 bool carrying = state.Ball.CarrierIndex == i;
                 bool turbo = playerInput.IsHeld(InputButtons.Turbo);

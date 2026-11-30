@@ -17,6 +17,7 @@ namespace Game.Simulation.Config
         public PlayerMovementConfig Movement;
         public BallConfig Ball;
         public ControlsConfig Controls;
+        public KickConfig Kick;
 
         public Fixed DeltaTime => Fixed.FromRatio(1, TicksPerSecond);
 
@@ -57,6 +58,7 @@ namespace Game.Simulation.Config
             Movement = PlayerMovementConfig.CreateDefault(),
             Ball = BallConfig.CreateDefault(),
             Controls = ControlsConfig.CreateDefault(),
+            Kick = KickConfig.CreateDefault(),
         };
     }
 
@@ -188,6 +190,71 @@ namespace Game.Simulation.Config
         public static ControlsConfig CreateDefault() => new ControlsConfig
         {
             InputBufferTime = Fixed.FromRatio(1, 10),
+        };
+    }
+
+    /// <summary>
+    /// التمرير والتسديد (GDD §5). الأزمنة بالثواني وتتحول لخطوات (عند 60/ث: 5/60 = 5 إطارات).
+    /// كل فعل: تجهيز (Startup) ← إطار فعّال تطلع فيه الكرة ← رجوع (Recovery) ما يقدر يتحرك فيه.
+    /// </summary>
+    public sealed class KickConfig
+    {
+        // تمريرة أرضية: ضغطة
+        public Fixed GroundPassStartup;
+        public Fixed GroundPassRecovery;
+        public Fixed GroundPassSpeed;
+        // تمريرة عالية: مسك الزر لين نهاية تجهيزها
+        public Fixed LobPassStartup;
+        public Fixed LobPassRecovery;
+        /// <summary>مدة طيران التمريرة العالية. القمة تطلع منها ومن الجاذبية (D-021).</summary>
+        public Fixed LobFlightTime;
+        /// <summary>مسافة التمريرة العالية لو ما فيه زميل في الاتجاه.</summary>
+        public Fixed LobDefaultDistance;
+        /// <summary>نصف زاوية مخروط التوجيه التلقائي للتمريرة حول اتجاه العصا (بالدرجات).</summary>
+        public Fixed PassConeHalfAngleDegrees;
+        /// <summary>أبعد زميل يدخل في التوجيه التلقائي.</summary>
+        public Fixed PassMaxRange;
+        // تسديدة: ضغطة = عادية، مسك = شحن
+        public Fixed ShotStartup;
+        public Fixed ShotRecovery;
+        public Fixed ChargedShotRecovery;
+        /// <summary>زمن المسك اللي يمتلئ فيه الشحن.</summary>
+        public Fixed FullChargeTime;
+        /// <summary>نافذة الإفلات المثالي بعد الامتلاء. المسك بعدها يطلق التسديدة تلقائياً بدون بونص.</summary>
+        public Fixed PerfectReleaseWindow;
+        public Fixed ShotSpeed;
+        public Fixed MaxChargedShotSpeed;
+        /// <summary>مضاعف السرعة للإفلات المثالي.</summary>
+        public Fixed PerfectReleaseBonus;
+        /// <summary>سرعة الكرة لفوق مع التسديدة (ترفعها شوي عن الأرض).</summary>
+        public Fixed ShotLift;
+        /// <summary>كم من نص عرض المرمى تقدر توجه له بالعصا (أقل من 1 عشان ما تضرب القائم دائماً).</summary>
+        public Fixed ShotAimSpread;
+        /// <summary>اللاعب اللي ركل الكرة ما يقدر يلتقطها مرة ثانية خلال هذي المدة.</summary>
+        public Fixed KickerPickupLock;
+
+        public static KickConfig CreateDefault() => new KickConfig
+        {
+            GroundPassStartup = Fixed.FromRatio(5, 60),
+            GroundPassRecovery = Fixed.FromRatio(10, 60),
+            GroundPassSpeed = Fixed.FromInt(20),
+            LobPassStartup = Fixed.FromRatio(10, 60),
+            LobPassRecovery = Fixed.FromRatio(14, 60),
+            LobFlightTime = Fixed.One,
+            LobDefaultDistance = Fixed.FromInt(15),
+            PassConeHalfAngleDegrees = Fixed.FromInt(35),
+            PassMaxRange = Fixed.FromInt(35),
+            ShotStartup = Fixed.FromRatio(8, 60),
+            ShotRecovery = Fixed.FromRatio(16, 60),
+            ChargedShotRecovery = Fixed.FromRatio(20, 60),
+            FullChargeTime = Fixed.FromRatio(36, 60),
+            PerfectReleaseWindow = Fixed.FromRatio(6, 60),
+            ShotSpeed = Fixed.FromInt(26),
+            MaxChargedShotSpeed = Fixed.FromInt(36),
+            PerfectReleaseBonus = Fixed.FromRatio(11, 10),
+            ShotLift = Fixed.FromInt(2),
+            ShotAimSpread = Fixed.FromRatio(8, 10),
+            KickerPickupLock = Fixed.FromRatio(1, 4),
         };
     }
 }

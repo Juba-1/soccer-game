@@ -23,6 +23,7 @@ namespace Game.Simulation.Systems
 
             for (int i = 0; i < state.Players.Length; i++)
             {
+                if (state.Tick < state.Players[i].PickupLockUntilTick) continue; // اللي ركلها للتو
                 Fixed distSq = (state.Players[i].Position - ball.Position).SqrMagnitude;
                 if (distSq > pickupSq) continue;
                 if (best == BallState.NoCarrier || distSq < bestSq)
