@@ -31,10 +31,11 @@ namespace Game.Presentation.Diagnostics
                 _style = new GUIStyle(GUI.skin.label) { fontSize = 14 };
                 _style.normal.textColor = Color.white;
             }
-            GUILayout.BeginArea(new Rect(16, Screen.height - 64, 1200, 60));
+            GUILayout.BeginArea(new Rect(16, Screen.height - 84, 1200, 80));
             GUILayout.Label($"FPS {_fps} (uncapped)   Tick {state.Tick} ({ticksPerSecond}/s)   Hash {state.ComputeHash():X16}", _style);
             string carrier = state.Ball.IsCarried ? $"P{state.Ball.CarrierIndex}" : "free";
-            GUILayout.Label($"Ball: {carrier}   Pad: A/Cross pass+switch, X/Square shoot (hold = charge), RT/R2 turbo, right stick switch   Keys: WASD, J pass, K shoot, Shift turbo, arrows switch", _style);
+            GUILayout.Label($"Ball: {carrier}   Pad: A/Cross pass+switch, X/Square shoot (hold = charge), RT/R2 turbo, R-stick switch", _style);
+            GUILayout.Label("Keys: WASD move, J pass+switch, K shoot, Shift turbo, arrows switch", _style);
             GUILayout.EndArea();
         }
     }
