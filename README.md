@@ -11,6 +11,7 @@
 | `docs/online-plan.md` | خطة الأونلاين (Rollback + Steam + خادم تحقق) |
 | `docs/monetization.md` | طرق الربح (بدون دفع للفوز) |
 | `docs/teams-and-unlocks.md` | الفرق: فروقاتها وتوازنها وفتحها |
+| `docs/stadiums.md` | الملاعب: أنواعها وهل تأثر على اللعب |
 | `docs/ranked-system.md` | نظام الرانك بالأرقام (مجرب بالمحاكي) |
 | `docs/social-and-retention.md` | الأصدقاء والكلانات والشات والتحديات |
 | `docs/master-plan.md` | الماستر بلان بالمراحل وشروط الإنجاز |
