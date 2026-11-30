@@ -83,8 +83,13 @@ namespace Game.Simulation.Systems
         /// </summary>
         public static bool CanPickUp(PlayerAction action) => action == PlayerAction.None || action == PlayerAction.Slide;
 
+        /// <summary>
+        /// اليد تنتقل للي مسك الكرة، إلا الحارس: آلي دائماً (D-040)، يمرر بنفسه بعد ثانية.
+        /// (لو أخذ اليد، يوقف نظامه الآلي ويبقى ماسك الكرة لين يمرر الإنسان.)
+        /// </summary>
         private static void GiveControlToCarrier(MatchState state, MatchConfig config, int carrier)
         {
+            if (state.Players[carrier].IsGoalkeeper) return;
             int team = state.Players[carrier].Team;
             for (int c = 0; c < state.ControlledPlayer.Length; c++)
             {

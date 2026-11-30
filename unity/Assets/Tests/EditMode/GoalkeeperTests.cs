@@ -154,6 +154,20 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
+        public void KeeperPickingUpALooseBall_StaysAutomatic_AndDistributes()
+        {
+            var sim = WithKeeperInGoal();
+            int humanPlayer = sim.State.ControlledPlayer[1];
+            // كرة بطيئة (مو تسديدة) توصل للحارس: يلتقطها التقاط عادي
+            sim.State.Ball.Position = sim.State.Players[Keeper].Position + new FixedVector2(-Fixed.FromRatio(1, 2), Fixed.Zero);
+            sim.Step(new FrameInput());
+            Assert.AreEqual(Keeper, sim.State.Ball.CarrierIndex);
+            Assert.AreEqual(humanPlayer, sim.State.ControlledPlayer[1], "the keeper never takes the controller (D-040)");
+            for (int t = 0; t < 150 && sim.State.Ball.CarrierIndex == Keeper; t++) sim.Step(new FrameInput());
+            Assert.AreNotEqual(Keeper, sim.State.Ball.CarrierIndex, "the automatic keeper distributes");
+        }
+
+        [Test]
         public void KeeperHoldingBall_IsProtectedFromHits()
         {
             var sim = WithKeeperInGoal();
