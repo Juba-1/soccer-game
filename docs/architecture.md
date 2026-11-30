@@ -27,8 +27,9 @@
 | `Simulation/MatchSimulation.cs` | ترتيب تشغيل الأنظمة كل خطوة | المكان الوحيد اللي يحدد الترتيب. |
 | `Simulation/Replay/` | تسجيل المدخلات وإعادة المباراة | |
 | `Presentation/Match/` | `MatchRunner`: التوقيت (خطوات ثابتة + رسم ناعم بينها) | الجسر الوحيد بين Unity والمحاكاة. |
-| `Presentation/Input/` | تحويل الكيبورد/اليد لـ`FrameInput` | تخصيص الأزرار ويد التحكم هنا. |
+| `Presentation/Input/` | `LocalInputReader`: أيادي سوني وإكسبوكس والكيبورد ← `FrameInput` | تخصيص الأزرار وتوزيع الأيادي هنا. |
 | `Presentation/View/` | الرسم (`MatchView`)، الكاميرا (`CameraRig`)، تحويل الإحداثيات (`WorldSpace`) | الستايل الفني يبدل هذا المجلد بس. |
+| `Presentation/Hud/` | واجهة المباراة: النتيجة، الوقت، عداد الشحن | تتبدل بالواجهة النهائية. |
 | `Presentation/Diagnostics/` | شاشة معلومات المطور | |
 | `Editor/` | سكربت البناء وأدوات المحرر | |
 | `Tests/EditMode/` | كل الاختبارات | تشتغل في Unity وبدون Unity (`tools/simtest`). |
@@ -36,13 +37,20 @@
 ## مسار خطوة وحدة (1/60 ثانية)
 
 `MatchRunner.Update` ← يقرأ `LocalInputReader` (أيادي سوني وإكسبوكس + كيبورد) ← `MatchSimulation.Step`:
-1. `PlayerMovementSystem` — السرعة والوجه والموقع من المدخلات
-2. `PlayerCollisionSystem` — فصل المتداخلين + حدود الملعب
-3. `BallPhysicsSystem` — الكرة الحرة (جاذبية، احتكاك، جدران) أو تتبع الماسك
-4. `PossessionSystem` — مين يلتقط الكرة الحرة + نقل اليد له
-5. `Tick++`
+1. `InputTrackingSystem` — ضغطة/مسكة/إفلات لكل زر + حفظ الضغطة 6 إطارات
+2. `MatchFlowSystem` — المراحل (بداية، لعب، هدف، نهاية)، الوقت، الأشواط، الهدف الذهبي
+3. `KickSystem` — التمرير والتسديد لحامل الكرة (تجهيز ← إطار فعّال ← رجوع)
+4. `SwitchSystem` — التبديل الذكي واليدوي، وحجز اللمسة الأولى
+5. `PlayerMovementSystem` — لف محدود + تسارع + توقف (واقف وقت الأفعال وخارج اللعب)
+6. `PlayerCollisionSystem` — فصل المتداخلين + حدود الملعب
+7. `BallPhysicsSystem` — الكرة الحرة (جاذبية، احتكاك، جدران، شبكة المرمى) أو تتبع الماسك
+8. `GoalSystem` — الكرة عبرت الخط داخل المرمى = هدف
+9. `PossessionSystem` — مين يلتقط الكرة الحرة
+10. `Tick++`
 
-ثم `MatchView.Render` يرسم بين الخطوة السابقة والحالية.
+ثم `MatchView.Render` يرسم بين الخطوة السابقة والحالية، و`MatchHud` يرسم النتيجة والوقت.
+
+أسئلة مشتركة (اتجاه الهجوم، مرمى الخصم، مين يتحكم في لاعب) في `Systems/PitchRules.cs` بس.
 
 ## وصفات التعديلات الشائعة
 
