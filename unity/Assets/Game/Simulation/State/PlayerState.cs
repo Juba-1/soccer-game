@@ -31,6 +31,8 @@ namespace Game.Simulation.State
         public int RecoveryEndTick;
         /// <summary>ما يقدر يلتقط الكرة قبل هذي الخطوة (بعد ما يركلها).</summary>
         public int PickupLockUntilTick;
+        /// <summary>لمسة أولى محجوزة (Pass أو Shoot) تنفذ أول ما توصله الكرة، أو None.</summary>
+        public Game.Simulation.Input.InputButtons QueuedKick;
 
         public void AddToHash(ref StateHasher hasher)
         {
@@ -43,6 +45,7 @@ namespace Game.Simulation.State
             hasher.Add(ActionStartTick);
             hasher.Add(RecoveryEndTick);
             hasher.Add(PickupLockUntilTick);
+            hasher.Add((int)QueuedKick);
         }
     }
 }

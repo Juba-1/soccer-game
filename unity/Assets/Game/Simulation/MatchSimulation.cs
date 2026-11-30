@@ -30,6 +30,7 @@ namespace Game.Simulation
             InputTrackingSystem.Step(State, input);
             MatchFlowSystem.Step(State, Config);
             KickSystem.Step(State, Config, input);
+            SwitchSystem.Step(State, Config, input);
             PlayerMovementSystem.Step(State, Config, input);
             PlayerCollisionSystem.Step(State, Config);
             BallPhysicsSystem.Step(State, Config);

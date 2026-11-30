@@ -1,5 +1,6 @@
 using Game.Simulation.Config;
 using Game.Simulation.Core;
+using Game.Simulation.Input;
 using Game.Simulation.State;
 
 namespace Game.Simulation.Systems
@@ -73,6 +74,7 @@ namespace Game.Simulation.Systems
                     p.ActionStartTick = MatchState.Never;
                     p.RecoveryEndTick = MatchState.Never;
                     p.PickupLockUntilTick = MatchState.Never;
+                    p.QueuedKick = InputButtons.None;
                 }
             }
 
@@ -84,7 +86,7 @@ namespace Game.Simulation.Systems
             for (int c = 0; c < state.ControlledPlayer.Length; c++)
                 state.ControlledPlayer[c] = MatchState.PlayerIndex(config, MatchState.ControllerTeam(config, c), 1);
 
-            state.Ball = new BallState { CarrierIndex = taker };
+            state.Ball = new BallState { CarrierIndex = taker, IntendedReceiver = BallState.NoCarrier };
             BallPhysicsSystem.FollowCarrier(state, config);
             SetPhase(state, MatchPhase.Kickoff);
         }

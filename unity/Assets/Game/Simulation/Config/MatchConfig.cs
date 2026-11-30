@@ -19,6 +19,7 @@ namespace Game.Simulation.Config
         public ControlsConfig Controls;
         public KickConfig Kick;
         public MatchRulesConfig Rules;
+        public SwitchConfig Switching;
 
         public Fixed DeltaTime => Fixed.FromRatio(1, TicksPerSecond);
 
@@ -61,6 +62,7 @@ namespace Game.Simulation.Config
             Controls = ControlsConfig.CreateDefault(),
             Kick = KickConfig.CreateDefault(),
             Rules = MatchRulesConfig.CreateDefault(),
+            Switching = SwitchConfig.CreateDefault(),
         };
     }
 
@@ -240,6 +242,11 @@ namespace Game.Simulation.Config
         public Fixed ShotAimSpread;
         /// <summary>اللاعب اللي ركل الكرة ما يقدر يلتقطها مرة ثانية خلال هذي المدة.</summary>
         public Fixed KickerPickupLock;
+        /// <summary>
+        /// الكرة الحرة لو قربت من لاعبك أقل من هذي المسافة، ضغطة التمرير/التسديد تنحجز
+        /// لمسة أولى (One-touch) بدل التبديل.
+        /// </summary>
+        public Fixed OneTouchRange;
 
         public static KickConfig CreateDefault() => new KickConfig
         {
@@ -263,6 +270,7 @@ namespace Game.Simulation.Config
             ShotLift = Fixed.FromInt(2),
             ShotAimSpread = Fixed.FromRatio(8, 10),
             KickerPickupLock = Fixed.FromRatio(1, 4),
+            OneTouchRange = Fixed.FromInt(3),
         };
     }
 
@@ -284,6 +292,26 @@ namespace Game.Simulation.Config
             ExtraPeriodDuration = Fixed.FromInt(60),
             GoalCelebrationTime = Fixed.FromRatio(5, 2),
             KickoffAutoPassTime = Fixed.FromInt(3),
+        };
+    }
+
+    /// <summary>تبديل اللاعب (D-011): ذكي بزر التمرير بدون كرة، ويدوي بالعصا اليمنى.</summary>
+    public sealed class SwitchConfig
+    {
+        /// <summary>
+        /// ميزة اللاعب اللي بين الكرة ومرماه في التبديل الذكي (بالأمتار): كأنه أقرب للكرة بهذا المقدار.
+        /// </summary>
+        public Fixed GoalSideBonus;
+        /// <summary>كم لازم تنحرف العصا اليمنى (0..1) عشان تنحسب "دفة" تبديل.</summary>
+        public Fixed ManualSwitchThreshold;
+        /// <summary>نصف زاوية المخروط حول اتجاه العصا اليمنى اللي يدور فيه على زميل.</summary>
+        public Fixed ManualSwitchConeHalfAngleDegrees;
+
+        public static SwitchConfig CreateDefault() => new SwitchConfig
+        {
+            GoalSideBonus = Fixed.FromInt(3),
+            ManualSwitchThreshold = Fixed.FromRatio(1, 2),
+            ManualSwitchConeHalfAngleDegrees = Fixed.FromInt(60),
         };
     }
 }

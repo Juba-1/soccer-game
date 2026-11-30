@@ -46,6 +46,17 @@ namespace Game.Simulation.Systems
         {
             if (state.Ball.CarrierIndex != i || c < 0) return;
 
+            // لمسة أولى محجوزة: تبدأ أول ما يستلم (الإطار 1 = خطوة الاستلام)
+            if (state.Players[i].QueuedKick != InputButtons.None && state.Phase == MatchPhase.Playing)
+            {
+                ref PlayerState q = ref state.Players[i];
+                q.Action = q.QueuedKick == InputButtons.Shoot ? PlayerAction.ShotWindup : PlayerAction.PassWindup;
+                q.ActionStartTick = state.Tick;
+                q.QueuedKick = InputButtons.None;
+                Advance(state, config, i, c, pin);
+                return;
+            }
+
             // في البداية من الوسط مسموح التمرير بس
             if (state.Phase == MatchPhase.Kickoff)
             {
@@ -133,6 +144,7 @@ namespace Game.Simulation.Systems
                 if (dir == FixedVector2.Zero) dir = aim;
             }
             Release(state, config, i, dir * k.GroundPassSpeed, Fixed.Zero, config.TicksFor(k.GroundPassRecovery));
+            GiveControlToReceiver(state, i, mate);
         }
 
         /// <summary>تمريرة أرضية فورية لزميل محدد (البداية التلقائية من الوسط).</summary>
@@ -142,6 +154,7 @@ namespace Game.Simulation.Systems
             FixedVector2 dir = (state.Players[mate].Position - state.Ball.Position).Normalized;
             if (dir == FixedVector2.Zero) dir = state.Players[passer].Facing;
             Release(state, config, passer, dir * k.GroundPassSpeed, Fixed.Zero, config.TicksFor(k.GroundPassRecovery));
+            GiveControlToReceiver(state, passer, mate);
         }
 
         private static void FireLob(MatchState state, MatchConfig config, int i, PlayerInput pin)
@@ -160,6 +173,7 @@ namespace Game.Simulation.Systems
             FixedVector2 horizontal = (target - from) / k.LobFlightTime;
             Fixed up = config.Ball.Gravity * k.LobFlightTime / 2;
             Release(state, config, i, horizontal, up, config.TicksFor(k.LobPassRecovery));
+            GiveControlToReceiver(state, i, mate);
         }
 
         private static void FireShot(MatchState state, MatchConfig config, int i, int c, PlayerInput pin, Fixed speed, int recovery)
@@ -185,6 +199,7 @@ namespace Game.Simulation.Systems
             ref PlayerState p = ref state.Players[i];
             ref BallState ball = ref state.Ball;
             ball.CarrierIndex = BallState.NoCarrier;
+            ball.IntendedReceiver = BallState.NoCarrier;
             ball.Velocity = velocity;
             ball.VerticalVelocity = up;
             FixedVector2 dir = velocity.Normalized;
@@ -192,6 +207,18 @@ namespace Game.Simulation.Systems
             p.Action = PlayerAction.Recovery;
             p.RecoveryEndTick = state.Tick + recovery;
             p.PickupLockUntilTick = state.Tick + config.TicksFor(config.Kick.KickerPickupLock);
+        }
+
+        /// <summary>
+        /// التحكم ينتقل للمستلم لحظة التمريرة (مو لما يلتقطها)، عشان تقدر تحركه
+        /// وتحجز له لمسة أولى والكرة في الطريق.
+        /// </summary>
+        private static void GiveControlToReceiver(MatchState state, int passer, int receiver)
+        {
+            state.Ball.IntendedReceiver = receiver >= 0 ? receiver : BallState.NoCarrier;
+            if (receiver < 0) return;
+            int c = PitchRules.ControllerOf(state, passer);
+            if (c >= 0) state.ControlledPlayer[c] = receiver;
         }
 
         /// <summary>اتجاه العصا لو فيه، وإلا اتجاه الوجه.</summary>

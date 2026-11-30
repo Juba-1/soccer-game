@@ -52,6 +52,8 @@ namespace Game.Simulation.State
         public int[] HoldStartTick;
         /// <summary>خطوة آخر إفلات، أو Never.</summary>
         public int[] ReleaseTick;
+        /// <summary>العصا اليمنى كانت مدفوعة في آخر خطوة (عشان الدفة الوحدة تبدل مرة وحدة).</summary>
+        public bool[] SwitchStickEngaged;
 
         /// <summary>قيمة "ما صار" لأي توقيت.</summary>
         public const int Never = int.MinValue;
@@ -86,6 +88,7 @@ namespace Game.Simulation.State
                 PressTick = NewTickArray(teams.ControllerCount * ButtonCount),
                 HoldStartTick = NewTickArray(teams.ControllerCount * ButtonCount),
                 ReleaseTick = NewTickArray(teams.ControllerCount * ButtonCount),
+                SwitchStickEngaged = new bool[teams.ControllerCount],
             };
 
             // هوية اللاعبين بس. المواقع ومين ماسك الكرة يحددها MatchFlowSystem.ResetForKickoff
@@ -106,7 +109,7 @@ namespace Game.Simulation.State
                     };
                 }
             }
-            state.Ball = new BallState { CarrierIndex = BallState.NoCarrier };
+            state.Ball = new BallState { CarrierIndex = BallState.NoCarrier, IntendedReceiver = BallState.NoCarrier };
             return state;
         }
 
@@ -135,6 +138,7 @@ namespace Game.Simulation.State
                 PressTick = new int[PressTick.Length],
                 HoldStartTick = new int[HoldStartTick.Length],
                 ReleaseTick = new int[ReleaseTick.Length],
+                SwitchStickEngaged = new bool[SwitchStickEngaged.Length],
             };
             copy.CopyFrom(this);
             return copy;
@@ -160,6 +164,7 @@ namespace Game.Simulation.State
             Array.Copy(other.PressTick, PressTick, PressTick.Length);
             Array.Copy(other.HoldStartTick, HoldStartTick, HoldStartTick.Length);
             Array.Copy(other.ReleaseTick, ReleaseTick, ReleaseTick.Length);
+            Array.Copy(other.SwitchStickEngaged, SwitchStickEngaged, SwitchStickEngaged.Length);
         }
 
         /// <summary>بصمة الحالة. نفس البصمة = نفس المباراة بالضبط (للاختبارات وكشف عدم التزامن في الأونلاين).</summary>
@@ -180,6 +185,7 @@ namespace Game.Simulation.State
             h.Add(ControlledPlayer.Length);
             for (int i = 0; i < ControlledPlayer.Length; i++) h.Add(ControlledPlayer[i]);
             for (int i = 0; i < HeldButtons.Length; i++) h.Add((int)HeldButtons[i]);
+            for (int i = 0; i < SwitchStickEngaged.Length; i++) h.Add(SwitchStickEngaged[i]);
             for (int i = 0; i < PressTick.Length; i++)
             {
                 h.Add(PressTick[i]);

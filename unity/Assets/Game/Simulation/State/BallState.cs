@@ -18,6 +18,8 @@ namespace Game.Simulation.State
         public Fixed VerticalVelocity;
         /// <summary>رقم اللاعب الماسك الكرة، أو NoCarrier.</summary>
         public int CarrierIndex;
+        /// <summary>الزميل اللي انرسلت له التمريرة (لين أحد يلتقطها)، أو NoCarrier.</summary>
+        public int IntendedReceiver;
 
         public bool IsCarried => CarrierIndex != NoCarrier;
 
@@ -28,6 +30,7 @@ namespace Game.Simulation.State
             hasher.Add(Height);
             hasher.Add(VerticalVelocity);
             hasher.Add(CarrierIndex);
+            hasher.Add(IntendedReceiver);
         }
     }
 }

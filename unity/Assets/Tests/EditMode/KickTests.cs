@@ -148,6 +148,8 @@ namespace Game.Tests.EditMode
         {
             var sim = SimWithBall(out int p);
             KickFrame(sim, InputButtons.Pass, 1, 127, 0); // طلعت في الإطار 6
+            Assert.AreEqual(2, ControlledBy0(sim), "control moves to the receiver at the pass");
+            sim.State.ControlledPlayer[0] = p; // نرجع اليد للممرر عشان نختبر رجوعه
             for (int t = 0; t < 10; t++)
             {
                 sim.Step(Controller0(0, 127));
@@ -168,6 +170,39 @@ namespace Game.Tests.EditMode
             sim.Step(Controller0(0, 127, InputButtons.Shoot));
             sim.Step(Controller0(0, 127, InputButtons.Shoot));
             Assert.Less(sim.State.Players[p].Velocity.Magnitude, before, "stick ignored while winding up");
+        }
+
+        [Test]
+        public void OneTouch_PassPressedWhileBallTravels_PassesOnArrival()
+        {
+            var sim = SimWithBall(out _);
+            KickFrame(sim, InputButtons.Pass, 1, 127, 0); // تمريرة للاعب 2
+            Assert.AreEqual(2, ControlledBy0(sim));
+            sim.Step(Controller0(127, 0, InputButtons.Pass)); // والكرة في الطريق
+            Assert.AreEqual(2, ControlledBy0(sim), "press was queued as a one-touch, not a switch");
+            Assert.AreEqual(InputButtons.Pass, sim.State.Players[2].QueuedKick);
+
+            int received = -1;
+            for (int t = 0; t < 60; t++)
+            {
+                sim.Step(Controller0(127, 0));
+                if (received < 0 && sim.State.Ball.CarrierIndex == 2) received = t;
+                if (received >= 0 && !sim.State.Ball.IsCarried) break;
+            }
+            Assert.GreaterOrEqual(received, 0, "player 2 received");
+            Assert.IsFalse(sim.State.Ball.IsCarried, "and passed it straight on");
+            Assert.AreEqual(3, sim.State.Ball.IntendedReceiver, "to the next teammate along +X");
+        }
+
+        [Test]
+        public void PassPressWithBallFarAway_SwitchesInstead()
+        {
+            var sim = SimWithBall(out _);
+            KickFrame(sim, InputButtons.Shoot, 1); // تسديدة: ما فيها مستلم
+            for (int t = 0; t < 30; t++) sim.Step(new FrameInput());
+            int before = ControlledBy0(sim);
+            sim.Step(Controller0(0, 0, InputButtons.Pass));
+            Assert.AreNotEqual(before, ControlledBy0(sim), "switched");
         }
 
         [Test]

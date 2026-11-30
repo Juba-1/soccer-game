@@ -37,6 +37,10 @@ namespace Game.Simulation.Systems
             if (best == BallState.NoCarrier) return;
 
             ball.CarrierIndex = best;
+            ball.IntendedReceiver = BallState.NoCarrier;
+            // اللمسات المحجوزة عند غيره تنلغي (الكرة ما وصلتهم)
+            for (int i = 0; i < state.Players.Length; i++)
+                if (i != best) state.Players[i].QueuedKick = Game.Simulation.Input.InputButtons.None;
             BallPhysicsSystem.FollowCarrier(state, config);
             GiveControlToCarrier(state, config, best);
         }
