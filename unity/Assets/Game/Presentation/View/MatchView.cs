@@ -20,6 +20,8 @@ namespace Game.Presentation.View
         private const float PlayerHeight = 1.8f;
         private const float WallHeight = 1.2f;
         private const float WallThickness = 0.5f;
+        /// <summary>الكرة ترتسم أكبر من حجمها في المحاكاة عشان تنقرأ من الكاميرا البعيدة (عرض فقط).</summary>
+        private const float BallVisualScale = 2.5f;
 
         private readonly Transform _root;
         private readonly PrototypeShapes _shapes = new PrototypeShapes();
@@ -42,7 +44,7 @@ namespace Game.Presentation.View
                 _players[i] = CreatePlayer($"Player{i}", radius, color);
             }
 
-            _ballRadius = config.Ball.Radius.ToFloat();
+            _ballRadius = config.Ball.Radius.ToFloat() * BallVisualScale;
             _ball = CreateShape(PrototypeShapes.Kind.Sphere, "Ball", Vector3.one * (_ballRadius * 2f), Color.white);
 
             _controlMarkers = new Transform[initial.ControlledPlayer.Length];

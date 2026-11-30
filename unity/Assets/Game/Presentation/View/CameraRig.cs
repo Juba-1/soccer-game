@@ -10,9 +10,11 @@ namespace Game.Presentation.View
     public sealed class CameraRig
     {
         // أرقام عرض (مو لعب)، تنضبط بالتجربة
-        private const float Height = 30f;
-        private const float BackDistance = 26f;
-        private const float FieldOfView = 45f;
+        // محسوبة عشان عرض الملعب كامل (36 م) يبين، مع هامش، على شاشة 16:9
+        private const float Height = 40f;
+        private const float BackDistance = 36f;
+        private const float LookAtZ = -3f;     // تنظر أقرب شوي عشان الجدار القريب ما ينقص
+        private const float FieldOfView = 40f;
         private const float FollowSharpness = 4f;   // أعلى = تلحق الكرة أسرع
         private const float FollowRangeFactor = 0.55f; // كم تتحرك من نصف طول الملعب
 
@@ -42,7 +44,7 @@ namespace Game.Presentation.View
         {
             var t = _camera.transform;
             t.position = new Vector3(_x, Height, -BackDistance);
-            t.LookAt(new Vector3(_x, 0f, 0f));
+            t.LookAt(new Vector3(_x, 0f, LookAtZ));
         }
     }
 }
