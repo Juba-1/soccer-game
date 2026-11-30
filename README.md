@@ -11,6 +11,7 @@
 | `docs/online-plan.md` | خطة الأونلاين (Rollback + Steam + خادم تحقق) |
 | `docs/ranked-and-monetization.md` | طرق الربح (بدون دفع للفوز) |
 | `docs/ranked-system.md` | نظام الرانك بالأرقام (مجرب بالمحاكي) |
+| `docs/social-and-retention.md` | الأصدقاء والكلانات والشات والتحديات |
 | `docs/master-plan.md` | الماستر بلان بالمراحل وشروط الإنجاز |
 | `docs/mechanics-book.md` | كتاب الميكانيكا: كل حركة برقمها ومصدرها |
 | `docs/video-shot-list.md` | الفيديوهات المطلوبة للدراسة |
