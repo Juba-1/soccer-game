@@ -115,6 +115,9 @@ namespace Game.Presentation.View
                 case PlayerAction.Hit: // يندفع لقدام
                     body.SetPositionAndRotation(ground + up, look * Quaternion.Euler(25f, 0f, 0f));
                     return;
+                case PlayerAction.GkDive: // الحارس طاير على جنبه باتجاه الكرة
+                    body.SetPositionAndRotation(ground + Vector3.up * 0.6f, look * Quaternion.Euler(0f, 0f, 75f));
+                    return;
                 case PlayerAction.Dodge: // يميل على الجنب
                     body.SetPositionAndRotation(ground + up, look * Quaternion.Euler(0f, 0f, 30f));
                     return;

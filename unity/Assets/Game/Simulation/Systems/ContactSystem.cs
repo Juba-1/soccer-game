@@ -47,6 +47,8 @@ namespace Game.Simulation.Systems
         {
             var p = state.Players[i];
             if (p.Action == PlayerAction.Deke || p.Action == PlayerAction.Protect) return true;
+            if (p.Action == PlayerAction.GkDive)
+                return state.Tick - p.ActionStartTick < config.TicksFor(config.Goalkeeper.DiveTime);
             if (p.Action != PlayerAction.Slide) return false;
             int frame = state.Tick - p.ActionStartTick + 1;
             var c = config.Contact;
@@ -189,6 +191,9 @@ namespace Game.Simulation.Systems
             }
             // المقوّى ما يطيح (GDD §6)
             if (state.Players[target].Powered) return;
+            // الحارس الماسك الكرة محمي أول ثواني (GDD §2)، بعدها ينضرب عادي (يمنع إضاعة الوقت)
+            if (state.Players[target].IsGoalkeeper && state.Ball.CarrierIndex == target
+                && state.Tick - state.Ball.CarrierSinceTick < config.TicksFor(config.Goalkeeper.HoldProtection)) return;
 
             KnockDown(state, config, target, hitter.Facing);
             ScoringSystem.Award(state, config, hitter.Team, ScoreKind.Knockdown);
@@ -243,6 +248,7 @@ namespace Game.Simulation.Systems
             ScoringSystem.BreakCombo(state, state.Players[carrier].Team);
             ScoringSystem.Award(state, config, s.Team, ScoreKind.Steal);
             state.Ball.CarrierIndex = i;
+            state.Ball.CarrierSinceTick = state.Tick;
             state.Ball.LastKicker = BallState.NoCarrier;
             state.Ball.LastKickKind = BallState.KickNone;
             state.Ball.IntendedReceiver = BallState.NoCarrier;

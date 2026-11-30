@@ -31,7 +31,9 @@ namespace Game.Simulation.Systems
                 p.ActionStartTick = Shift(p.ActionStartTick);
                 p.RecoveryEndTick = Shift(p.RecoveryEndTick);
                 p.PickupLockUntilTick = Shift(p.PickupLockUntilTick);
+                p.GkAlertTick = Shift(p.GkAlertTick);
             }
+            state.Ball.CarrierSinceTick = Shift(state.Ball.CarrierSinceTick);
             for (int s = 0; s < state.PressTick.Length; s++)
             {
                 state.PressTick[s] = Shift(state.PressTick[s]);

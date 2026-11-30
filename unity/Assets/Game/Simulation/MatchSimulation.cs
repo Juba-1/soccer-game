@@ -42,6 +42,7 @@ namespace Game.Simulation
             PlayerMovementSystem.Step(State, Config, input);
             PlayerCollisionSystem.Step(State, Config);
             BallPhysicsSystem.Step(State, Config);
+            GoalkeeperSystem.Step(State, Config);
             GoalSystem.Step(State, Config);
             PossessionSystem.Step(State, Config);
             State.Tick++;

@@ -22,6 +22,7 @@ namespace Game.Simulation.Config
         public SwitchConfig Switching;
         public ContactConfig Contact;
         public ScoringConfig Scoring;
+        public GoalkeeperConfig Goalkeeper;
 
         public Fixed DeltaTime => Fixed.FromRatio(1, TicksPerSecond);
 
@@ -67,6 +68,7 @@ namespace Game.Simulation.Config
             Switching = SwitchConfig.CreateDefault(),
             Contact = ContactConfig.CreateDefault(),
             Scoring = ScoringConfig.CreateDefault(),
+            Goalkeeper = GoalkeeperConfig.CreateDefault(),
         };
     }
 
@@ -448,5 +450,74 @@ namespace Game.Simulation.Config
         Deke = 3,
         Knockdown = 4,
         Steal = 5,
+    }
+
+    /// <summary>
+    /// الحارس الآلي (GDD §8). يتمركز بين الكرة ومرماه، ويحس بالتسديدة بعد زمن رد فعل،
+    /// ويطير لمكان وصولها. الدرع يقل مع كل صدة قوية، وكل ما قل صار أبطأ ومداه أقصر.
+    /// ما يغش: يتحرك بنفس سرعات اللاعبين، والقواعد نفسها للفريقين.
+    /// </summary>
+    public sealed class GoalkeeperConfig
+    {
+        /// <summary>كم يطلع قدام خط المرمى على الخط بين الكرة ومركز المرمى.</summary>
+        public Fixed PositionDepth;
+        /// <summary>أبعد مسافة يطلعها الحارس من خط المرمى (منطقته).</summary>
+        public Fixed BoxDepth;
+        /// <summary>أقصى بعد جانبي للحارس عن مركز المرمى.</summary>
+        public Fixed MaxLateral;
+        /// <summary>أقل سرعة للكرة باتجاه المرمى عشان تنحسب تسديدة.</summary>
+        public Fixed ShotDetectSpeed;
+        /// <summary>يحس بالكرة لو بتوصل الخط خلال هذي المدة.</summary>
+        public Fixed ShotDetectHorizon;
+        /// <summary>زمن رد الفعل بدرع كامل، وبدرع صفر.</summary>
+        public Fixed ReactionAtFullArmor, ReactionAtZeroArmor;
+        public Fixed DiveSpeed, DiveTime, DiveRecovery;
+        /// <summary>لو الكرة بتوصل أقرب من كذا جانبياً، ما يحتاج يطير.</summary>
+        public Fixed NoDiveDistance;
+        /// <summary>مدى إمساك الحارس واقف، والزيادة وهو طاير.</summary>
+        public Fixed Reach, DiveReachBonus;
+        /// <summary>أعلى ارتفاع للكرة يوصله الحارس.</summary>
+        public Fixed ReachHeight;
+        /// <summary>أسرع كرة يمسكها بدرع كامل. أسرع منها يصدها بعيد (ارتداد).</summary>
+        public Fixed CatchMaxSpeed;
+        public Fixed ParryRestitution, ParryLift, ParryPickupLock;
+        public Fixed ArmorMax, ArmorCostChargedShot, ArmorRegenPerSecond;
+        /// <summary>أقل نسبة من المدى والإمساك لما الدرع صفر.</summary>
+        public Fixed MinArmorFactor;
+        /// <summary>بعد كم يمرر الحارس الكرة اللي مسكها.</summary>
+        public Fixed DistributeDelay;
+        /// <summary>الحارس الماسك الكرة ما ينضرب خلال هذي المدة (GDD §2).</summary>
+        public Fixed HoldProtection;
+        /// <summary>زميل خصمه أبعد من كذا عنه = مكشوف (الحارس يفضله في التمرير).</summary>
+        public Fixed OpenMateDistance;
+
+        public static GoalkeeperConfig CreateDefault() => new GoalkeeperConfig
+        {
+            PositionDepth = Fixed.FromRatio(6, 5),
+            BoxDepth = Fixed.FromInt(10),
+            MaxLateral = Fixed.FromInt(4),
+            ShotDetectSpeed = Fixed.FromInt(8),
+            ShotDetectHorizon = Fixed.FromRatio(3, 2),
+            ReactionAtFullArmor = Fixed.FromRatio(8, 60),
+            ReactionAtZeroArmor = Fixed.FromRatio(14, 60),
+            DiveSpeed = Fixed.FromInt(9),
+            DiveTime = Fixed.FromRatio(21, 60),
+            DiveRecovery = Fixed.FromRatio(24, 60),
+            NoDiveDistance = Fixed.FromRatio(1, 2),
+            Reach = Fixed.One,
+            DiveReachBonus = Fixed.FromRatio(3, 5),
+            ReachHeight = Fixed.FromRatio(23, 10),
+            CatchMaxSpeed = Fixed.FromInt(28),
+            ParryRestitution = Fixed.FromRatio(7, 20),
+            ParryLift = Fixed.FromInt(3),
+            ParryPickupLock = Fixed.FromRatio(3, 10),
+            ArmorMax = Fixed.FromInt(100),
+            ArmorCostChargedShot = Fixed.FromInt(15),
+            ArmorRegenPerSecond = Fixed.FromInt(5),
+            MinArmorFactor = Fixed.FromRatio(3, 5),
+            DistributeDelay = Fixed.One,
+            HoldProtection = Fixed.FromInt(5),
+            OpenMateDistance = Fixed.FromInt(3),
+        };
     }
 }

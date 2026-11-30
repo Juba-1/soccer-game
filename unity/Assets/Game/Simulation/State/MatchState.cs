@@ -124,6 +124,8 @@ namespace Game.Simulation.State
                     {
                         Team = team,
                         IsGoalkeeper = slot == 0,
+                        Armor = slot == 0 ? config.Goalkeeper.ArmorMax : Fixed.Zero,
+                        GkAlertTick = Never,
                         Facing = new FixedVector2(Fixed.One, Fixed.Zero),
                         Action = PlayerAction.None,
                         ActionStartTick = Never,

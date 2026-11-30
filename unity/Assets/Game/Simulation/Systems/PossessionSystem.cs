@@ -5,10 +5,10 @@ using Game.Simulation.State;
 namespace Game.Simulation.Systems
 {
     /// <summary>
-    /// مين ماسك الكرة. الكرة الحرة القريبة من الأرض يلتقطها أقرب لاعب ضمن المدى.
+    /// مين ماسك الكرة. الكرة الحرة القريبة من الأرض يلتقطها أقرب لاعب حر ضمن المدى.
     /// التعادل في المسافة يروح للرقم الأصغر (ترتيب ثابت = حتمية وعدالة قابلة للفحص).
-    /// لما فريق ياخذ الكرة، اليد اللي تلعب له تنتقل للاعب الماسكها.
-    /// الخطف والضرب والتمرير أنظمة لاحقة.
+    /// TakeBall هو الطريق الوحيد لمسك الكرة الحرة (الالتقاط هنا، ومسكة الحارس في GoalkeeperSystem):
+    /// يحسب النقاط، ويقطع كومبو الخصم، وينقل اليد للماسك.
     /// </summary>
     public static class PossessionSystem
     {
@@ -26,6 +26,7 @@ namespace Game.Simulation.Systems
             {
                 if (state.Tick < state.Players[i].PickupLockUntilTick) continue; // اللي ركلها للتو
                 if (!CanPickUp(state.Players[i].Action)) continue;
+                if (GoalkeeperSystem.HandlesIncomingBall(state, config, i)) continue;
                 Fixed distSq = (state.Players[i].Position - ball.Position).SqrMagnitude;
                 if (distSq > pickupSq) continue;
                 if (best == BallState.NoCarrier || distSq < bestSq)
@@ -36,17 +37,24 @@ namespace Game.Simulation.Systems
             }
 
             if (best == BallState.NoCarrier) return;
+            TakeBall(state, config, best);
+        }
 
-            ball.CarrierIndex = best;
+        /// <summary>اللاعب يمسك الكرة الحرة.</summary>
+        public static void TakeBall(MatchState state, MatchConfig config, int player)
+        {
+            ref BallState ball = ref state.Ball;
+            ball.CarrierIndex = player;
+            ball.CarrierSinceTick = state.Tick;
             ball.IntendedReceiver = BallState.NoCarrier;
-            ScorePickup(state, config, best);
+            ScorePickup(state, config, player);
             ball.LastKicker = BallState.NoCarrier;
             ball.LastKickKind = BallState.KickNone;
             // اللمسات المحجوزة عند غيره تنلغي (الكرة ما وصلتهم)
             for (int i = 0; i < state.Players.Length; i++)
-                if (i != best) state.Players[i].QueuedKick = Game.Simulation.Input.InputButtons.None;
+                if (i != player) state.Players[i].QueuedKick = Game.Simulation.Input.InputButtons.None;
             BallPhysicsSystem.FollowCarrier(state, config);
-            GiveControlToCarrier(state, config, best);
+            GiveControlToCarrier(state, config, player);
         }
 
         /// <summary>

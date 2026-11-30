@@ -7,8 +7,7 @@ namespace Game.Simulation.Systems
 {
     /// <summary>
     /// حركة اللاعبين: لف محدود السرعة، وتسارع وتوقف محدود، وسرعة حسب التيربو ومسك الكرة.
-    /// اللاعب اللي ما عليه يد يوقف مكانه (الذكاء الاصطناعي يجي في خطوة لاحقة
-    /// ويعطيه مدخلات بنفس الطريقة، فما يتغير شي هنا).
+    /// اللاعب اللي ما عليه يد: الحارس يتمركز آلياً، والباقي يوقف (لين الذكاء الاصطناعي).
     /// المسؤولية: سرعة ووجه وموقع اللاعب فقط. التصادم والحدود في أنظمة ثانية.
     /// </summary>
     public static class PlayerMovementSystem
@@ -32,7 +31,7 @@ namespace Game.Simulation.Systems
                 // وهو يجهز أو يرجع من فعل: ما يتحرك ولا يلف، بس يوقف تدريجياً
                 // وخارج اللعب الحر (بداية، هدف، نهاية) الكل واقف
                 bool free = p.Action == PlayerAction.None && PitchRules.IsLive(state);
-                PlayerInput playerInput = free ? InputFor(state, i, input) : PlayerInput.Neutral;
+                PlayerInput playerInput = free ? InputFor(state, config, i, input) : PlayerInput.Neutral;
 
                 bool carrying = state.Ball.CarrierIndex == i;
                 bool turbo = playerInput.IsHeld(InputButtons.Turbo);
@@ -59,14 +58,16 @@ namespace Game.Simulation.Systems
             }
         }
 
-        /// <summary>مدخلات اللاعب رقم playerIndex: من اليد اللي تتحكم فيه، أو محايدة.</summary>
-        public static PlayerInput InputFor(MatchState state, int playerIndex, in FrameInput input)
+        /// <summary>
+        /// مدخلات اللاعب رقم playerIndex: من اليد اللي تتحكم فيه، وإلا الحارس الآلي يتمركز،
+        /// وإلا محايدة (الذكاء الاصطناعي للاعبين يجي لاحقاً بنفس الطريقة: يطلع مدخلات).
+        /// </summary>
+        public static PlayerInput InputFor(MatchState state, MatchConfig config, int playerIndex, in FrameInput input)
         {
             // أقل رقم يد يفوز لو يدين على نفس اللاعب (ترتيب ثابت = حتمية)
-            for (int c = 0; c < state.ControlledPlayer.Length; c++)
-            {
-                if (state.ControlledPlayer[c] == playerIndex) return input[c];
-            }
+            int c = PitchRules.ControllerOf(state, playerIndex);
+            if (c >= 0) return input[c];
+            if (state.Players[playerIndex].IsGoalkeeper) return GoalkeeperSystem.PositioningInput(state, config, playerIndex);
             return PlayerInput.Neutral;
         }
     }

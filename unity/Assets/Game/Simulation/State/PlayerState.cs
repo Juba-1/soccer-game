@@ -24,6 +24,8 @@ namespace Game.Simulation.State
         Dodge = 8,
         /// <summary>طايح بعد ضربة.</summary>
         KnockedDown = 9,
+        /// <summary>حارس يطير للكرة.</summary>
+        GkDive = 10,
     }
 
     /// <summary>حالة لاعب واحد. بيانات فقط، بدون منطق (المنطق في Systems).</summary>
@@ -49,6 +51,10 @@ namespace Game.Simulation.State
         public bool ActionResolved;
         /// <summary>رجوع إضافي على الفعل الحالي (عقاب التفادي، أو اختصار الزحلقة الناجحة).</summary>
         public int ActionRecoveryOverride;
+        /// <summary>درع الحارس (لغير الحراس صفر).</summary>
+        public Fixed Armor;
+        /// <summary>الخطوة اللي حس فيها الحارس بتسديدة جاية، أو Never.</summary>
+        public int GkAlertTick;
         /// <summary>لمسة أولى محجوزة (Pass أو Shoot) تنفذ أول ما توصله الكرة، أو None.</summary>
         public Game.Simulation.Input.InputButtons QueuedKick;
 
@@ -66,6 +72,8 @@ namespace Game.Simulation.State
             hasher.Add((int)QueuedKick);
             hasher.Add(ActionResolved);
             hasher.Add(Powered);
+            hasher.Add(Armor);
+            hasher.Add(GkAlertTick);
             hasher.Add(ActionRecoveryOverride);
         }
     }

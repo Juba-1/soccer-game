@@ -102,7 +102,7 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
-        public void UncontrolledPlayers_DoNotMove()
+        public void UncontrolledOutfieldPlayers_DoNotMove()
         {
             var sim = NewSim();
             SpreadPlayersApart(sim);
@@ -111,7 +111,7 @@ namespace Game.Tests.EditMode
             for (int t = 0; t < 60; t++) sim.Step(Controller0(0, 127));
             for (int i = 0; i < before.Length; i++)
             {
-                if (i == ControlledBy0(sim)) continue;
+                if (i == ControlledBy0(sim) || before[i].IsGoalkeeper) continue; // الحراس يتمركزون آلياً
                 Assert.AreEqual(before[i].Position, sim.State.Players[i].Position, $"player {i}");
             }
         }
