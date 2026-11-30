@@ -134,6 +134,17 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
+        public void LooseBall_WhenTheControlledPlayerIsBusy_ANearbyTeammateGoesForIt()
+        {
+            var sim = Setup();
+            sim.State.Ball.Position = new FixedVector2(Fixed.FromInt(-18), Fixed.FromInt(-9)); // جنب اللاعب 1 (عليه يد)
+            ref var human = ref sim.State.Players[1];
+            human.Action = PlayerAction.Recovery; // راجع من ضربة، ما يقدر يتحرك
+            human.RecoveryEndTick = sim.State.Tick + 60;
+            Assert.AreEqual(sim.State.Ball.Position, OffBallPositioning.Target(sim.State, sim.Config, 2), "the nearest free teammate chases");
+        }
+
+        [Test]
         public void WholeMatch_WithEveryoneOnAutopilot_IsDeterministic()
         {
             var config = Game.Simulation.Config.MatchConfig.CreateDefault();

@@ -145,7 +145,10 @@ namespace Game.Simulation.AI
             return -1;
         }
 
-        /// <summary>أقرب لاعب ميدان من الفريق للكرة الحرة، لو ما عليه يد. وإلا -1 (الإنسان يقرر).</summary>
+        /// <summary>
+        /// أقرب لاعب ميدان من الفريق للكرة الحرة يقدر يتحرك الحين، لو ما عليه يد. وإلا -1 (الإنسان يقرر).
+        /// اللي مشغول بفعل (رجوع ضربة، طايح) ما ينحسب: زميله يروح للكرة بداله.
+        /// </summary>
         private static int LooseBallChaser(MatchState state, MatchConfig config, int team)
         {
             int best = -1;
@@ -153,7 +156,7 @@ namespace Game.Simulation.AI
             for (int i = 0; i < state.Players.Length; i++)
             {
                 var p = state.Players[i];
-                if (p.Team != team || p.IsGoalkeeper) continue;
+                if (p.Team != team || p.IsGoalkeeper || p.Action != PlayerAction.None) continue;
                 Fixed d = (p.Position - state.Ball.Position).SqrMagnitude;
                 if (best < 0 || d < bestSq) { best = i; bestSq = d; }
             }
