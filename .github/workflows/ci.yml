@@ -71,6 +71,8 @@ jobs:
           projectPath: ${{ env.PROJECT_PATH }}
           unityVersion: ${{ env.UNITY_VERSION }}
           testMode: editmode
+          # صور Unity 6.3 موجودة في السلسلة 4 فقط، والإجراء يدوّر افتراضياً على السلسلة 3
+          customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-base-4
           githubToken: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/upload-artifact@v4
         if: always()
@@ -100,6 +102,7 @@ jobs:
           projectPath: ${{ env.PROJECT_PATH }}
           unityVersion: ${{ env.UNITY_VERSION }}
           targetPlatform: WebGL
+          customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-webgl-4
           buildMethod: Game.Editor.BuildScript.Build
           buildName: soccer-game
       - uses: actions/upload-artifact@v4
