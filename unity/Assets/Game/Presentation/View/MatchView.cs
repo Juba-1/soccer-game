@@ -130,6 +130,13 @@ namespace Game.Presentation.View
         /// <summary>موقع الكرة المرسوم (للكاميرا).</summary>
         public Vector3 BallPosition => _ball.position;
 
+        /// <summary>موقع اللاعب المرسوم على الأرض (للكاميرا).</summary>
+        public Vector3 PlayerPosition(int index)
+        {
+            Vector3 p = _players[index].position;
+            return new Vector3(p.x, 0f, p.z);
+        }
+
         private void BuildPitch(PitchConfig pitch)
         {
             float len = pitch.HalfLength.ToFloat() * 2f;

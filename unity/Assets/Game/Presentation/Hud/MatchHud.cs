@@ -18,6 +18,16 @@ namespace Game.Presentation.Hud
         private GUIStyle _score;
         private GUIStyle _info;
         private GUIStyle _banner;
+        private const float NoticeSeconds = 1.5f;
+        private string _notice;
+        private float _noticeUntil;
+
+        /// <summary>رسالة قصيرة أسفل الشاشة (مثل وضع الكاميرا الجديد). وقت حقيقي لأنها عرض فقط.</summary>
+        public void ShowNotice(string text)
+        {
+            _notice = text;
+            _noticeUntil = Time.unscaledTime + NoticeSeconds;
+        }
 
         public void Draw(MatchState state, MatchConfig config)
         {
@@ -38,6 +48,8 @@ namespace Game.Presentation.Hud
 
             DrawChargeBars(state, config);
             DrawMeters(state, config);
+            if (_notice != null && Time.unscaledTime < _noticeUntil)
+                DrawShadowed(new Rect(0f, Screen.height - 60f, w, 32f), _notice, _info);
         }
 
         private static string PeriodName(MatchState state)

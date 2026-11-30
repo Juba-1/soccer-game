@@ -29,7 +29,7 @@
 | `Simulation/Netcode/` | `RollbackSession`: الأونلاين (توقع، رجوع، إعادة حساب) | ما يعرف شي عن الشبكة نفسها؛ الناقل (Steam) يعطيه الحزم وياخذ منه. |
 | `Presentation/Match/` | `MatchRunner`: التوقيت (خطوات ثابتة + رسم ناعم بينها) | الجسر الوحيد بين Unity والمحاكاة. |
 | `Presentation/Input/` | `LocalInputReader`: أيادي سوني وإكسبوكس والكيبورد ← `FrameInput` | تخصيص الأزرار وتوزيع الأيادي هنا. |
-| `Presentation/View/` | الرسم (`MatchView`)، الكاميرا (`CameraRig`)، تحويل الإحداثيات (`WorldSpace`) | الستايل الفني يبدل هذا المجلد بس. |
+| `Presentation/View/` | الرسم (`MatchView`)، الكاميرا (`CameraRig` + أرقام أوضاعها في `CameraProfile`)، تحويل الإحداثيات (`WorldSpace`) | الستايل الفني يبدل هذا المجلد بس. |
 | `Presentation/Hud/` | واجهة المباراة: النتيجة، الوقت، عداد الشحن | تتبدل بالواجهة النهائية. |
 | `Presentation/Diagnostics/` | شاشة معلومات المطور | |
 | `Editor/` | سكربت البناء وأدوات المحرر | |
@@ -53,7 +53,7 @@
 9. `PossessionSystem` — مين يلتقط الكرة الحرة
 10. `Tick++`
 
-ثم `MatchView.Render` يرسم بين الخطوة السابقة والحالية، و`MatchHud` يرسم النتيجة والوقت.
+ثم `MatchView.Render` يرسم بين الخطوة السابقة والحالية، و`CameraRig.Update` يحط الكاميرا، و`MatchHud` يرسم النتيجة والوقت.
 
 أسئلة مشتركة (اتجاه الهجوم، مرمى الخصم، مين يتحكم في لاعب) في `Systems/PitchRules.cs` بس.
 
@@ -64,7 +64,7 @@
 - **تعديل رقم لعب** (سرعة، زمن، قوة): `Simulation/Config/MatchConfig.cs` فقط. شغّل الاختبارات.
 - **حركة/مهارة جديدة** (تسديد، تمرير، ضرب…): زر في `InputButtons` (لو يحتاج)، أرقامه في `MatchConfig`، حالته في `State/`، منطقه في ملف جديد في `Systems/`، سطر في `MatchSimulation.Step`، واختبارات له.
 - **شكل جديد للاعبين/الملعب**: `Presentation/View/` فقط. المحاكاة ما تنلمس.
-- **كاميرا جديدة**: `Presentation/View/CameraRig.cs` (وأوضاع الكاميرا جنبه).
+- **وضع كاميرا جديد أو تعديل أرقامه**: `Presentation/View/CameraProfile.cs`. منطق اللحاق والاهتزاز في `CameraRig.cs`.
 - **ذكاء اصطناعي**: يطلع `PlayerInput` مثل اللاعب بالضبط (D-010). ما يلمس الحالة.
 - **أونلاين**: يرسل `FrameInput` ويستخدم `MatchState.Clone/CopyFrom` للرجوع، و`ComputeHash` لكشف عدم التزامن.
 

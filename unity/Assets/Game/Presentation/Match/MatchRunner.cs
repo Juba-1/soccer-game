@@ -19,6 +19,7 @@ namespace Game.Presentation.Match
         /// <summary>حماية من "دوامة الموت": لو الجهاز علّق، ما نحاول نلحق أكثر من هذا في إطار واحد.</summary>
         private const int MaxTicksPerFrame = 8;
         private const ulong DefaultSeed = 1;
+        private const string CameraModePref = "camera.mode";
 
         private MatchSimulation _simulation;
         private MatchState _previous;
@@ -41,7 +42,7 @@ namespace Game.Presentation.Match
             _tickDuration = 1.0 / config.TicksPerSecond;
 
             _view = new MatchView(config, _simulation.State);
-            _camera = new CameraRig(Camera.main, config.Pitch.HalfLength.ToFloat());
+            _camera = new CameraRig(Camera.main, config, CameraProfile.Sanitize(PlayerPrefs.GetInt(CameraModePref, 0)));
             _overlay = new DebugOverlay();
             _input = new LocalInputReader();
             _hud = new MatchHud();
@@ -64,8 +65,17 @@ namespace Game.Presentation.Match
 
             float alpha = (float)(_accumulator / _tickDuration);
             _view.Render(_previous, _simulation.State, alpha);
-            _camera.Follow(_view.BallPosition, Time.unscaledDeltaTime);
+            if (_input.CameraCyclePressed()) CycleCamera();
+            _camera.Update(_simulation.State, _view, Time.unscaledDeltaTime);
             _overlay.CountFrame(Time.unscaledDeltaTime);
+        }
+
+        private void CycleCamera()
+        {
+            var next = CameraProfile.Next(_camera.Mode);
+            _camera.SetMode(next);
+            PlayerPrefs.SetInt(CameraModePref, (int)next);
+            _hud.ShowNotice($"Camera: {CameraProfile.For(next).Name}");
         }
 
         private void OnGUI()

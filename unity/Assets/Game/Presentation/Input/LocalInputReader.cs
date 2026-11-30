@@ -31,6 +31,19 @@ namespace Game.Presentation.Input
             return frame;
         }
 
+        /// <summary>
+        /// زر تبديل الكاميرا: C في الكيبورد، أو زر View/Share في أي يد. ينقرأ مرة كل إطار عرض.
+        /// مو جزء من FrameInput لأنه ما يأثر على المباراة (كل لاعب يختار كاميرته).
+        /// </summary>
+        public bool CameraCyclePressed()
+        {
+            var kb = Keyboard.current;
+            if (kb != null && kb.cKey.wasPressedThisFrame) return true;
+            foreach (var pad in Gamepad.all)
+                if (pad.selectButton.wasPressedThisFrame) return true;
+            return false;
+        }
+
         private static PlayerInput ReadGamepad(Gamepad pad)
         {
             // العصي فيها منطقة ميتة افتراضية من النظام، فاللمسة الخفيفة ما تحرك اللاعب

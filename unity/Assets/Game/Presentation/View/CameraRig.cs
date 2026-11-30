@@ -1,50 +1,216 @@
+using Game.Simulation.Config;
+using Game.Simulation.State;
+using Game.Simulation.Systems;
 using UnityEngine;
 
 namespace Game.Presentation.View
 {
     /// <summary>
-    /// الكاميرا التنافسية الافتراضية (قرار D-007): عالية وواسعة وهادئة، تتبع الكرة على طول الملعب بنعومة.
-    /// الوضعين الثانيين (كلاسيكي وسينمائي) يجون في خطوة الكاميرا من خطة النموذج الأولي.
-    /// الكاميرا عرض فقط: ما تأثر على المحاكاة أبداً.
+    /// الكاميرا بأوضاعها الثلاثة (GDD §9، D-007): تنافسي (افتراضي)، كلاسيكي، سينمائي. تنبدّل أثناء اللعب.
+    /// كل وضع أرقامه في <see cref="CameraProfile"/>. المسافة تنحسب من "كم يبان من الملعب" ونسبة الشاشة.
+    /// فيها كمان: تقريب لحظة الهدف، واهتزاز مع توقف الاصطدام والهدف.
+    /// عرض فقط: تقرأ الحالة وما تأثر على المحاكاة أبداً، وتستخدم الوقت الحقيقي (مسموح هنا).
     /// </summary>
     public sealed class CameraRig
     {
-        // أرقام عرض (مو لعب)، تنضبط بالتجربة
-        // محسوبة عشان عرض الملعب كامل (36 م) يبين، مع هامش، على شاشة 16:9
-        private const float Height = 40f;
-        private const float BackDistance = 36f;
-        private const float LookAtZ = -3f;     // تنظر أقرب شوي عشان الجدار القريب ما ينقص
-        private const float FieldOfView = 40f;
-        private const float FollowSharpness = 4f;   // أعلى = تلحق الكرة أسرع
-        private const float FollowRangeFactor = 0.55f; // كم تتحرك من نصف طول الملعب
+        // أرقام عرض مشتركة بين الأوضاع
+        private const float WidthMargin = 3f;          // متر زيادة على عرض الملعب (الجدران + هوا) لما لازم يبان كامل
+        private const float LengthMargin = 2.5f;       // متر بعد خط المرمى (عمق المرمى + الجدار) قبل ما توقف الكاميرا
+        private const float GoalZoomRange = 15f;       // التقريب قرب المرمى يبدأ من هالمسافة عن خط المرمى
+        private const float ZoomSmoothTime = 0.5f;
+        private const float YawSmoothTime = 0.6f;
+        private const float ModeBlendTime = 0.5f;      // انتقال ناعم بين الأوضاع بدل قفزة
+        private const float GoalMomentZoom = 0.75f;    // لحظة الهدف: تقرب 25%
+        private const float GoalMomentSmoothTime = 0.25f;
+        // الاهتزاز: نموذج "الصدمة" (trauma). الاهتزاز = صدمة²، فالصغيرة خفيفة والكبيرة واضحة
+        private const float HitStopTrauma = 0.35f;
+        private const float GoalTrauma = 0.7f;
+        private const float TraumaDecayPerSecond = 1.5f;
+        private const float ShakeMaxOffset = 0.45f;    // متر
+        private const float ShakeMaxRollDegrees = 1.5f;
+        private const float ShakeFrequency = 22f;
 
         private readonly Camera _camera;
-        private readonly float _maxFollowX;
-        private float _x;
+        private readonly float _halfLength;
+        private readonly float _halfWidth;
 
-        public CameraRig(Camera camera, float pitchHalfLength)
+        private CameraMode _mode;
+        private bool _initialized;
+        private Vector2 _focus;          // نقطة التركيز على الأرض (x, z)
+        private float _zoom = 1f;        // تقريب قرب المرمى
+        private float _moment = 1f;      // تقريب لحظة الهدف
+        private float _yawDegrees;
+        private int _attackSign = 1;
+
+        private Vector3 _fromPosition;   // لقطة الوضع السابق وقت التبديل
+        private Quaternion _fromRotation;
+        private float _fromFov;
+        private float _blend = 1f;
+        private Vector3 _lastPosition;   // آخر وضعية بدون اهتزاز
+        private Quaternion _lastRotation;
+
+        private float _trauma;
+        private float _shakeTime;
+        private int _lastHitStopUntil;
+        private MatchPhase _lastPhase;
+
+        public CameraRig(Camera camera, MatchConfig config, CameraMode mode)
         {
             _camera = camera;
-            _maxFollowX = pitchHalfLength * FollowRangeFactor;
-            _camera.fieldOfView = FieldOfView;
+            _halfLength = config.Pitch.HalfLength.ToFloat();
+            _halfWidth = config.Pitch.HalfWidth.ToFloat();
+            _mode = mode;
             _camera.clearFlags = CameraClearFlags.SolidColor;
             _camera.backgroundColor = new Color(0.07f, 0.08f, 0.12f);
-            Place();
         }
 
-        /// <summary>يُستدعى كل إطار عرض. يستخدم الوقت الحقيقي، وهذا مسموح لأنه عرض فقط.</summary>
-        public void Follow(Vector3 target, float deltaTime)
+        public CameraMode Mode => _mode;
+
+        public void SetMode(CameraMode mode)
         {
-            float goal = Mathf.Clamp(target.x, -_maxFollowX, _maxFollowX);
-            _x = Mathf.Lerp(_x, goal, 1f - Mathf.Exp(-FollowSharpness * deltaTime));
-            Place();
+            if (mode == _mode) return;
+            _fromPosition = _lastPosition;
+            _fromRotation = _lastRotation;
+            _fromFov = _camera.fieldOfView;
+            _blend = 0f;
+            _mode = mode;
         }
 
-        private void Place()
+        /// <summary>يُستدعى كل إطار عرض بعد رسم المباراة.</summary>
+        public void Update(MatchState state, MatchView view, float deltaTime)
         {
-            var t = _camera.transform;
-            t.position = new Vector3(_x, Height, -BackDistance);
-            t.LookAt(new Vector3(_x, 0f, LookAtZ));
+            var profile = CameraProfile.For(_mode);
+            int subject = profile.FollowCarrier ? state.Ball.CarrierIndex : -1;
+            Vector3 target = subject >= 0 ? view.PlayerPosition(subject) : view.BallPosition;
+            UpdateAttackSign(state);
+            DetectImpacts(state);
+
+            // المسافة: تكفي لطول الملعب المطلوب، وللتنافسي كمان لعرضه كامل
+            float halfVFov = profile.VerticalFov * 0.5f * Mathf.Deg2Rad;
+            float tanHalfH = Mathf.Tan(halfVFov) * _camera.aspect;
+            float tilt = profile.PitchDegrees * Mathf.Deg2Rad;
+            float depthPerMeter = Mathf.Sin(tilt) * (Cot(tilt - halfVFov) - Cot(tilt + halfVFov)); // عمق الأرض اللي يبان لكل متر بعد
+            float distance = profile.VisibleLengthFraction * _halfLength / tanHalfH;
+            if (profile.FitFullWidth)
+                distance = Mathf.Max(distance, (_halfWidth * 2f + WidthMargin) / depthPerMeter);
+
+            float goalLineGap = _halfLength - Mathf.Abs(target.x);
+            float zoomGoal = 1f - profile.GoalZoomStrength * (1f - Mathf.Clamp01(goalLineGap / GoalZoomRange));
+            float momentGoal = state.Phase == MatchPhase.GoalScored ? GoalMomentZoom : 1f;
+            float yawGoal = profile.DiagonalYawDegrees * _attackSign;
+
+            float visibleHalf = distance * tanHalfH;
+            Vector2 focusGoal = new Vector2(target.x + profile.LeadFraction * 2f * visibleHalf * _attackSign, target.z);
+            if (!_initialized)
+            {
+                _initialized = true;
+                _focus = focusGoal;
+                _zoom = zoomGoal;
+                _yawDegrees = yawGoal;
+            }
+
+            float deadZone = profile.DeadZoneFraction * 2f * visibleHalf;
+            focusGoal = new Vector2(ApplyDeadZone(_focus.x, focusGoal.x, deadZone), ApplyDeadZone(_focus.y, focusGoal.y, deadZone));
+            _focus = Vector2.Lerp(_focus, focusGoal, Smoothing(profile.SmoothTime, deltaTime));
+            _zoom = Mathf.Lerp(_zoom, zoomGoal, Smoothing(ZoomSmoothTime, deltaTime));
+            _moment = Mathf.Lerp(_moment, momentGoal, Smoothing(GoalMomentSmoothTime, deltaTime));
+            _yawDegrees = Mathf.Lerp(_yawDegrees, yawGoal, Smoothing(YawSmoothTime, deltaTime));
+
+            distance *= _zoom * _moment;
+            visibleHalf = distance * tanHalfH;
+            ClampFocus(profile, visibleHalf, distance * depthPerMeter);
+
+            PlaceCamera(_focus, distance, tilt, halfVFov, _yawDegrees, out Vector3 position, out Quaternion rotation);
+            float fov = profile.VerticalFov;
+            if (_blend < 1f)
+            {
+                _blend = Mathf.Min(1f, _blend + deltaTime / ModeBlendTime);
+                float s = Mathf.SmoothStep(0f, 1f, _blend);
+                position = Vector3.Lerp(_fromPosition, position, s);
+                rotation = Quaternion.Slerp(_fromRotation, rotation, s);
+                fov = Mathf.Lerp(_fromFov, fov, s);
+            }
+            _lastPosition = position;
+            _lastRotation = rotation;
+
+            ApplyShake(ref position, ref rotation, deltaTime);
+            _camera.transform.SetPositionAndRotation(position, rotation);
+            _camera.fieldOfView = fov;
         }
+
+        /// <summary>
+        /// يحط الكاميرا بحيث نقطة التركيز تكون في نص الجزء اللي يبان من الأرض (مو بس في نص الشاشة)،
+        /// فالقريب والبعيد من الملعب ياخذون نفس المساحة.
+        /// </summary>
+        private static void PlaceCamera(Vector2 focus, float distance, float tilt, float halfVFov, float yawDegrees, out Vector3 position, out Quaternion rotation)
+        {
+            float yaw = yawDegrees * Mathf.Deg2Rad;
+            var forward = new Vector3(Mathf.Sin(yaw), 0f, Mathf.Cos(yaw));
+            float height = distance * Mathf.Sin(tilt);
+            float footprintMiddle = height * (Cot(tilt + halfVFov) + Cot(tilt - halfVFov)) * 0.5f;
+            Vector3 ground = new Vector3(focus.x, 0f, focus.y) - forward * footprintMiddle;
+            position = ground + Vector3.up * height;
+            Vector3 lookAt = ground + forward * (height * Cot(tilt));
+            rotation = Quaternion.LookRotation(lookAt - position, Vector3.up);
+        }
+
+        /// <summary>الكاميرا ما تروح أبعد من حدود الملعب: اللي يبان دائماً ملعب، مو فراغ.</summary>
+        private void ClampFocus(in CameraProfile profile, float visibleHalf, float visibleDepth)
+        {
+            float maxX = Mathf.Max(0f, _halfLength + LengthMargin - visibleHalf);
+            float maxZ = profile.FitFullWidth ? 0f : Mathf.Max(0f, _halfWidth + WidthMargin * 0.5f - visibleDepth * 0.5f);
+            _focus = new Vector2(Mathf.Clamp(_focus.x, -maxX, maxX), Mathf.Clamp(_focus.y, -maxZ, maxZ));
+        }
+
+        /// <summary>اتجاه هجوم الفريق اللي معه الكرة (أو آخر من لعبها). للسبق والزاوية القطرية.</summary>
+        private void UpdateAttackSign(MatchState state)
+        {
+            int owner = state.Ball.CarrierIndex >= 0 ? state.Ball.CarrierIndex : state.Ball.LastKicker;
+            if (owner >= 0) _attackSign = PitchRules.AttackSign(state, state.Players[owner].Team);
+        }
+
+        /// <summary>يكشف بداية توقف اصطدام أو هدف جديد ويضيف صدمة. يقارن بآخر قيمة شافها، فما يفوت شي لو صارت عدة خطوات في إطار.</summary>
+        private void DetectImpacts(MatchState state)
+        {
+            if (!_initialized)
+            {
+                _lastHitStopUntil = state.HitStopUntilTick;
+                _lastPhase = state.Phase;
+                return;
+            }
+            if (state.HitStopUntilTick != _lastHitStopUntil && state.Tick < state.HitStopUntilTick)
+                _trauma = Mathf.Min(1f, _trauma + HitStopTrauma);
+            if (state.Phase == MatchPhase.GoalScored && _lastPhase != MatchPhase.GoalScored)
+                _trauma = Mathf.Min(1f, _trauma + GoalTrauma);
+            _lastHitStopUntil = state.HitStopUntilTick;
+            _lastPhase = state.Phase;
+        }
+
+        private void ApplyShake(ref Vector3 position, ref Quaternion rotation, float deltaTime)
+        {
+            _trauma = Mathf.Max(0f, _trauma - TraumaDecayPerSecond * deltaTime);
+            if (_trauma <= 0f) return;
+            _shakeTime += deltaTime * ShakeFrequency;
+            float shake = _trauma * _trauma;
+            // ضجيج ناعم (Perlin) بدل عشوائي، عشان الاهتزاز يكون رجّة مو رعشة
+            float x = Mathf.PerlinNoise(_shakeTime, 0.1f) * 2f - 1f;
+            float y = Mathf.PerlinNoise(0.7f, _shakeTime) * 2f - 1f;
+            float roll = Mathf.PerlinNoise(_shakeTime, 5.3f) * 2f - 1f;
+            position += rotation * new Vector3(x, y, 0f) * (ShakeMaxOffset * shake);
+            rotation *= Quaternion.Euler(0f, 0f, roll * ShakeMaxRollDegrees * shake);
+        }
+
+        private static float ApplyDeadZone(float current, float goal, float deadZone)
+        {
+            float diff = goal - current;
+            if (Mathf.Abs(diff) <= deadZone) return current;
+            return goal - Mathf.Sign(diff) * deadZone;
+        }
+
+        /// <summary>نسبة اللحاق في إطار: نعومة أُسية مستقلة عن عدد الإطارات.</summary>
+        private static float Smoothing(float smoothTime, float deltaTime) =>
+            smoothTime <= 0f ? 1f : 1f - Mathf.Exp(-deltaTime / smoothTime);
+
+        private static float Cot(float radians) => 1f / Mathf.Tan(radians);
     }
 }
