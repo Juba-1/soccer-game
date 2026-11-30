@@ -1,6 +1,8 @@
 using Game.Simulation.Input;
 using UnityEngine;
-using UnityEngine.InputSystem;
+// نستورد النوعين اللي نحتاجهم بس: حزمة Input System فيها نوع اسمه PlayerInput يتعارض مع حقنا
+using Gamepad = UnityEngine.InputSystem.Gamepad;
+using Keyboard = UnityEngine.InputSystem.Keyboard;
 
 namespace Game.Presentation.Input
 {
