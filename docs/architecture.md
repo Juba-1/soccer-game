@@ -35,7 +35,7 @@
 
 ## مسار خطوة وحدة (1/60 ثانية)
 
-`MatchRunner.Update` ← يقرأ `KeyboardInputSource` ← `MatchSimulation.Step`:
+`MatchRunner.Update` ← يقرأ `LocalInputReader` (أيادي سوني وإكسبوكس + كيبورد) ← `MatchSimulation.Step`:
 1. `PlayerMovementSystem` — السرعة والوجه والموقع من المدخلات
 2. `PlayerCollisionSystem` — فصل المتداخلين + حدود الملعب
 3. `BallPhysicsSystem` — الكرة الحرة (جاذبية، احتكاك، جدران) أو تتبع الماسك

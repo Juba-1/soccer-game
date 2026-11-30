@@ -1,0 +1,89 @@
+using Game.Simulation.Input;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Game.Presentation.Input
+{
+    /// <summary>
+    /// يقرأ أيادي التحكم والكيبورد ويحولها لمدخلات المحاكاة (GDD §3).
+    /// يد سوني (DualShock/DualSense) ويد إكسبوكس كلها "Gamepad" في نظام Unity، فنفس الكود يخدمها:
+    /// الزر السفلي = A / ✕، الأيسر = X / □، الأيمن = B / ○، العلوي = Y / △.
+    ///
+    /// توزيع اللاعبين (مؤقت لين تجي شاشة "اضغط للانضمام"):
+    ///   اليد 0 = الكيبورد + أول يد موصولة.   اليد 1 = ثاني يد موصولة.
+    /// </summary>
+    public sealed class LocalInputReader
+    {
+        private int _lastPadCount = -1;
+
+        public FrameInput Read()
+        {
+            var frame = new FrameInput();
+            var pads = Gamepad.all;
+            ReportDeviceChanges(pads.Count);
+
+            PlayerInput p0 = ReadKeyboard(Keyboard.current);
+            if (pads.Count > 0) p0 = Combine(p0, ReadGamepad(pads[0]));
+            frame[0] = p0;
+            if (pads.Count > 1) frame[1] = ReadGamepad(pads[1]);
+            return frame;
+        }
+
+        private static PlayerInput ReadGamepad(Gamepad pad)
+        {
+            // العصي فيها منطقة ميتة افتراضية من النظام، فاللمسة الخفيفة ما تحرك اللاعب
+            Vector2 move = pad.leftStick.ReadValue();
+            Vector2 aim = pad.rightStick.ReadValue();
+            var buttons = InputButtons.None;
+            if (pad.buttonSouth.isPressed) buttons |= InputButtons.Pass;
+            if (pad.buttonWest.isPressed) buttons |= InputButtons.Shoot;
+            if (pad.buttonEast.isPressed) buttons |= InputButtons.Deke;
+            if (pad.buttonNorth.isPressed) buttons |= InputButtons.Protect;
+            if (pad.rightTrigger.isPressed) buttons |= InputButtons.Turbo;
+            if (pad.leftTrigger.isPressed) buttons |= InputButtons.Power;
+            return new PlayerInput(ToAxis(move.x), ToAxis(move.y), ToAxis(aim.x), ToAxis(aim.y), buttons);
+        }
+
+        private static PlayerInput ReadKeyboard(Keyboard kb)
+        {
+            if (kb == null) return PlayerInput.Neutral;
+            int moveX = Axis(kb.dKey.isPressed, kb.aKey.isPressed);
+            int moveY = Axis(kb.wKey.isPressed, kb.sKey.isPressed);
+            int aimX = Axis(kb.rightArrowKey.isPressed, kb.leftArrowKey.isPressed);
+            int aimY = Axis(kb.upArrowKey.isPressed, kb.downArrowKey.isPressed);
+            var buttons = InputButtons.None;
+            if (kb.jKey.isPressed) buttons |= InputButtons.Pass;
+            if (kb.kKey.isPressed) buttons |= InputButtons.Shoot;
+            if (kb.lKey.isPressed) buttons |= InputButtons.Deke;
+            if (kb.iKey.isPressed) buttons |= InputButtons.Protect;
+            if (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed) buttons |= InputButtons.Turbo;
+            if (kb.spaceKey.isPressed) buttons |= InputButtons.Power;
+            return new PlayerInput((sbyte)moveX, (sbyte)moveY, (sbyte)aimX, (sbyte)aimY, buttons);
+        }
+
+        /// <summary>كيبورد + يد على نفس اللاعب: الأزرار تنجمع، والعصا الأقوى تفوز.</summary>
+        private static PlayerInput Combine(PlayerInput a, PlayerInput b)
+        {
+            bool useB = b.MoveX * b.MoveX + b.MoveY * b.MoveY > a.MoveX * a.MoveX + a.MoveY * a.MoveY;
+            bool aimB = b.SwitchX * b.SwitchX + b.SwitchY * b.SwitchY > a.SwitchX * a.SwitchX + a.SwitchY * a.SwitchY;
+            return new PlayerInput(
+                useB ? b.MoveX : a.MoveX, useB ? b.MoveY : a.MoveY,
+                aimB ? b.SwitchX : a.SwitchX, aimB ? b.SwitchY : a.SwitchY,
+                a.Buttons | b.Buttons);
+        }
+
+        private static int Axis(bool positive, bool negative) =>
+            (positive ? PlayerInput.AxisMax : 0) - (negative ? PlayerInput.AxisMax : 0);
+
+        private static sbyte ToAxis(float v) =>
+            (sbyte)Mathf.Clamp(Mathf.RoundToInt(v * PlayerInput.AxisMax), -PlayerInput.AxisMax, PlayerInput.AxisMax);
+
+        /// <summary>يسجل في السجل كل ما تغير عدد الأيادي (المتصفح ما يكشف اليد إلا بعد أول ضغطة زر).</summary>
+        private void ReportDeviceChanges(int padCount)
+        {
+            if (padCount == _lastPadCount) return;
+            _lastPadCount = padCount;
+            Debug.Log($"LocalInputReader: keyboard={(Keyboard.current != null)}, gamepads={padCount}");
+        }
+    }
+}

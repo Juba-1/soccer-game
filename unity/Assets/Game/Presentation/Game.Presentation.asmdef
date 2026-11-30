@@ -1,7 +1,10 @@
 {
   "name": "Game.Presentation",
   "rootNamespace": "Game.Presentation",
-  "references": ["Game.Simulation"],
+  "references": [
+    "Game.Simulation",
+    "Unity.InputSystem"
+  ],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

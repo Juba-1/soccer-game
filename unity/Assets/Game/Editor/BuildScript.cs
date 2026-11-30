@@ -44,6 +44,7 @@ namespace Game.Editor
         public static void Build()
         {
             EnsureMainScene();
+            UseInputSystemPackage();
 
             var target = EditorUserBuildSettings.activeBuildTarget;
             string path = GetArg("-customBuildPath") ?? Path.Combine("Builds", target.ToString(), "Game");
@@ -69,6 +70,35 @@ namespace Game.Editor
             {
                 EditorApplication.Exit(1);
             }
+        }
+
+        /// <summary>
+        /// اللعبة تقرأ الأيادي والكيبورد بحزمة Input System فقط.
+        /// الإعداد محفوظ في ProjectSettings.asset (ما نرفعه لأن Unity يولده)، فنثبته هنا قبل كل بناء.
+        /// القيم: 0 = النظام القديم، 1 = Input System، 2 = الاثنين.
+        /// </summary>
+        private static void UseInputSystemPackage()
+        {
+            const int InputSystemOnly = 1;
+            var settings = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
+            if (settings == null || settings.Length == 0)
+            {
+                Debug.LogError("BuildScript: ProjectSettings.asset not found; cannot set input handler.");
+                EditorApplication.Exit(1);
+                return;
+            }
+            var so = new SerializedObject(settings[0]);
+            var prop = so.FindProperty("activeInputHandler");
+            if (prop == null)
+            {
+                Debug.LogError("BuildScript: 'activeInputHandler' property not found.");
+                EditorApplication.Exit(1);
+                return;
+            }
+            prop.intValue = InputSystemOnly;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
+            Debug.Log("BuildScript: active input handler = Input System package.");
         }
 
         private static string GetArg(string name)

@@ -34,7 +34,7 @@ namespace Game.Presentation.Diagnostics
             GUILayout.BeginArea(new Rect(16, 12, 900, 200));
             GUILayout.Label($"FPS {_fps} (uncapped)   Tick {state.Tick} ({ticksPerSecond}/s)   Hash {state.ComputeHash():X16}", _style);
             string carrier = state.Ball.IsCarried ? $"P{state.Ball.CarrierIndex}" : "free";
-            GUILayout.Label($"Ball: {carrier}   P1: WASD + LShift   P2: Arrows + RShift", _style);
+            GUILayout.Label($"Ball: {carrier}   Gamepad (Xbox/PS) or keyboard: WASD move, Shift turbo, J pass, K shoot", _style);
             GUILayout.EndArea();
         }
     }

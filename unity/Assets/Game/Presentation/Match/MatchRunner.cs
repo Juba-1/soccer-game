@@ -24,6 +24,7 @@ namespace Game.Presentation.Match
         private MatchView _view;
         private CameraRig _camera;
         private DebugOverlay _overlay;
+        private LocalInputReader _input;
         private double _accumulator;
         private double _tickDuration;
 
@@ -40,6 +41,7 @@ namespace Game.Presentation.Match
             _view = new MatchView(config, _simulation.State);
             _camera = new CameraRig(Camera.main, config.Pitch.HalfLength.ToFloat());
             _overlay = new DebugOverlay();
+            _input = new LocalInputReader();
         }
 
         private void Update()
@@ -49,7 +51,7 @@ namespace Game.Presentation.Match
             while (_accumulator >= _tickDuration && ticks < MaxTicksPerFrame)
             {
                 // المدخلات تنقرأ لكل خطوة، فما تضيع ضغطة بين الإطارات
-                var input = KeyboardInputSource.Read();
+                var input = _input.Read();
                 _previous.CopyFrom(_simulation.State);
                 _simulation.Step(input);
                 _accumulator -= _tickDuration;

@@ -34,12 +34,21 @@ namespace Game.Simulation.Input
         public sbyte MoveX;
         /// <summary>العصا على Y (عرض الملعب) من -127 إلى 127.</summary>
         public sbyte MoveY;
+        /// <summary>العصا اليمنى على X (التبديل اليدوي للاعب باتجاهها).</summary>
+        public sbyte SwitchX;
+        /// <summary>العصا اليمنى على Y.</summary>
+        public sbyte SwitchY;
         public InputButtons Buttons;
 
         public PlayerInput(sbyte moveX, sbyte moveY, InputButtons buttons)
+            : this(moveX, moveY, 0, 0, buttons) { }
+
+        public PlayerInput(sbyte moveX, sbyte moveY, sbyte switchX, sbyte switchY, InputButtons buttons)
         {
             MoveX = moveX;
             MoveY = moveY;
+            SwitchX = switchX;
+            SwitchY = switchY;
             Buttons = buttons;
         }
 
@@ -59,8 +68,11 @@ namespace Game.Simulation.Input
             }
         }
 
-        public bool Equals(PlayerInput other) => MoveX == other.MoveX && MoveY == other.MoveY && Buttons == other.Buttons;
+        public bool Equals(PlayerInput other) =>
+            MoveX == other.MoveX && MoveY == other.MoveY &&
+            SwitchX == other.SwitchX && SwitchY == other.SwitchY && Buttons == other.Buttons;
         public override bool Equals(object obj) => obj is PlayerInput other && Equals(other);
-        public override int GetHashCode() => (MoveX & 0xFF) | ((MoveY & 0xFF) << 8) | ((int)Buttons << 16);
+        public override int GetHashCode() =>
+            ((MoveX & 0xFF) | ((MoveY & 0xFF) << 8) | ((int)Buttons << 16)) ^ (((SwitchX & 0xFF) << 4) | ((SwitchY & 0xFF) << 20));
     }
 }
