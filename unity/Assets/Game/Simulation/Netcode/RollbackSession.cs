@@ -40,12 +40,19 @@ namespace Game.Simulation.Netcode
         private readonly List<ulong> _hashAtFrame = new List<ulong>();
         private readonly List<InputPacket> _outbox = new List<InputPacket>();
         private int _remoteFrame; // آخر إطار قال الخصم إنه وصله
+        private int _remoteAdvantage; // كم الخصم شايف نفسه متقدم علينا
+        private readonly int[] _advantageSamples; // فرق التقدم (حقنا - حقه) لآخر الإطارات، للتنعيم
+        private int _advantageSampleCount;
+        private int _remoteCheckFrame;  // آخر نقطة فحص وصلت من الخصم ولسا ما قارناها
+        private ulong _remoteCheckHash;
         private readonly int[] _remoteAck; // لكل يد محلية: آخر إطار أكد الخصم وصوله
 
         public int RollbackCount { get; private set; }
         public int MaxRollbackDepthSeen { get; private set; }
         public int StallCount { get; private set; }
         public int FramesResimulated { get; private set; }
+        /// <summary>أول إطار اختلفت فيه بصمتنا عن الخصم (عدم تزامن أو تلاعب)، أو -1.</summary>
+        public int DesyncFrame { get; private set; } = -1;
 
         public RollbackSession(MatchConfig config, ulong seed, NetcodeSettings settings, params int[] localControllers)
         {
@@ -57,6 +64,8 @@ namespace Game.Simulation.Netcode
             _contiguousConfirmed = new int[_controllerCount];
             _remoteAck = new int[_controllerCount];
             for (int c = 0; c < _controllerCount; c++) _remoteAck[c] = -1;
+
+            _advantageSamples = new int[settings.TimeSyncWindow];
 
             int ring = settings.MaxRollbackFrames + 2;
             _snapshots = new MatchState[ring];
@@ -77,6 +86,23 @@ namespace Game.Simulation.Netcode
 
         /// <summary>كم إطار متقدمين على الخصم (موجب = لازم نبطئ شوي عشان العدالة والرجوع الأقل).</summary>
         public int FrameAdvantage => Frame - _remoteFrame;
+
+        /// <summary>
+        /// مزامنة الوقت (مثل GGPO): لو ساعتنا أسرع من الخصم، نصير دائماً قدامه ونرجع أكثر وننتظر أكثر.
+        /// العلاج: الطرف المتقدم يوقف إطار أو اثنين (المشغل ما ينادي AdvanceFrame). نص الفرق بين تقدمنا وتقدمه،
+        /// متوسط على آخر TimeSyncWindow إطار عشان التذبذب ما يحركه.
+        /// بعد كل نصيحة بالانتظار، النافذة تبدأ من جديد (الانتظار نفسه يغير الفرق، فلازم نقيسه من أول).
+        /// </summary>
+        public int TakeRecommendedWait()
+        {
+            if (_advantageSampleCount < _advantageSamples.Length) return 0;
+            int sum = 0;
+            for (int i = 0; i < _advantageSamples.Length; i++) sum += _advantageSamples[i];
+            int wait = sum / _advantageSamples.Length / 2;
+            if (wait < _settings.TimeSyncMinWait) return 0;
+            _advantageSampleCount = 0;
+            return Math.Min(wait, _settings.TimeSyncMaxWait);
+        }
 
         /// <summary>آخر إطار كل مدخلاته مؤكدة (الحالة لين قبله نهائية ومتطابقة عند الكل).</summary>
         public int ConfirmedFrame
@@ -125,13 +151,25 @@ namespace Game.Simulation.Netcode
 
             ApplyRollback();
             SimulateFrame(frame);
+            _advantageSamples[_advantageSampleCount % _advantageSamples.Length] = FrameAdvantage - _remoteAdvantage;
+            _advantageSampleCount++;
+            CheckSync();
             return true;
         }
 
         /// <summary>حزمة وصلت من الشبكة.</summary>
         public void Receive(InputPacket packet)
         {
-            if (packet.SenderFrame > _remoteFrame) _remoteFrame = packet.SenderFrame;
+            if (packet.SenderFrame > _remoteFrame)
+            {
+                _remoteFrame = packet.SenderFrame;
+                _remoteAdvantage = packet.SenderAdvantage;
+            }
+            if (packet.CheckFrame > _remoteCheckFrame)
+            {
+                _remoteCheckFrame = packet.CheckFrame;
+                _remoteCheckHash = packet.CheckHash;
+            }
             for (int c = 0; c < _controllerCount; c++)
                 if (_isLocal[c] && packet.AckFrame > _remoteAck[c]) _remoteAck[c] = packet.AckFrame;
             if (_isLocal[packet.Controller]) return;
@@ -145,6 +183,15 @@ namespace Game.Simulation.Netcode
                 if (f < Frame && !_usedInputs[f][packet.Controller].Equals(packet.Inputs[k]) && f < _rollbackFrom)
                     _rollbackFrom = f;
             }
+        }
+
+        /// <summary>نقطة فحص الخصم صارت نهائية عندنا بعد؟ نقارن البصمة.</summary>
+        private void CheckSync()
+        {
+            if (_remoteCheckFrame <= 0 || DesyncFrame >= 0) return;
+            if (!TryGetFinalHash(_remoteCheckFrame, out ulong mine)) return;
+            if (mine != _remoteCheckHash) DesyncFrame = _remoteCheckFrame;
+            _remoteCheckFrame = 0;
         }
 
         private void ApplyRollback()
@@ -230,6 +277,9 @@ namespace Game.Simulation.Netcode
         private void QueueSends()
         {
             int ack = ConfirmedFrameFromRemote();
+            int check = ConfirmedFrame / _settings.SyncCheckInterval * _settings.SyncCheckInterval;
+            ulong checkHash = 0;
+            if (check <= 0 || !TryGetFinalHash(check, out checkHash)) check = 0;
             for (int c = 0; c < _controllerCount; c++)
             {
                 if (!_isLocal[c]) continue;
@@ -240,7 +290,11 @@ namespace Game.Simulation.Netcode
                 start = end - count;
                 var inputs = new PlayerInput[count];
                 for (int k = 0; k < count; k++) inputs[k] = _confirmedInputs[start + k][c];
-                _outbox.Add(new InputPacket { Controller = c, StartFrame = start, Inputs = inputs, SenderFrame = Frame, AckFrame = ack });
+                _outbox.Add(new InputPacket
+                {
+                    Controller = c, StartFrame = start, Inputs = inputs, SenderFrame = Frame, AckFrame = ack,
+                    SenderAdvantage = FrameAdvantage, CheckFrame = check, CheckHash = checkHash,
+                });
             }
         }
 
@@ -263,5 +317,11 @@ namespace Game.Simulation.Netcode
         public int MaxRollbackFrames = 8;
         /// <summary>أقصى إطارات في حزمة وحدة (لو الخصم ما أكد كثير).</summary>
         public int MaxInputsPerPacket = 32;
+        /// <summary>كل كم إطار نتبادل بصمة الحالة لكشف عدم التزامن (60 = كل ثانية).</summary>
+        public int SyncCheckInterval = 60;
+        /// <summary>مزامنة الوقت: عدد الإطارات اللي نحسب عليها متوسط الفرق، وأقل وأكثر انتظار ينصح فيه.</summary>
+        public int TimeSyncWindow = 40;
+        public int TimeSyncMinWait = 1;
+        public int TimeSyncMaxWait = 3;
     }
 }

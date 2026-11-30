@@ -24,12 +24,17 @@ namespace Game.Tests.EditMode
             public int LatencyTicks;   // تأخير الاتجاه الواحد بالإطارات (60/ث)
             public int JitterTicks;
             public int LossPercent;
+            /// <summary>ساعة A أسرع: كل كم دورة ياخذ خطوة زيادة (0 = نفس السرعة).</summary>
+            public int ClockDriftA;
+            /// <summary>المشغل يطبق نصيحة مزامنة الوقت (يوقف الإطارات اللي تنصح فيها الجلسة).</summary>
+            public bool UseTimeSync;
         }
 
         private sealed class Result
         {
             public RollbackSession A, B;
             public List<PlayerInput> InputsA = new List<PlayerInput>(), InputsB = new List<PlayerInput>();
+            public int WaitedA, WaitedB; // إطارات وقفها المشغل بنصيحة مزامنة الوقت
         }
 
         /// <summary>
@@ -37,15 +42,19 @@ namespace Game.Tests.EditMode
         /// cpu = true: كل جهاز يلعبه الكمبيوتر من حالته المحلية (المتوقعة)، مثل لاعب حقيقي يشوف شاشته:
         /// مدخلات واقعية توصل للحركات الخاصة والحارس والتبديل، مو ضغطات عشوائية بس.
         /// </summary>
-        private static Result Play(NetConditions net, int frames, NetcodeSettings settings = null, ulong inputSeed = 7, bool cpu = false)
+        private static Result Play(NetConditions net, int frames, NetcodeSettings settings = null, ulong inputSeed = 7, bool cpu = false,
+            System.Action<MatchConfig> tweakConfigB = null)
         {
             settings = settings ?? new NetcodeSettings();
             var cfg = MatchConfig.CreateDefault();
+            var cfgB = MatchConfig.CreateDefault();
+            tweakConfigB?.Invoke(cfgB);
             var r = new Result
             {
                 A = new RollbackSession(cfg, MatchSeed, settings, 0),
-                B = new RollbackSession(cfg, MatchSeed, settings, 1),
+                B = new RollbackSession(cfgB, MatchSeed, settings, 1),
             };
+            int waitA = 0, waitB = 0;
             var rngA = new DeterministicRandom(inputSeed);
             var rngB = new DeterministicRandom(inputSeed + 1);
             var netRng = new DeterministicRandom(99);
@@ -60,8 +69,9 @@ namespace Game.Tests.EditMode
                 if (done) break;
                 bool generating = r.A.Frame < frames || r.B.Frame < frames;
 
-                Step(r.A, ref pendingA, ref rngA, r.InputsA, 0, generating, cpuA);
-                Step(r.B, ref pendingB, ref rngB, r.InputsB, 1, generating, cpuB);
+                int stepsA = net.ClockDriftA > 0 && tick % net.ClockDriftA == 0 ? 2 : 1;
+                for (int k = 0; k < stepsA; k++) Tick(r.A, ref waitA, ref r.WaitedA, net.UseTimeSync, () => Step(r.A, ref pendingA, ref rngA, r.InputsA, 0, generating, cpuA));
+                Tick(r.B, ref waitB, ref r.WaitedB, net.UseTimeSync, () => Step(r.B, ref pendingB, ref rngB, r.InputsB, 1, generating, cpuB));
 
                 Ship(r.A, false, tick, net, ref netRng, inFlight);
                 Ship(r.B, true, tick, net, ref netRng, inFlight);
@@ -74,6 +84,14 @@ namespace Game.Tests.EditMode
                 }
             }
             return r;
+        }
+
+        /// <summary>دورة وحدة للجهاز: لو مزامنة الوقت نصحت بالانتظار، يفوّت الخطوة (يرسم بس).</summary>
+        private static void Tick(RollbackSession s, ref int wait, ref int waited, bool useTimeSync, System.Action step)
+        {
+            if (useTimeSync && wait > 0) { wait--; waited++; return; }
+            step();
+            if (useTimeSync) wait = s.TakeRecommendedWait();
         }
 
         /// <summary>الجهاز حسب لين الإطار، ومدخلاته كلها مؤكدة، وما عنده رجوع معلّق.</summary>
@@ -133,6 +151,8 @@ namespace Game.Tests.EditMode
             Assert.IsTrue(r.A.TryGetFinalHash(frames, out ulong a), "A has a final state");
             Assert.IsTrue(r.B.TryGetFinalHash(frames, out ulong b), "B has a final state");
             Assert.AreEqual(a, b, "both machines agree bit for bit");
+            Assert.AreEqual(-1, r.A.DesyncFrame, "no false desync alarm");
+            Assert.AreEqual(-1, r.B.DesyncFrame, "no false desync alarm");
             Assert.AreEqual(ReferenceHash(r, frames, delay), a, "and match the no-network match");
             for (int f = 60; f < frames; f += 60)
             {
@@ -201,6 +221,34 @@ namespace Game.Tests.EditMode
             var r = Play(new NetConditions { LatencyTicks = 4, JitterTicks = 3, LossPercent = 10 }, frames, cpu: true);
             AssertInSync(r, frames, 2);
             Assert.Greater(r.A.RollbackCount, 0);
+        }
+
+        [Test]
+        public void DifferentRules_OnTheTwoMachines_AreDetectedAsADesync()
+        {
+            // B عنده حارس مختلف (نسخة لعبة مختلفة أو تلاعب): الحالة تفترق، والبصمات تكشفها
+            var r = Play(new NetConditions { LatencyTicks = 3, JitterTicks = 1 }, OneMinute, cpu: true,
+                tweakConfigB: c => c.Movement.RunSpeed = c.Movement.RunSpeed + Fixed.One);
+            Assert.IsTrue(r.A.DesyncFrame > 0 || r.B.DesyncFrame > 0, "the hash exchange caught it");
+        }
+
+        [Test]
+        public void FasterClockOnOneMachine_TimeSyncKeepsItFromRunningAhead()
+        {
+            // ساعة A أسرع 10%: بدون مزامنة يسبق ويوقف كثير، معها يبطئ بهدوء
+            var drift = new NetConditions { LatencyTicks = 3, JitterTicks = 1, ClockDriftA = 10 };
+            var without = Play(drift, 1800);
+            drift.UseTimeSync = true;
+            var with = Play(drift, 1800);
+            AssertInSync(without, 1800, 2);
+            AssertInSync(with, 1800, 2);
+            TestContext.Out.WriteLine($"stalls without {without.A.StallCount}, with {with.A.StallCount}; waits A {with.WaitedA} B {with.WaitedB}");
+            Assert.Less(with.A.StallCount, without.A.StallCount / 2, "the fast machine slows itself instead of hitting the wall");
+            Assert.AreEqual(0, with.WaitedB, "the slower machine never waits");
+
+            var even = Play(new NetConditions { LatencyTicks = 3, JitterTicks = 2, UseTimeSync = true }, 1800);
+            AssertInSync(even, 1800, 2);
+            Assert.LessOrEqual(even.WaitedA + even.WaitedB, 10, "same clocks: (almost) no waiting");
         }
 
         [Test]

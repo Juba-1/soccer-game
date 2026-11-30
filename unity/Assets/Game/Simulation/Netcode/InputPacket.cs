@@ -18,5 +18,10 @@ namespace Game.Simulation.Netcode
         public int SenderFrame;
         /// <summary>آخر إطار وصل المرسل من مدخلاتنا (عشان نوقف نعيد إرساله).</summary>
         public int AckFrame;
+        /// <summary>كم إطار المرسل متقدم علينا حسب علمه (لمزامنة الوقت: المتقدم أكثر يبطئ).</summary>
+        public int SenderAdvantage;
+        /// <summary>نقطة فحص التزامن: إطار نهائي عند المرسل (0 = ما فيه)، وبصمة حالته.</summary>
+        public int CheckFrame;
+        public ulong CheckHash;
     }
 }
