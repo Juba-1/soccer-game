@@ -28,13 +28,13 @@ namespace Game.Presentation.Diagnostics
         {
             if (_style == null)
             {
-                _style = new GUIStyle(GUI.skin.label) { fontSize = 20 };
+                _style = new GUIStyle(GUI.skin.label) { fontSize = 14 };
                 _style.normal.textColor = Color.white;
             }
-            GUILayout.BeginArea(new Rect(16, 12, 900, 200));
+            GUILayout.BeginArea(new Rect(16, Screen.height - 64, 1200, 60));
             GUILayout.Label($"FPS {_fps} (uncapped)   Tick {state.Tick} ({ticksPerSecond}/s)   Hash {state.ComputeHash():X16}", _style);
             string carrier = state.Ball.IsCarried ? $"P{state.Ball.CarrierIndex}" : "free";
-            GUILayout.Label($"Ball: {carrier}   Gamepad (Xbox/PS) or keyboard: WASD move, Shift turbo, J pass, K shoot", _style);
+            GUILayout.Label($"Ball: {carrier}   Pad: A/Cross pass+switch, X/Square shoot (hold = charge), RT/R2 turbo, right stick switch   Keys: WASD, J pass, K shoot, Shift turbo, arrows switch", _style);
             GUILayout.EndArea();
         }
     }

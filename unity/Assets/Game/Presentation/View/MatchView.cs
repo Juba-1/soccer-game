@@ -110,6 +110,13 @@ namespace Game.Presentation.View
                 CreateShape(PrototypeShapes.Kind.Box, "GoalPost", new Vector3(0.15f, goalHeight, 0.15f), goalColor).position = new Vector3(side * len * 0.5f, goalHeight * 0.5f, goalWidth * 0.5f);
                 CreateShape(PrototypeShapes.Kind.Box, "GoalPost", new Vector3(0.15f, goalHeight, 0.15f), goalColor).position = new Vector3(side * len * 0.5f, goalHeight * 0.5f, -goalWidth * 0.5f);
                 CreateShape(PrototypeShapes.Kind.Box, "Crossbar", new Vector3(0.15f, 0.15f, goalWidth), goalColor).position = new Vector3(side * len * 0.5f, goalHeight, 0f);
+                // عمق المرمى: إطار علوي وخلفي يبين وين تمسك الشبكة الكرة
+                float depth = pitch.GoalDepth.ToFloat();
+                float backX = side * (len * 0.5f + depth);
+                CreateShape(PrototypeShapes.Kind.Box, "GoalBackBar", new Vector3(0.1f, 0.1f, goalWidth), goalColor).position = new Vector3(backX, goalHeight, 0f);
+                CreateShape(PrototypeShapes.Kind.Box, "GoalTopSide", new Vector3(depth, 0.1f, 0.1f), goalColor).position = new Vector3(side * (len * 0.5f + depth * 0.5f), goalHeight, goalWidth * 0.5f);
+                CreateShape(PrototypeShapes.Kind.Box, "GoalTopSide", new Vector3(depth, 0.1f, 0.1f), goalColor).position = new Vector3(side * (len * 0.5f + depth * 0.5f), goalHeight, -goalWidth * 0.5f);
+                CreateShape(PrototypeShapes.Kind.Box, "GoalFloor", new Vector3(depth, 0.02f, goalWidth), new Color(0.12f, 0.35f, 0.16f)).position = new Vector3(side * (len * 0.5f + depth * 0.5f), -0.04f, 0f);
             }
         }
 

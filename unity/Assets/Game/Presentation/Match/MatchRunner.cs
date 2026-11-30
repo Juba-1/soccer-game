@@ -1,4 +1,5 @@
 using Game.Presentation.Diagnostics;
+using Game.Presentation.Hud;
 using Game.Presentation.Input;
 using Game.Presentation.View;
 using Game.Simulation;
@@ -25,6 +26,7 @@ namespace Game.Presentation.Match
         private CameraRig _camera;
         private DebugOverlay _overlay;
         private LocalInputReader _input;
+        private MatchHud _hud;
         private double _accumulator;
         private double _tickDuration;
 
@@ -42,6 +44,7 @@ namespace Game.Presentation.Match
             _camera = new CameraRig(Camera.main, config.Pitch.HalfLength.ToFloat());
             _overlay = new DebugOverlay();
             _input = new LocalInputReader();
+            _hud = new MatchHud();
         }
 
         private void Update()
@@ -65,6 +68,10 @@ namespace Game.Presentation.Match
             _overlay.CountFrame(Time.unscaledDeltaTime);
         }
 
-        private void OnGUI() => _overlay.Draw(_simulation.State, _simulation.Config.TicksPerSecond);
+        private void OnGUI()
+        {
+            _hud.Draw(_simulation.State, _simulation.Config);
+            _overlay.Draw(_simulation.State, _simulation.Config.TicksPerSecond);
+        }
     }
 }
