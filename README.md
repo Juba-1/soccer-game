@@ -9,7 +9,8 @@
 | `docs/gdd.md` | وثيقة تصميم اللعبة (النسخة 0.2، معتمدة) |
 | `docs/architecture.md` | خريطة الكود: وين كل شي، ووش تلمس ووش ما تلمس |
 | `docs/online-plan.md` | خطة الأونلاين (Rollback + Steam + خادم تحقق) |
-| `docs/ranked-and-monetization.md` | الرانك وطرق الربح (بدون دفع للفوز) |
+| `docs/ranked-and-monetization.md` | طرق الربح (بدون دفع للفوز) |
+| `docs/ranked-system.md` | نظام الرانك بالأرقام (مجرب بالمحاكي) |
 | `docs/master-plan.md` | الماستر بلان بالمراحل وشروط الإنجاز |
 | `docs/mechanics-book.md` | كتاب الميكانيكا: كل حركة برقمها ومصدرها |
 | `docs/video-shot-list.md` | الفيديوهات المطلوبة للدراسة |
