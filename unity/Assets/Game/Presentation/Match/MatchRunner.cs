@@ -3,6 +3,7 @@ using Game.Presentation.Hud;
 using Game.Presentation.Input;
 using Game.Presentation.View;
 using Game.Simulation;
+using Game.Simulation.AI;
 using Game.Simulation.Config;
 using Game.Simulation.State;
 using UnityEngine;
@@ -20,6 +21,9 @@ namespace Game.Presentation.Match
         private const int MaxTicksPerFrame = 8;
         private const ulong DefaultSeed = 1;
         private const string CameraModePref = "camera.mode";
+        /// <summary>مستوى الكمبيوتر الافتراضي لين تجي قائمة الإعدادات.</summary>
+        private const CpuLevel DefaultCpuLevel = CpuLevel.Normal;
+        private const int CpuControllerSlot = 1;
 
         private MatchSimulation _simulation;
         private MatchState _previous;
@@ -27,6 +31,7 @@ namespace Game.Presentation.Match
         private CameraRig _camera;
         private DebugOverlay _overlay;
         private LocalInputReader _input;
+        private CpuController _cpu;
         private MatchHud _hud;
         private double _accumulator;
         private double _tickDuration;
@@ -45,6 +50,7 @@ namespace Game.Presentation.Match
             _camera = new CameraRig(Camera.main, config, CameraProfile.Sanitize(PlayerPrefs.GetInt(CameraModePref, 0)));
             _overlay = new DebugOverlay();
             _input = new LocalInputReader();
+            _cpu = new CpuController(config, CpuControllerSlot, DefaultCpuLevel, DefaultSeed);
             _hud = new MatchHud();
         }
 
@@ -56,6 +62,7 @@ namespace Game.Presentation.Match
             {
                 // المدخلات تنقرأ لكل خطوة، فما تضيع ضغطة بين الإطارات
                 var input = _input.Read();
+                if (!_input.SecondPlayerPresent) input[CpuControllerSlot] = _cpu.Decide(_simulation.State);
                 _previous.CopyFrom(_simulation.State);
                 _simulation.Step(input);
                 _accumulator -= _tickDuration;

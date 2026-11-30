@@ -539,11 +539,13 @@ namespace Game.Simulation.Config
         /// </summary>
         public bool OffBallMovement;
         public OffBallConfig OffBall;
+        public CpuConfig Cpu;
 
         public static AiConfig CreateDefault() => new AiConfig
         {
             OffBallMovement = true,
             OffBall = OffBallConfig.CreateDefault(),
+            Cpu = CpuConfig.CreateDefault(),
         };
     }
 
@@ -599,5 +601,101 @@ namespace Game.Simulation.Config
             TurboDistance = Fixed.FromInt(8),
             EdgeMargin = Fixed.One,
         };
+    }
+
+    /// <summary>
+    /// خصم الكمبيوتر (CpuController). المسافات بالمتر والأزمنة بالثواني، والاحتمالات 0..1.
+    /// الأرقام المشتركة هنا، واللي تفرق بين مستويات الصعوبة في <see cref="CpuLevelConfig"/>.
+    /// </summary>
+    public sealed class CpuConfig
+    {
+        /// <summary>ينتقل لزميل (تبديل ذكي) لو الزميل أقرب للكرة بأكثر من كذا.</summary>
+        public Fixed SwitchMargin;
+        /// <summary>يرد بحركة مضادة (لفّة/قفزة) لو الخصم اللي بدأ فعل أقرب من كذا.</summary>
+        public Fixed CounterRange;
+        /// <summary>ما يسدد من جنب القائم: لازم يكون بعيد عن خط المرمى على الطول بكذا على الأقل.</summary>
+        public Fixed MinShotDepth;
+        /// <summary>خصم أقرب من كذا = تحت ضغط (يمرر حتى لو التمريرة ما تقدمه كثير).</summary>
+        public Fixed PressureRadius;
+        /// <summary>تحت الضغط يقبل تمريرة ترجعه عن المرمى لين كذا.</summary>
+        public Fixed PressuredPassLoss;
+        /// <summary>مدى الزحلقة على حامل يلف (الزحلقة تغلب الحماية).</summary>
+        public Fixed SlideRange;
+        /// <summary>يضرب لما يكون الحامل داخل هالنسبة من مدى الضربة (هامش أمان).</summary>
+        public Fixed HitRangeFactor;
+        /// <summary>يصوب التمريرة قدام الزميل بقدر حركته خلال هالوقت.</summary>
+        public Fixed PassLead;
+        /// <summary>نسبة التسديدات السريعة بدون شحن (لما ما تكون مثالية).</summary>
+        public Fixed QuickShotShare;
+        /// <summary>كم يميل بالعصا للزاوية البعيدة عن الحارس (0..1).</summary>
+        public Fixed CornerAim;
+        /// <summary>يفلت الشحن بدري لو خصم أقرب من كذا.</summary>
+        public Fixed ShotPanicRange;
+        /// <summary>خصم قدامه أقرب من كذا = يلف من جنبه بهالمسافة.</summary>
+        public Fixed DribbleAvoidRange, DribbleSidestep;
+        /// <summary>يقرب من الحامل من جهة مرماه بهالمسافة.</summary>
+        public Fixed PressGoalSide;
+        /// <summary>تيربو لو الهدف أبعد من كذا.</summary>
+        public Fixed PressTurboDistance;
+        /// <summary>العصا تبقى على اتجاه التمريرة/التسديدة بعد الإفلات لين تطلع الكرة.</summary>
+        public Fixed StickHoldAfterRelease;
+        /// <summary>زميل خصمه أقرب من كذا = مراقب، ويخصم من تقييمه.</summary>
+        public Fixed MarkedDistance, MarkedPenalty;
+        /// <summary>لاعب خصم أقرب من كذا لطريق التسديدة = مسكّرة.</summary>
+        public Fixed ShotLaneClearance;
+        /// <summary>يستخدم القوة لما العداد فوق هالنسبة وهو قريب من المرمى بهالمسافة.</summary>
+        public Fixed PowerMeterFraction, PowerRange;
+        /// <summary>مستويات الصعوبة بترتيب CpuLevel.</summary>
+        public CpuLevelConfig[] Levels;
+
+        public static CpuConfig CreateDefault() => new CpuConfig
+        {
+            SwitchMargin = Fixed.FromInt(5),
+            CounterRange = Fixed.FromInt(3),
+            MinShotDepth = Fixed.FromInt(2),
+            PressureRadius = Fixed.FromInt(3),
+            PressuredPassLoss = Fixed.FromInt(4),
+            SlideRange = Fixed.FromRatio(5, 2),
+            HitRangeFactor = Fixed.FromRatio(9, 10),
+            PassLead = Fixed.FromRatio(3, 10),
+            QuickShotShare = Fixed.FromRatio(1, 4),
+            CornerAim = Fixed.FromRatio(7, 10),
+            ShotPanicRange = Fixed.FromRatio(3, 2),
+            DribbleAvoidRange = Fixed.FromInt(5),
+            DribbleSidestep = Fixed.FromInt(4),
+            PressGoalSide = Fixed.One,
+            PressTurboDistance = Fixed.FromInt(4),
+            StickHoldAfterRelease = Fixed.FromRatio(10, 60),
+            MarkedDistance = Fixed.FromInt(2),
+            MarkedPenalty = Fixed.FromInt(6),
+            ShotLaneClearance = Fixed.One,
+            PowerMeterFraction = Fixed.FromRatio(6, 10),
+            PowerRange = Fixed.FromInt(20),
+            // رد الفعل من 300 لين 120 ملّي ثانية (GDD §10). حتى الخبير ما يتعدى إنسان محترف.
+            Levels = new[]
+            {
+                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(18, 60), ReactionJitter = Fixed.FromRatio(6, 60), AimError = Fixed.FromRatio(1, 2),    PerfectReleaseChance = Fixed.FromRatio(1, 10),   CounterChance = Fixed.FromRatio(2, 10),   ShootRange = Fixed.FromInt(14), PassAdvantage = Fixed.FromInt(6) },
+                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(14, 60), ReactionJitter = Fixed.FromRatio(4, 60), AimError = Fixed.FromRatio(35, 100), PerfectReleaseChance = Fixed.FromRatio(3, 10),   CounterChance = Fixed.FromRatio(5, 10),   ShootRange = Fixed.FromInt(16), PassAdvantage = Fixed.FromInt(5) },
+                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(10, 60), ReactionJitter = Fixed.FromRatio(3, 60), AimError = Fixed.FromRatio(2, 10),   PerfectReleaseChance = Fixed.FromRatio(55, 100), CounterChance = Fixed.FromRatio(8, 10),   ShootRange = Fixed.FromInt(18), PassAdvantage = Fixed.FromInt(4) },
+                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(7, 60),  ReactionJitter = Fixed.FromRatio(2, 60), AimError = Fixed.FromRatio(1, 10),   PerfectReleaseChance = Fixed.FromRatio(75, 100), CounterChance = Fixed.FromRatio(95, 100), ShootRange = Fixed.FromInt(20), PassAdvantage = Fixed.FromInt(3) },
+            },
+        };
+    }
+
+    /// <summary>اللي يفرق بين مستوى صعوبة والثاني: جودة القرار والتنفيذ بس، ما فيه أي إحصائيات زيادة.</summary>
+    public sealed class CpuLevelConfig
+    {
+        /// <summary>كل كم يعيد قراءة الموقف (رد الفعل)، وزيادة عشوائية فوقه.</summary>
+        public Fixed ReactionTime, ReactionJitter;
+        /// <summary>خطأ التصويب كنسبة من العصا (±).</summary>
+        public Fixed AimError;
+        /// <summary>احتمال يفلت الشحن في النافذة المثالية.</summary>
+        public Fixed PerfectReleaseChance;
+        /// <summary>احتمال يرد على ضربة/زحلقة بالحركة الصح.</summary>
+        public Fixed CounterChance;
+        /// <summary>يسدد من هالمسافة أو أقرب.</summary>
+        public Fixed ShootRange;
+        /// <summary>يمرر لو الزميل أقرب للمرمى منه بكذا على الأقل.</summary>
+        public Fixed PassAdvantage;
     }
 }

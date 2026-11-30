@@ -12,11 +12,14 @@ namespace Game.Presentation.Input
     /// الزر السفلي = A / ✕، الأيسر = X / □، الأيمن = B / ○، العلوي = Y / △.
     ///
     /// توزيع اللاعبين (مؤقت لين تجي شاشة "اضغط للانضمام"):
-    ///   اليد 0 = الكيبورد + أول يد موصولة.   اليد 1 = ثاني يد موصولة.
+    ///   اليد 0 = الكيبورد + أول يد موصولة.   اليد 1 = ثاني يد موصولة، وإلا الكمبيوتر (MatchRunner).
     /// </summary>
     public sealed class LocalInputReader
     {
         private int _lastPadCount = -1;
+
+        /// <summary>فيه لاعب ثاني (يد ثانية موصولة)؟ لو لا، اليد 1 للكمبيوتر.</summary>
+        public bool SecondPlayerPresent => Gamepad.all.Count > 1;
 
         public FrameInput Read()
         {

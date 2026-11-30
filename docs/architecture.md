@@ -23,7 +23,7 @@
 | `Simulation/Config/` | `MatchConfig`: **كل** أرقام اللعب | تبغى تعدل سرعة أو قوة أو زمن؟ هنا فقط. |
 | `Simulation/Input/` | `PlayerInput`, `FrameInput`, `InputButtons` | الطريق الوحيد لدخول المحاكاة. زر جديد = بت جديد في آخر القائمة. |
 | `Simulation/State/` | `MatchState`, `PlayerState`, `BallState` | بيانات بدون منطق. حقل جديد = لازم يدخل في `CopyFrom` و`ComputeHash`. |
-| `Simulation/AI/` | الذكاء الاصطناعي: `Steering` (هدف ← عصا)، `OffBallPositioning` (الزملاء اللي بدون يد) | يطلع `PlayerInput` بس، ما يغير الحالة (D-010). أرقامه في `MatchConfig.Ai`. |
+| `Simulation/AI/` | الذكاء الاصطناعي: `Steering` (هدف ← عصا)، `OffBallPositioning` (الزملاء اللي بدون يد)، `CpuController` (خصم الكمبيوتر: يد تحكم كاملة) | يطلع `PlayerInput` بس، ما يغير الحالة (D-010). أرقامه في `MatchConfig.Ai`. |
 | `Simulation/Systems/` | نظام لكل مسؤولية (حركة، تصادم، كرة، استحواذ…) | نظام جديد = ملف جديد هنا + سطر في `MatchSimulation.Step`. |
 | `Simulation/MatchSimulation.cs` | ترتيب تشغيل الأنظمة كل خطوة | المكان الوحيد اللي يحدد الترتيب. |
 | `Simulation/Replay/` | تسجيل المدخلات وإعادة المباراة | |
@@ -38,7 +38,7 @@
 
 ## مسار خطوة وحدة (1/60 ثانية)
 
-`MatchRunner.Update` ← يقرأ `LocalInputReader` (أيادي سوني وإكسبوكس + كيبورد) ← `MatchSimulation.Step`:
+`MatchRunner.Update` ← يقرأ `LocalInputReader` (أيادي سوني وإكسبوكس + كيبورد، واليد 1 للكمبيوتر `CpuController` لو ما فيه يد ثانية) ← `MatchSimulation.Step`:
 1. `InputTrackingSystem` — ضغطة/مسكة/إفلات لكل زر + حفظ الضغطة 6 إطارات
    ← لو المباراة في توقف اصطدام (`HitStopSystem`)، الخطوة تنتهي هنا وكل المؤقتات تتأخر خطوة
 2. `MatchFlowSystem` — المراحل (بداية، لعب، هدف، نهاية)، الوقت، الأشواط، الهدف الذهبي
