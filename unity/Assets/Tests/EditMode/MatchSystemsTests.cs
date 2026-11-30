@@ -95,8 +95,8 @@ namespace Game.Tests.EditMode
         {
             var sim = NewSim();
             SpreadPlayersApart(sim);
-            for (int t = 0; t < 120; t++) sim.Step(Controller0(127, 0, InputButtons.Turbo));
-            Assert.AreEqual(sim.Config.Movement.TurboSpeed, sim.State.Players[ControlledBy0(sim)].Velocity.X);
+            for (int t = 0; t < 120; t++) sim.Step(Controller0(0, 127, InputButtons.Turbo));
+            Assert.AreEqual(sim.Config.Movement.TurboSpeed, sim.State.Players[ControlledBy0(sim)].Velocity.Y);
         }
 
         [Test]
@@ -112,6 +112,64 @@ namespace Game.Tests.EditMode
                 if (i == ControlledBy0(sim)) continue;
                 Assert.AreEqual(before[i].Position, sim.State.Players[i].Position, $"player {i}");
             }
+        }
+    }
+
+    public class PlayerTurnTests
+    {
+        private static int TicksToTurn90(InputButtons buttons, bool carrying)
+        {
+            var sim = NewSim();
+            SpreadPlayersApart(sim);
+            int p = ControlledBy0(sim);
+            if (carrying)
+            {
+                sim.State.Ball.Position = sim.State.Players[p].Position;
+                sim.Step(new FrameInput());
+                Assert.AreEqual(p, sim.State.Ball.CarrierIndex);
+            }
+            var target = new FixedVector2(Fixed.One, Fixed.Zero); // من +Y إلى +X
+            for (int t = 1; t <= 60; t++)
+            {
+                sim.Step(Controller0(127, 0, buttons));
+                if (sim.State.Players[p].Facing == target) return t;
+            }
+            return -1;
+        }
+
+        [Test]
+        public void Turn90_WithoutBall_Takes8Ticks() => Assert.AreEqual(8, TicksToTurn90(InputButtons.None, false), "720°/s = 12° per tick");
+
+        [Test]
+        public void Turn90_WithBall_Takes10Ticks() => Assert.AreEqual(10, TicksToTurn90(InputButtons.None, true), "540°/s = 9° per tick");
+
+        [Test]
+        public void Turn90_WithTurbo_IsSlower() => Assert.AreEqual(11, TicksToTurn90(InputButtons.Turbo, false), "720 × 0.7 = 8.4° per tick");
+
+        [Test]
+        public void Turning_MovesAlongFacing_NotInstantlyTowardStick()
+        {
+            var sim = NewSim();
+            SpreadPlayersApart(sim);
+            sim.Step(Controller0(127, 0));
+            var p = sim.State.Players[ControlledBy0(sim)];
+            Assert.Greater(p.Velocity.Y, Fixed.Zero, "first tick still mostly moving along the old facing");
+            Assert.Less(p.Facing.X, Fixed.One);
+        }
+
+        [Test]
+        public void FullReversal_TurnsTheSameWayEveryTime()
+        {
+            FixedVector2 Run()
+            {
+                var sim = NewSim();
+                SpreadPlayersApart(sim);
+                for (int t = 0; t < 4; t++) sim.Step(Controller0(0, -127));
+                return sim.State.Players[ControlledBy0(sim)].Facing;
+            }
+            var a = Run();
+            Assert.AreEqual(a, Run());
+            Assert.Less(a.X, Fixed.Zero, "reversal from +Y to -Y turns counter-clockwise (through -X)");
         }
     }
 

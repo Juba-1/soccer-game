@@ -20,7 +20,7 @@ namespace Game.Tests.EditMode
             return input;
         }
 
-        /// <summary>يشيل كل اللاعبين بعيد عن بعض وعن الكرة، عشان نختبر نظام واحد بدون تداخل.</summary>
+        /// <summary>يشيل كل اللاعبين بعيد عن بعض وعن الكرة ويوجههم لـ+Y، عشان نختبر نظام واحد بدون تداخل.</summary>
         public static void SpreadPlayersApart(MatchSimulation sim)
         {
             var players = sim.State.Players;
@@ -28,6 +28,7 @@ namespace Game.Tests.EditMode
             {
                 players[i].Position = new FixedVector2(Fixed.FromInt(-24 + i * 6), Fixed.FromInt(-12));
                 players[i].Velocity = FixedVector2.Zero;
+                players[i].Facing = new FixedVector2(Fixed.Zero, Fixed.One); // الكل يطالع +Y: ممرات جري فاضية
             }
             sim.State.Ball.Position = new FixedVector2(Fixed.Zero, Fixed.FromInt(12));
             sim.State.Ball.CarrierIndex = BallState.NoCarrier;

@@ -41,6 +41,13 @@ namespace Game.Simulation.Config
             return Fixed.FromRaw((total.Raw + ticks - 1) / ticks);
         }
 
+        /// <summary>معدل بالثانية (مثل درجات اللف) محول لمقدار كل خطوة، مقرب لفوق لنفس السبب.</summary>
+        public Fixed PerTickRate(Fixed perSecond)
+        {
+            long raw = perSecond.Raw;
+            return Fixed.FromRaw(raw >= 0 ? (raw + TicksPerSecond - 1) / TicksPerSecond : raw / TicksPerSecond);
+        }
+
         public static MatchConfig CreateDefault() => new MatchConfig
         {
             TicksPerSecond = 60,
@@ -115,6 +122,12 @@ namespace Game.Simulation.Config
         public Fixed AccelTime;
         /// <summary>الزمن من سرعة الجري الكاملة للوقوف لما تترك العصا.</summary>
         public Fixed StopTime;
+        /// <summary>سرعة لف اللاعب بالدرجات في الثانية بدون كرة.</summary>
+        public Fixed TurnRateDegrees;
+        /// <summary>سرعة اللف وهو ماسك الكرة (أبطأ، عشان المدافع يقدر يقرأه).</summary>
+        public Fixed CarryTurnRateDegrees;
+        /// <summary>مضاعف سرعة اللف مع التيربو (أقل من 1: السرعة تكلفك تحكم).</summary>
+        public Fixed TurboTurnFactor;
 
         public static PlayerMovementConfig CreateDefault() => new PlayerMovementConfig
         {
@@ -124,6 +137,9 @@ namespace Game.Simulation.Config
             CarrySpeedFactor = Fixed.FromRatio(9, 10),
             AccelTime = Fixed.FromRatio(1, 5),
             StopTime = Fixed.FromRatio(3, 20),
+            TurnRateDegrees = Fixed.FromInt(720),
+            CarryTurnRateDegrees = Fixed.FromInt(540),
+            TurboTurnFactor = Fixed.FromRatio(7, 10),
         };
     }
 
