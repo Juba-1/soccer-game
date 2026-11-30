@@ -23,6 +23,7 @@
 | `Simulation/Config/` | `MatchConfig`: **كل** أرقام اللعب | تبغى تعدل سرعة أو قوة أو زمن؟ هنا فقط. |
 | `Simulation/Input/` | `PlayerInput`, `FrameInput`, `InputButtons` | الطريق الوحيد لدخول المحاكاة. زر جديد = بت جديد في آخر القائمة. |
 | `Simulation/State/` | `MatchState`, `PlayerState`, `BallState` | بيانات بدون منطق. حقل جديد = لازم يدخل في `CopyFrom` و`ComputeHash`. |
+| `Simulation/AI/` | الذكاء الاصطناعي: `Steering` (هدف ← عصا)، `OffBallPositioning` (الزملاء اللي بدون يد) | يطلع `PlayerInput` بس، ما يغير الحالة (D-010). أرقامه في `MatchConfig.Ai`. |
 | `Simulation/Systems/` | نظام لكل مسؤولية (حركة، تصادم، كرة، استحواذ…) | نظام جديد = ملف جديد هنا + سطر في `MatchSimulation.Step`. |
 | `Simulation/MatchSimulation.cs` | ترتيب تشغيل الأنظمة كل خطوة | المكان الوحيد اللي يحدد الترتيب. |
 | `Simulation/Replay/` | تسجيل المدخلات وإعادة المباراة | |
@@ -45,7 +46,7 @@
 3. `KickSystem` — التمرير والتسديد لحامل الكرة (تجهيز ← إطار فعّال ← رجوع)
 4. `SwitchSystem` — التبديل الذكي واليدوي، وحجز اللمسة الأولى
 4.5. `ContactSystem` — الضربة، الزحلقة، القفزة، اللفّة، التفادي، الطيحة (المثلث)
-5. `PlayerMovementSystem` — لف محدود + تسارع + توقف (واقف وقت الأفعال وخارج اللعب). مدخلات اللاعب اللي ما عليه يد: الحارس يتمركز (`GoalkeeperSystem.PositioningInput`)، والباقي محايد لين الذكاء الاصطناعي
+5. `PlayerMovementSystem` — لف محدود + تسارع + توقف (واقف وقت الأفعال وخارج اللعب). مدخلات اللاعب اللي ما عليه يد: الحارس يتمركز (`GoalkeeperSystem.PositioningInput`)، والباقي يتحرك بـ`OffBallPositioning` (يساند، يراقب، يجري للكرة الحرة)
 6. `PlayerCollisionSystem` — فصل المتداخلين + حدود الملعب
 7. `BallPhysicsSystem` — الكرة الحرة (جاذبية، احتكاك، جدران، شبكة المرمى) أو تتبع الماسك
 7.5. `GoalkeeperSystem` — الحارس الآلي: يحس بالتسديدة، رد فعل، طيران، صد أو إمساك، درع، تمرير

@@ -1,3 +1,4 @@
+using Game.Simulation.AI;
 using Game.Simulation.Config;
 using Game.Simulation.Core;
 using Game.Simulation.Input;
@@ -7,7 +8,7 @@ namespace Game.Simulation.Systems
 {
     /// <summary>
     /// حركة اللاعبين: لف محدود السرعة، وتسارع وتوقف محدود، وسرعة حسب التيربو ومسك الكرة.
-    /// اللاعب اللي ما عليه يد: الحارس يتمركز آلياً، والباقي يوقف (لين الذكاء الاصطناعي).
+    /// اللاعب اللي ما عليه يد: الحارس يتمركز آلياً، والباقي يتحرك بالذكاء الاصطناعي (OffBallPositioning).
     /// المسؤولية: سرعة ووجه وموقع اللاعب فقط. التصادم والحدود في أنظمة ثانية.
     /// </summary>
     public static class PlayerMovementSystem
@@ -60,7 +61,7 @@ namespace Game.Simulation.Systems
 
         /// <summary>
         /// مدخلات اللاعب رقم playerIndex: من اليد اللي تتحكم فيه، وإلا الحارس الآلي يتمركز،
-        /// وإلا محايدة (الذكاء الاصطناعي للاعبين يجي لاحقاً بنفس الطريقة: يطلع مدخلات).
+        /// وإلا لاعب الميدان يتحرك بالذكاء الاصطناعي. الكل يطلع مدخلات مثل الإنسان (D-010).
         /// </summary>
         public static PlayerInput InputFor(MatchState state, MatchConfig config, int playerIndex, in FrameInput input)
         {
@@ -68,7 +69,7 @@ namespace Game.Simulation.Systems
             int c = PitchRules.ControllerOf(state, playerIndex);
             if (c >= 0) return input[c];
             if (state.Players[playerIndex].IsGoalkeeper) return GoalkeeperSystem.PositioningInput(state, config, playerIndex);
-            return PlayerInput.Neutral;
+            return config.Ai.OffBallMovement ? OffBallPositioning.Input(state, config, playerIndex) : PlayerInput.Neutral;
         }
     }
 }

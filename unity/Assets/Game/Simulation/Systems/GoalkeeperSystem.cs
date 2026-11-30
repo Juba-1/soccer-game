@@ -1,3 +1,4 @@
+using Game.Simulation.AI;
 using Game.Simulation.Config;
 using Game.Simulation.Core;
 using Game.Simulation.Input;
@@ -56,13 +57,8 @@ namespace Game.Simulation.Systems
                 Fixed.Clamp(Fixed.Clamp(target.X, minX, maxX), -edge, edge),
                 Fixed.Clamp(target.Y, -gk.MaxLateral, gk.MaxLateral));
 
-            FixedVector2 delta = target - p.Position;
-            Fixed dist = delta.Magnitude;
-            if (dist < Fixed.FromRatio(1, 10)) return PlayerInput.Neutral;
-            // قوة العصا تخف لما يقرب، عشان يوقف في مكانه بدون ما يتعداه
-            Fixed strength = Fixed.Min(Fixed.One, dist);
-            FixedVector2 stick = delta / dist * strength;
-            return new PlayerInput(ToAxis(stick.X), ToAxis(stick.Y), InputButtons.None);
+            // العصا تخف لما يقرب، عشان يوقف في مكانه بدون ما يتعداه
+            return Steering.Seek(p.Position, target, gk.ArriveStopRadius, gk.ArriveSlowRadius, InputButtons.None);
         }
 
         /// <summary>زمن رد الفعل حسب الدرع: كامل = أسرع، صفر = أبطأ.</summary>
@@ -233,12 +229,6 @@ namespace Game.Simulation.Systems
                 if (d < best) best = d;
             }
             return best;
-        }
-
-        private static sbyte ToAxis(Fixed v)
-        {
-            int a = (v * PlayerInput.AxisMax).FloorToInt();
-            return (sbyte)(a > PlayerInput.AxisMax ? PlayerInput.AxisMax : a < -PlayerInput.AxisMax ? -PlayerInput.AxisMax : a);
         }
     }
 }

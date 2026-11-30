@@ -102,7 +102,7 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
-        public void UncontrolledOutfieldPlayers_DoNotMove()
+        public void OffBallMovementOff_UncontrolledOutfieldPlayersStandStill()
         {
             var sim = NewSim();
             SpreadPlayersApart(sim);

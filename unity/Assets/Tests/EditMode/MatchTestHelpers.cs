@@ -20,9 +20,13 @@ namespace Game.Tests.EditMode
             return input;
         }
 
-        /// <summary>يشيل كل اللاعبين بعيد عن بعض وعن الكرة ويوجههم لـ+Y، عشان نختبر نظام واحد بدون تداخل.</summary>
+        /// <summary>
+        /// يشيل كل اللاعبين بعيد عن بعض وعن الكرة ويوجههم لـ+Y، ويوقف حركة اللاعبين الآليين،
+        /// عشان نختبر نظام واحد بدون تداخل.
+        /// </summary>
         public static void SpreadPlayersApart(MatchSimulation sim)
         {
+            sim.Config.Ai.OffBallMovement = false;
             var players = sim.State.Players;
             for (int i = 0; i < players.Length; i++)
             {

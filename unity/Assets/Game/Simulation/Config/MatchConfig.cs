@@ -23,6 +23,7 @@ namespace Game.Simulation.Config
         public ContactConfig Contact;
         public ScoringConfig Scoring;
         public GoalkeeperConfig Goalkeeper;
+        public AiConfig Ai;
 
         public Fixed DeltaTime => Fixed.FromRatio(1, TicksPerSecond);
 
@@ -69,6 +70,7 @@ namespace Game.Simulation.Config
             Contact = ContactConfig.CreateDefault(),
             Scoring = ScoringConfig.CreateDefault(),
             Goalkeeper = GoalkeeperConfig.CreateDefault(),
+            Ai = AiConfig.CreateDefault(),
         };
     }
 
@@ -463,6 +465,8 @@ namespace Game.Simulation.Config
         public Fixed PositionDepth;
         /// <summary>أبعد مسافة يطلعها الحارس من خط المرمى (منطقته).</summary>
         public Fixed BoxDepth;
+        /// <summary>يوقف لما يكون أقرب من كذا لمكانه، ويبدأ يهدي من هالمسافة (عشان ما يتعداه).</summary>
+        public Fixed ArriveStopRadius, ArriveSlowRadius;
         /// <summary>أقصى بعد جانبي للحارس عن مركز المرمى.</summary>
         public Fixed MaxLateral;
         /// <summary>أقل سرعة للكرة باتجاه المرمى عشان تنحسب تسديدة.</summary>
@@ -495,6 +499,8 @@ namespace Game.Simulation.Config
         {
             PositionDepth = Fixed.FromRatio(6, 5),
             BoxDepth = Fixed.FromInt(10),
+            ArriveStopRadius = Fixed.FromRatio(1, 10),
+            ArriveSlowRadius = Fixed.One,
             MaxLateral = Fixed.FromInt(4),
             ShotDetectSpeed = Fixed.FromInt(8),
             ShotDetectHorizon = Fixed.FromRatio(3, 2),
@@ -518,6 +524,80 @@ namespace Game.Simulation.Config
             DistributeDelay = Fixed.One,
             HoldProtection = Fixed.FromInt(5),
             OpenMateDistance = Fixed.FromInt(3),
+        };
+    }
+
+    /// <summary>
+    /// الذكاء الاصطناعي (GDD §10). كله يطلع مدخلات مثل الإنسان بالضبط (D-010)، والأرقام هنا عشان
+    /// المصمم يعدل السلوك بدون كود (research/notes/03 §ج).
+    /// </summary>
+    public sealed class AiConfig
+    {
+        /// <summary>
+        /// لاعبين الميدان اللي ما عليهم يد يتحركون؟ لا = يوقفون مثل الدمى (للتدريب على حركة وحدة،
+        /// وللاختبارات اللي تعزل نظام واحد).
+        /// </summary>
+        public bool OffBallMovement;
+        public OffBallConfig OffBall;
+
+        public static AiConfig CreateDefault() => new AiConfig
+        {
+            OffBallMovement = true,
+            OffBall = OffBallConfig.CreateDefault(),
+        };
+    }
+
+    /// <summary>حركة لاعبين الميدان اللي ما عليهم يد. المسافات بالمتر.</summary>
+    public sealed class OffBallConfig
+    {
+        /// <summary>الجناح يتقدم قدام الكرة بهالمسافة وفريقه معه الكرة.</summary>
+        public Fixed SupportAhead;
+        /// <summary>الخلفي يغطي ورا الكرة بهالمسافة.</summary>
+        public Fixed CoverBehind;
+        /// <summary>ممر الجناح كنسبة من نص عرض الملعب.</summary>
+        public Fixed WingLaneFraction;
+        /// <summary>الجناح ما يتقدم أقرب من كذا لخط مرمى الخصم.</summary>
+        public Fixed GoalLineGap;
+        /// <summary>أقل مسافة بين المساند والحامل.</summary>
+        public Fixed SpaceFromCarrier;
+        /// <summary>خصم أقرب من كذا لخط التمرير = الخط مسكّر.</summary>
+        public Fixed LaneClearance;
+        /// <summary>يدور مكان يفتح الخط عرضياً بخطوات بهالحجم، لين أقصى عدد خطوات لكل جهة.</summary>
+        public Fixed LaneShift;
+        public int MaxLaneShifts;
+        /// <summary>المراقب يقف بين الخصم ومرماه على هالمسافة من الخصم.</summary>
+        public Fixed MarkDistance;
+        /// <summary>لو ما فيه أحد يراقبه: يقف بين الكرة والمرمى على هالمسافة من الكرة.</summary>
+        public Fixed ZoneCoverDistance;
+        /// <summary>أبعد وقت (ث) يتوقع فيه مكان الكرة الحرة وهو يجري لها.</summary>
+        public Fixed ChaseLookahead;
+        /// <summary>كم تميل التشكيلة مع الكرة على طول الملعب (0 = ثابتة، 1 = تمشي معها كاملة).</summary>
+        public Fixed ShapeBallFollow;
+        /// <summary>يوقف أقرب من كذا لمكانه، ويهدي من هالمسافة.</summary>
+        public Fixed ArriveStopRadius, ArriveSlowRadius;
+        /// <summary>يستخدم التيربو لو مكانه أبعد من كذا.</summary>
+        public Fixed TurboDistance;
+        /// <summary>ما يقرب من الجدران أكثر من كذا.</summary>
+        public Fixed EdgeMargin;
+
+        public static OffBallConfig CreateDefault() => new OffBallConfig
+        {
+            SupportAhead = Fixed.FromInt(8),
+            CoverBehind = Fixed.FromInt(7),
+            WingLaneFraction = Fixed.FromRatio(55, 100),
+            GoalLineGap = Fixed.FromInt(5),
+            SpaceFromCarrier = Fixed.FromInt(6),
+            LaneClearance = Fixed.FromRatio(5, 2),
+            LaneShift = Fixed.FromInt(2),
+            MaxLaneShifts = 4,
+            MarkDistance = Fixed.FromInt(2),
+            ZoneCoverDistance = Fixed.FromInt(6),
+            ChaseLookahead = Fixed.One,
+            ShapeBallFollow = Fixed.FromRatio(1, 2),
+            ArriveStopRadius = Fixed.FromRatio(1, 2),
+            ArriveSlowRadius = Fixed.FromInt(2),
+            TurboDistance = Fixed.FromInt(8),
+            EdgeMargin = Fixed.One,
         };
     }
 }
