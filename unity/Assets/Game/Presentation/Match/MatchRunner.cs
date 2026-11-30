@@ -21,6 +21,7 @@ namespace Game.Presentation.Match
         private const int MaxTicksPerFrame = 8;
         private const ulong DefaultSeed = 1;
         private const string CameraModePref = "camera.mode";
+        private const string CameraShakePref = "camera.shake";
         /// <summary>مستوى الكمبيوتر الافتراضي لين تجي قائمة الإعدادات.</summary>
         private const CpuLevel DefaultCpuLevel = CpuLevel.Normal;
         private const int CpuControllerSlot = 1;
@@ -48,6 +49,7 @@ namespace Game.Presentation.Match
 
             _view = new MatchView(config, _simulation.State);
             _camera = new CameraRig(Camera.main, config, CameraProfile.Sanitize(PlayerPrefs.GetInt(CameraModePref, 0)));
+            _camera.ShakeStrength = Mathf.Clamp01(PlayerPrefs.GetFloat(CameraShakePref, 1f)); // قائمة الإعدادات تكتبه لاحقاً
             _overlay = new DebugOverlay();
             _input = new LocalInputReader();
             _cpu = new CpuController(config, CpuControllerSlot, DefaultCpuLevel, DefaultSeed);

@@ -66,6 +66,9 @@ namespace Game.Presentation.View
 
         public CameraMode Mode => _mode;
 
+        /// <summary>قوة الاهتزاز 0..1 (إعداد للاعب: اللي يدوخ من الاهتزاز يطفيه).</summary>
+        public float ShakeStrength { get; set; } = 1f;
+
         public void SetMode(CameraMode mode)
         {
             if (mode == _mode) return;
@@ -83,7 +86,7 @@ namespace Game.Presentation.View
             int subject = profile.FollowCarrier ? state.Ball.CarrierIndex : -1;
             Vector3 target = subject >= 0 ? view.PlayerPosition(subject) : view.BallPosition;
             UpdateAttackSign(state);
-            DetectImpacts(state);
+            bool restart = DetectImpacts(state);
 
             // المسافة: تكفي لطول الملعب المطلوب، وللتنافسي كمان لعرضه كامل
             float halfVFov = profile.VerticalFov * 0.5f * Mathf.Deg2Rad;
@@ -101,12 +104,15 @@ namespace Game.Presentation.View
 
             float visibleHalf = distance * tanHalfH;
             Vector2 focusGoal = new Vector2(target.x + profile.LeadFraction * 2f * visibleHalf * _attackSign, target.z);
-            if (!_initialized)
+            // أول إطار، أو بداية جديدة من الوسط (اللاعبين انتقلوا لمواقعهم فجأة): قطع مباشر بدل ما تطير الكاميرا عبر الملعب
+            if (!_initialized || restart)
             {
                 _initialized = true;
                 _focus = focusGoal;
                 _zoom = zoomGoal;
                 _yawDegrees = yawGoal;
+                _moment = momentGoal;
+                _blend = 1f;
             }
 
             float deadZone = profile.DeadZoneFraction * 2f * visibleHalf;
@@ -169,21 +175,26 @@ namespace Game.Presentation.View
             if (owner >= 0) _attackSign = PitchRules.AttackSign(state, state.Players[owner].Team);
         }
 
-        /// <summary>يكشف بداية توقف اصطدام أو هدف جديد ويضيف صدمة. يقارن بآخر قيمة شافها، فما يفوت شي لو صارت عدة خطوات في إطار.</summary>
-        private void DetectImpacts(MatchState state)
+        /// <summary>
+        /// يكشف بداية توقف اصطدام أو هدف جديد ويضيف صدمة. يقارن بآخر قيمة شافها، فما يفوت شي لو صارت عدة خطوات في إطار.
+        /// يرجع true لو بدأت بداية جديدة من الوسط (بعد هدف أو شوط): الكاميرا تقطع للوسط.
+        /// </summary>
+        private bool DetectImpacts(MatchState state)
         {
             if (!_initialized)
             {
                 _lastHitStopUntil = state.HitStopUntilTick;
                 _lastPhase = state.Phase;
-                return;
+                return false;
             }
+            bool restart = state.Phase == MatchPhase.Kickoff && _lastPhase != MatchPhase.Kickoff;
             if (state.HitStopUntilTick != _lastHitStopUntil && state.Tick < state.HitStopUntilTick)
                 _trauma = Mathf.Min(1f, _trauma + HitStopTrauma);
             if (state.Phase == MatchPhase.GoalScored && _lastPhase != MatchPhase.GoalScored)
                 _trauma = Mathf.Min(1f, _trauma + GoalTrauma);
             _lastHitStopUntil = state.HitStopUntilTick;
             _lastPhase = state.Phase;
+            return restart;
         }
 
         private void ApplyShake(ref Vector3 position, ref Quaternion rotation, float deltaTime)
@@ -191,7 +202,7 @@ namespace Game.Presentation.View
             _trauma = Mathf.Max(0f, _trauma - TraumaDecayPerSecond * deltaTime);
             if (_trauma <= 0f) return;
             _shakeTime += deltaTime * ShakeFrequency;
-            float shake = _trauma * _trauma;
+            float shake = _trauma * _trauma * ShakeStrength;
             // ضجيج ناعم (Perlin) بدل عشوائي، عشان الاهتزاز يكون رجّة مو رعشة
             float x = Mathf.PerlinNoise(_shakeTime, 0.1f) * 2f - 1f;
             float y = Mathf.PerlinNoise(0.7f, _shakeTime) * 2f - 1f;
