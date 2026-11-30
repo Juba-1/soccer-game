@@ -71,7 +71,7 @@ namespace Game.Tests.EditMode
 
             Assert.AreEqual(open.X, moved.X);
             Assert.AreNotEqual(open.Y, moved.Y, "the wing shifts sideways to reopen the lane");
-            Assert.GreaterOrEqual(OffBallPositioning.DistanceToSegment(sim.State.Players[6].Position, carrier, moved), sim.Config.Ai.OffBall.LaneClearance);
+            Assert.GreaterOrEqual(FixedGeometry.DistanceToSegment(sim.State.Players[6].Position, carrier, moved), sim.Config.Ai.OffBall.LaneClearance);
         }
 
         [Test]

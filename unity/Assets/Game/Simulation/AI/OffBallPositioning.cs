@@ -195,7 +195,7 @@ namespace Game.Simulation.AI
             for (int j = 0; j < state.Players.Length; j++)
             {
                 if (state.Players[j].Team == team) continue;
-                if (DistanceToSegment(state.Players[j].Position, a, b) < clearance) return false;
+                if (FixedGeometry.DistanceToSegment(state.Players[j].Position, a, b) < clearance) return false;
             }
             return true;
         }
@@ -239,14 +239,5 @@ namespace Game.Simulation.AI
             return new FixedVector2(Fixed.Clamp(p.X, -x, x), Fixed.Clamp(p.Y, -y, y));
         }
 
-        /// <summary>أقصر مسافة من نقطة لقطعة خط.</summary>
-        public static Fixed DistanceToSegment(FixedVector2 p, FixedVector2 a, FixedVector2 b)
-        {
-            FixedVector2 ab = b - a;
-            Fixed lenSq = ab.SqrMagnitude;
-            if (lenSq == Fixed.Zero) return (p - a).Magnitude;
-            Fixed t = Fixed.Clamp(FixedVector2.Dot(p - a, ab) / lenSq, Fixed.Zero, Fixed.One);
-            return (p - (a + ab * t)).Magnitude;
-        }
     }
 }

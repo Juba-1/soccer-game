@@ -196,7 +196,7 @@ namespace Game.Simulation.Systems
             Fixed reach = (gk.Reach + (diving ? gk.DiveReachBonus : Fixed.Zero)) * factor;
             // أقرب نقطة في مسار الكرة خلال هذي الخطوة (الكرة السريعة تقطع ~0.5 م بالخطوة وممكن تعدي المدى)
             FixedVector2 from = ball.Position - ball.Velocity * config.DeltaTime;
-            if (DistanceSqToSegment(p.Position, from, ball.Position) > reach * reach) return;
+            if (FixedGeometry.DistanceSqToSegment(p.Position, from, ball.Position) > reach * reach) return;
 
             Fixed speed = ball.Velocity.Magnitude;
             p.Armor = Fixed.Max(Fixed.Zero, p.Armor - ArmorCost(config, ball, speed));
@@ -256,15 +256,6 @@ namespace Game.Simulation.Systems
             var p = state.Players[k];
             if (!p.IsGoalkeeper || PitchRules.ControllerOf(state, k) >= 0) return false;
             return state.Ball.Velocity.X * OwnGoalSign(state, p.Team) >= config.Goalkeeper.ShotDetectSpeed;
-        }
-
-        private static Fixed DistanceSqToSegment(FixedVector2 point, FixedVector2 a, FixedVector2 b)
-        {
-            FixedVector2 ab = b - a;
-            Fixed lenSq = ab.SqrMagnitude;
-            if (lenSq == Fixed.Zero) return (point - a).SqrMagnitude;
-            Fixed t = Fixed.Clamp(FixedVector2.Dot(point - a, ab) / lenSq, Fixed.Zero, Fixed.One);
-            return (point - (a + ab * t)).SqrMagnitude;
         }
 
         private static Fixed NearestOpponentSq(MatchState state, int player)

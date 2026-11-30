@@ -19,6 +19,8 @@ namespace Game.Simulation.Systems
             if (ball.IsCarried || ball.Height > config.Ball.PickupMaxHeight) return;
 
             Fixed pickupSq = config.Ball.PickupRadius * config.Ball.PickupRadius;
+            // مسار الكرة في هذي الخطوة (مو نقطتها بس): الكرة السريعة تقطع ~0.7 م بالخطوة وممكن تعدي لاعب واقف في طريقها
+            FixedVector2 from = ball.Position - ball.Velocity * config.DeltaTime;
             int best = BallState.NoCarrier;
             Fixed bestSq = Fixed.Zero;
 
@@ -28,7 +30,7 @@ namespace Game.Simulation.Systems
                 if (!CanPickUp(state.Players[i].Action)) continue;
                 if (GoalkeeperSystem.HandlesIncomingBall(state, config, i)) continue;
                 if (KillerKickSystem.IsReceiver(state, i)) continue; // ينتظر اللمسة في الهوا
-                Fixed distSq = (state.Players[i].Position - ball.Position).SqrMagnitude;
+                Fixed distSq = FixedGeometry.DistanceSqToSegment(state.Players[i].Position, from, ball.Position);
                 if (distSq > pickupSq) continue;
                 if (best == BallState.NoCarrier || distSq < bestSq)
                 {

@@ -535,7 +535,7 @@ namespace Game.Simulation.AI
             for (int j = 0; j < state.Players.Length; j++)
             {
                 if (state.Players[j].Team == _team) continue;
-                if (OffBallPositioning.DistanceToSegment(state.Players[j].Position, a, b) < _config.Ai.OffBall.LaneClearance) return false;
+                if (FixedGeometry.DistanceToSegment(state.Players[j].Position, a, b) < _config.Ai.OffBall.LaneClearance) return false;
             }
             return true;
         }
@@ -547,7 +547,7 @@ namespace Game.Simulation.AI
             {
                 var o = state.Players[j];
                 if (o.Team == _team || o.IsGoalkeeper) continue;
-                if (OffBallPositioning.DistanceToSegment(o.Position, from, goal) < _config.Ai.Cpu.ShotLaneClearance) return false;
+                if (FixedGeometry.DistanceToSegment(o.Position, from, goal) < _config.Ai.Cpu.ShotLaneClearance) return false;
             }
             return true;
         }

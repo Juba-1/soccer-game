@@ -297,6 +297,22 @@ namespace Game.Tests.EditMode
     public class PossessionTests
     {
         [Test]
+        public void FastBall_PassingCloseToAPlayer_IsStillPickedUp_NotTunnelledThrough()
+        {
+            // 44 م/ث = 0.73 م بالخطوة: لو نفحص نقطة الكرة بس، ممكن تعدي لاعب على بعد 0.85 م من طريقها (مدى الالتقاط 0.9)
+            for (int offset = 0; offset < 12; offset++)
+            {
+                var sim = NewSim();
+                SpreadPlayersApart(sim);
+                var p = sim.State.Players[2].Position;
+                sim.State.Ball.Position = p + new FixedVector2(-Fixed.FromInt(3) - Fixed.FromRatio(offset, 20), Fixed.FromRatio(17, 20));
+                sim.State.Ball.Velocity = new FixedVector2(Fixed.FromInt(44), Fixed.Zero);
+                for (int t = 0; t < 12 && !sim.State.Ball.IsCarried; t++) sim.Step(new FrameInput());
+                Assert.AreEqual(2, sim.State.Ball.CarrierIndex, $"start offset {offset}");
+            }
+        }
+
+        [Test]
         public void BallAtFeet_IsPickedUp_AndControlMovesToCarrier()
         {
             var sim = NewSim();
