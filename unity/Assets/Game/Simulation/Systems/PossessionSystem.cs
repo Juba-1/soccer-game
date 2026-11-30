@@ -25,6 +25,7 @@ namespace Game.Simulation.Systems
             for (int i = 0; i < state.Players.Length; i++)
             {
                 if (state.Tick < state.Players[i].PickupLockUntilTick) continue; // اللي ركلها للتو
+                if (!CanPickUp(state.Players[i].Action)) continue;
                 Fixed distSq = (state.Players[i].Position - ball.Position).SqrMagnitude;
                 if (distSq > pickupSq) continue;
                 if (best == BallState.NoCarrier || distSq < bestSq)
@@ -44,6 +45,12 @@ namespace Game.Simulation.Systems
             BallPhysicsSystem.FollowCarrier(state, config);
             GiveControlToCarrier(state, config, best);
         }
+
+        /// <summary>
+        /// يلتقط الكرة الحرة بس اللاعب الحر أو اللي يتزحلق. اللي يضرب أو يرجع أو يتفادى أو طايح ما يلتقط،
+        /// عشان الضربة تطيّر الكرة للتنافس عليها، مو تصير سرقة تلقائية للضارب.
+        /// </summary>
+        public static bool CanPickUp(PlayerAction action) => action == PlayerAction.None || action == PlayerAction.Slide;
 
         private static void GiveControlToCarrier(MatchState state, MatchConfig config, int carrier)
         {

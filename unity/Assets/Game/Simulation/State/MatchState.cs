@@ -37,6 +37,8 @@ namespace Game.Simulation.State
         public int KickoffTeam;
         /// <summary>الأهداف لكل فريق.</summary>
         public int[] Score;
+        /// <summary>المباراة متوقفة لحظة الاصطدام (Hit-stop) لين قبل هذي الخطوة.</summary>
+        public int HitStopUntilTick;
         public PlayerState[] Players;
         public BallState Ball;
         /// <summary>رقم اللاعب اللي تتحكم فيه كل يد.</summary>
@@ -82,6 +84,7 @@ namespace Game.Simulation.State
                 Period = 0,
                 PeriodClockTicks = 0,
                 KickoffTeam = 0,
+                HitStopUntilTick = Never,
                 Score = new int[teams.TeamCount],
                 ControlledPlayer = new int[teams.ControllerCount],
                 HeldButtons = new InputButtons[teams.ControllerCount],
@@ -156,6 +159,7 @@ namespace Game.Simulation.State
             Period = other.Period;
             PeriodClockTicks = other.PeriodClockTicks;
             KickoffTeam = other.KickoffTeam;
+            HitStopUntilTick = other.HitStopUntilTick;
             Array.Copy(other.Score, Score, Score.Length);
             Array.Copy(other.Players, Players, Players.Length);
             Ball = other.Ball;
@@ -178,6 +182,7 @@ namespace Game.Simulation.State
             h.Add(Period);
             h.Add(PeriodClockTicks);
             h.Add(KickoffTeam);
+            h.Add(HitStopUntilTick);
             for (int i = 0; i < Score.Length; i++) h.Add(Score[i]);
             h.Add(Players.Length);
             for (int i = 0; i < Players.Length; i++) Players[i].AddToHash(ref h);

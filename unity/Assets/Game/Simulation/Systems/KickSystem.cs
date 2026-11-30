@@ -104,6 +104,7 @@ namespace Game.Simulation.Systems
             if (shootHeld && frame >= full + perfect)
             {
                 FireShot(state, config, i, c, pin, k.MaxChargedShotSpeed, config.TicksFor(k.ChargedShotRecovery));
+                HitStopSystem.Start(state, config, config.Contact.HitStopOnChargedShot);
                 return;
             }
             if (shootHeld || frame <= startup) return;
@@ -118,6 +119,7 @@ namespace Game.Simulation.Systems
             Fixed speed = k.ShotSpeed + (k.MaxChargedShotSpeed - k.ShotSpeed) * t;
             if (heldFrames >= full) speed = speed * k.PerfectReleaseBonus;
             FireShot(state, config, i, c, pin, speed, config.TicksFor(k.ChargedShotRecovery));
+            HitStopSystem.Start(state, config, config.Contact.HitStopOnChargedShot);
         }
 
         /// <summary>كم إطار انمسك الزر قبل ما ينفلت (للفعل اللي بدأ في startTick).</summary>

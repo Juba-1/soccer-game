@@ -12,6 +12,18 @@ namespace Game.Simulation.State
         ShotWindup = 2,
         /// <summary>رجوع بعد ما طلعت الكرة.</summary>
         Recovery = 3,
+        /// <summary>ضربة جسدية (بدون كرة).</summary>
+        Hit = 4,
+        /// <summary>زحلقة لسرقة الكرة.</summary>
+        Slide = 5,
+        /// <summary>قفزة مع الكرة تتفادى الزحلقة.</summary>
+        Deke = 6,
+        /// <summary>لفّة مع الكرة تحمي من الضربة.</summary>
+        Protect = 7,
+        /// <summary>تفادي ضربة قادمة (بدون كرة).</summary>
+        Dodge = 8,
+        /// <summary>طايح بعد ضربة.</summary>
+        KnockedDown = 9,
     }
 
     /// <summary>حالة لاعب واحد. بيانات فقط، بدون منطق (المنطق في Systems).</summary>
@@ -31,6 +43,10 @@ namespace Game.Simulation.State
         public int RecoveryEndTick;
         /// <summary>ما يقدر يلتقط الكرة قبل هذي الخطوة (بعد ما يركلها).</summary>
         public int PickupLockUntilTick;
+        /// <summary>الفعل الحالي أصاب أو طاش خلاص (الضربة ما تصيب مرتين).</summary>
+        public bool ActionResolved;
+        /// <summary>رجوع إضافي على الفعل الحالي (عقاب التفادي، أو اختصار الزحلقة الناجحة).</summary>
+        public int ActionRecoveryOverride;
         /// <summary>لمسة أولى محجوزة (Pass أو Shoot) تنفذ أول ما توصله الكرة، أو None.</summary>
         public Game.Simulation.Input.InputButtons QueuedKick;
 
@@ -46,6 +62,8 @@ namespace Game.Simulation.State
             hasher.Add(RecoveryEndTick);
             hasher.Add(PickupLockUntilTick);
             hasher.Add((int)QueuedKick);
+            hasher.Add(ActionResolved);
+            hasher.Add(ActionRecoveryOverride);
         }
     }
 }

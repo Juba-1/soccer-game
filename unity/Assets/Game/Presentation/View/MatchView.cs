@@ -60,9 +60,9 @@ namespace Game.Presentation.View
                 var a = previous.Players[i];
                 var b = current.Players[i];
                 Vector3 pos = Vector3.Lerp(WorldSpace.ToWorld(a.Position), WorldSpace.ToWorld(b.Position), alpha);
-                _players[i].position = pos + Vector3.up * (PlayerHeight * 0.5f);
                 Vector3 facing = WorldSpace.Direction(b.Facing);
-                if (facing.sqrMagnitude > 0f) _players[i].rotation = Quaternion.LookRotation(facing, Vector3.up);
+                Quaternion look = facing.sqrMagnitude > 0f ? Quaternion.LookRotation(facing, Vector3.up) : _players[i].rotation;
+                PosePlayer(_players[i], pos, look, b, current.Tick);
             }
 
             var ballA = previous.Ball;
@@ -75,6 +75,41 @@ namespace Game.Presentation.View
                 int idx = current.ControlledPlayer[c];
                 Vector3 under = _players[idx].position;
                 _controlMarkers[c].position = new Vector3(under.x, 0.02f, under.z);
+            }
+        }
+
+        /// <summary>
+        /// وضعية مؤقتة لكل فعل عشان اللاعب يقرأ وش يسوي الخصم (قبل الأنيميشن الحقيقية).
+        /// عرض فقط: المحاكاة ما تعرف عنها شي.
+        /// </summary>
+        private static void PosePlayer(Transform body, Vector3 ground, Quaternion look, PlayerState p, int tick)
+        {
+            float frame = tick - p.ActionStartTick;
+            Vector3 up = Vector3.up * (PlayerHeight * 0.5f);
+            switch (p.Action)
+            {
+                case PlayerAction.KnockedDown: // طايح على ظهره
+                    body.SetPositionAndRotation(ground + Vector3.up * 0.4f, look * Quaternion.Euler(-90f, 0f, 0f));
+                    return;
+                case PlayerAction.Slide: // مايل لورا وواطي
+                    body.SetPositionAndRotation(ground + Vector3.up * 0.55f, look * Quaternion.Euler(-60f, 0f, 0f));
+                    return;
+                case PlayerAction.Deke: // قفزة
+                    float hop = Mathf.Sin(Mathf.Clamp01(frame / 16f) * Mathf.PI) * 0.7f;
+                    body.SetPositionAndRotation(ground + up + Vector3.up * hop, look);
+                    return;
+                case PlayerAction.Protect: // لفّة
+                    body.SetPositionAndRotation(ground + up, look * Quaternion.Euler(0f, frame * 30f, 0f));
+                    return;
+                case PlayerAction.Hit: // يندفع لقدام
+                    body.SetPositionAndRotation(ground + up, look * Quaternion.Euler(25f, 0f, 0f));
+                    return;
+                case PlayerAction.Dodge: // يميل على الجنب
+                    body.SetPositionAndRotation(ground + up, look * Quaternion.Euler(0f, 0f, 30f));
+                    return;
+                default:
+                    body.SetPositionAndRotation(ground + up, look);
+                    return;
             }
         }
 

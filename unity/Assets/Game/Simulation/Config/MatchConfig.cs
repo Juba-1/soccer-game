@@ -20,6 +20,7 @@ namespace Game.Simulation.Config
         public KickConfig Kick;
         public MatchRulesConfig Rules;
         public SwitchConfig Switching;
+        public ContactConfig Contact;
 
         public Fixed DeltaTime => Fixed.FromRatio(1, TicksPerSecond);
 
@@ -63,6 +64,7 @@ namespace Game.Simulation.Config
             Kick = KickConfig.CreateDefault(),
             Rules = MatchRulesConfig.CreateDefault(),
             Switching = SwitchConfig.CreateDefault(),
+            Contact = ContactConfig.CreateDefault(),
         };
     }
 
@@ -318,6 +320,68 @@ namespace Game.Simulation.Config
             GoalSideBonus = Fixed.FromInt(3),
             ManualSwitchThreshold = Fixed.FromRatio(1, 2),
             ManualSwitchConeHalfAngleDegrees = Fixed.FromInt(60),
+        };
+    }
+
+    /// <summary>
+    /// الاحتكاك (GDD §5): الضربة، الزحلقة، المراوغة، الحماية، التفادي. والمثلث:
+    /// المراوغة تغلب الزحلقة، الحماية تغلب الضربة، الضربة تغلب المراوغة، الزحلقة تغلب الحماية.
+    /// كل فعل: تجهيز ← فعّال ← رجوع (بالثواني، 1/60 = إطار).
+    /// </summary>
+    public sealed class ContactConfig
+    {
+        // ضربة جسدية (تسديد بدون كرة)
+        public Fixed HitStartup, HitActive, HitRecovery;
+        /// <summary>مدى الضربة من مركز اللاعب.</summary>
+        public Fixed HitRange;
+        /// <summary>نصف زاوية الضربة قدام اللاعب.</summary>
+        public Fixed HitConeHalfAngleDegrees;
+        /// <summary>مدة الطيحة للي انضرب.</summary>
+        public Fixed KnockdownTime;
+        /// <summary>سرعة الكرة لما تطير من اللي انضرب (باتجاه الضربة).</summary>
+        public Fixed BallPopSpeed;
+        public Fixed BallPopLift;
+
+        // زحلقة (مراوغة بدون كرة)
+        public Fixed SlideStartup, SlideActive, SlideMissRecovery, SlideHitRecovery;
+        /// <summary>المسافة اللي تقطعها الزحلقة خلال إطاراتها الفعالة.</summary>
+        public Fixed SlideDistance;
+        /// <summary>لو الكرة (مع الخصم) ضمن هذي المسافة من المتزحلق وقت الفعال = سرقة.</summary>
+        public Fixed SlideContactRadius;
+
+        // مراوغة (قفزة مع الكرة): محمي من الزحلقة وقت الفعال
+        public Fixed DekeStartup, DekeActive, DekeRecovery;
+        // حماية (لفّة مع الكرة): محمي من الضربة وقت الفعال
+        public Fixed ProtectStartup, ProtectActive, ProtectRecovery;
+        // تفادي (حماية بدون كرة): لو انضربت وقت الفعال = الضربة تطيش
+        public Fixed DodgeStartup, DodgeActive, DodgeRecovery;
+        /// <summary>رجوع إضافي للضارب لما خصمه يتفادى بتوقيت (عقاب القراءة الغلط).</summary>
+        public Fixed DodgedHitExtraRecovery;
+
+        // توقف عند الاصطدام (Hit-stop): المباراة كلها توقف لحظة عشان الضربة تنحس
+        public Fixed HitStopOnHit;
+        public Fixed HitStopOnSteal;
+        public Fixed HitStopOnChargedShot;
+
+        public static ContactConfig CreateDefault() => new ContactConfig
+        {
+            HitStartup = Fixed.FromRatio(6, 60), HitActive = Fixed.FromRatio(4, 60), HitRecovery = Fixed.FromRatio(18, 60),
+            HitRange = Fixed.FromRatio(8, 5),
+            HitConeHalfAngleDegrees = Fixed.FromInt(60),
+            KnockdownTime = Fixed.FromRatio(45, 60),
+            BallPopSpeed = Fixed.FromInt(6),
+            BallPopLift = Fixed.FromInt(3),
+            SlideStartup = Fixed.FromRatio(6, 60), SlideActive = Fixed.FromRatio(10, 60),
+            SlideMissRecovery = Fixed.FromRatio(28, 60), SlideHitRecovery = Fixed.FromRatio(10, 60),
+            SlideDistance = Fixed.FromInt(3),
+            SlideContactRadius = Fixed.One,
+            DekeStartup = Fixed.FromRatio(2, 60), DekeActive = Fixed.FromRatio(14, 60), DekeRecovery = Fixed.FromRatio(8, 60),
+            ProtectStartup = Fixed.FromRatio(3, 60), ProtectActive = Fixed.FromRatio(12, 60), ProtectRecovery = Fixed.FromRatio(10, 60),
+            DodgeStartup = Fixed.FromRatio(2, 60), DodgeActive = Fixed.FromRatio(8, 60), DodgeRecovery = Fixed.FromRatio(16, 60),
+            DodgedHitExtraRecovery = Fixed.FromRatio(20, 60),
+            HitStopOnHit = Fixed.FromRatio(4, 60),
+            HitStopOnSteal = Fixed.FromRatio(4, 60),
+            HitStopOnChargedShot = Fixed.FromRatio(6, 60),
         };
     }
 }

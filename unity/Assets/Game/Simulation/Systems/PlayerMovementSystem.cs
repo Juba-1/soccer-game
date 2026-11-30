@@ -23,6 +23,12 @@ namespace Game.Simulation.Systems
             for (int i = 0; i < state.Players.Length; i++)
             {
                 ref PlayerState p = ref state.Players[i];
+                // القفزة واللفّة والزحلقة تتحكم في سرعتها بنفسها (زخم): نحرك بس
+                if (ContactSystem.KeepsMomentum(state, config, i))
+                {
+                    p.Position = p.Position + p.Velocity * dt;
+                    continue;
+                }
                 // وهو يجهز أو يرجع من فعل: ما يتحرك ولا يلف، بس يوقف تدريجياً
                 // وخارج اللعب الحر (بداية، هدف، نهاية) الكل واقف
                 bool free = p.Action == PlayerAction.None && PitchRules.IsLive(state);

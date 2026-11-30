@@ -28,9 +28,16 @@ namespace Game.Simulation
         public void Step(in FrameInput input)
         {
             InputTrackingSystem.Step(State, input);
+            if (HitStopSystem.IsFrozen(State))
+            {
+                HitStopSystem.FreezeOneTick(State);
+                State.Tick++;
+                return;
+            }
             MatchFlowSystem.Step(State, Config);
             KickSystem.Step(State, Config, input);
             SwitchSystem.Step(State, Config, input);
+            ContactSystem.Step(State, Config, input);
             PlayerMovementSystem.Step(State, Config, input);
             PlayerCollisionSystem.Step(State, Config);
             BallPhysicsSystem.Step(State, Config);
