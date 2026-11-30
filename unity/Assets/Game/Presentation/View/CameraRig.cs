@@ -69,6 +69,9 @@ namespace Game.Presentation.View
 
         public CameraMode Mode => _mode;
 
+        /// <summary>دوران الكاميرا الأفقي الحالي (0 = جانبي). المدخلات تتحول بالنسبة له (CameraRelativeInput).</summary>
+        public float YawDegrees => _yawDegrees;
+
         /// <summary>قوة الاهتزاز 0..1 (إعداد للاعب: اللي يدوخ من الاهتزاز يطفيه).</summary>
         public float ShakeStrength { get; set; } = 1f;
 

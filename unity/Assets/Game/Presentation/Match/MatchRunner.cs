@@ -5,6 +5,7 @@ using Game.Presentation.View;
 using Game.Simulation;
 using Game.Simulation.AI;
 using Game.Simulation.Config;
+using Game.Simulation.Input;
 using Game.Simulation.State;
 using UnityEngine;
 
@@ -64,6 +65,7 @@ namespace Game.Presentation.Match
             {
                 // المدخلات تنقرأ لكل خطوة، فما تضيع ضغطة بين الإطارات
                 var input = _input.Read();
+                for (int c = 0; c < FrameInput.MaxControllers; c++) input[c] = CameraRelativeInput.Rotate(input[c], _camera.YawDegrees);
                 if (!_input.SecondPlayerPresent) input[CpuControllerSlot] = _cpu.Decide(_simulation.State);
                 _previous.CopyFrom(_simulation.State);
                 _simulation.Step(input);
