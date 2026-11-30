@@ -89,7 +89,7 @@ namespace Game.Tests.EditMode
         private static PlayerInput RandomPlayerInput(ref DeterministicRandom rng)
         {
             // تغيير المدخلات كل كم إطار مثل لاعب حقيقي (مو كل إطار)
-            return new PlayerInput((sbyte)rng.NextInt(-127, 128), (sbyte)rng.NextInt(-127, 128), (InputButtons)rng.NextInt(0, 128));
+            return new PlayerInput((sbyte)rng.NextInt(-127, 128), (sbyte)rng.NextInt(-127, 128), (InputButtons)rng.NextInt(0, 64));
         }
 
         private static void Ship(RollbackSession from, bool toA, int tick, NetConditions net, ref DeterministicRandom rng, List<(int, bool, InputPacket)> inFlight)

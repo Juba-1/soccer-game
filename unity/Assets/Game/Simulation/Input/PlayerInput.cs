@@ -17,7 +17,6 @@ namespace Game.Simulation.Input
         Protect = 1 << 3,
         Turbo = 1 << 4,
         Power = 1 << 5,
-        Switch = 1 << 6,
     }
 
     /// <summary>

@@ -72,7 +72,7 @@ namespace Game.Simulation.State
         /// <summary>قيمة "ما صار" لأي توقيت.</summary>
         public const int Never = int.MinValue;
         /// <summary>عدد الأزرار المتتبعة (أول بتات InputButtons).</summary>
-        public const int ButtonCount = 7;
+        public const int ButtonCount = 6;
 
         private MatchState() { }
 

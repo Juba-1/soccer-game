@@ -55,7 +55,7 @@ namespace Game.Tests.EditMode
                 input[c] = new PlayerInput(
                     (sbyte)rng.NextInt(-127, 128),
                     (sbyte)rng.NextInt(-127, 128),
-                    (InputButtons)rng.NextInt(0, 128));
+                    (InputButtons)rng.NextInt(0, 64));
             }
             return input;
         }

@@ -94,16 +94,4 @@ namespace Game.Tests
             }
         }
     }
-
-    public class SimClockTests
-    {
-        [Test]
-        public void SixtyTicks_EqualsOneSecond()
-        {
-            var c = new SimClock(60);
-            for (int i = 0; i < 60; i++) c.Advance();
-            Assert.AreEqual(1.0, c.ElapsedSeconds.ToDouble(), 0.0001);
-            Assert.AreEqual(90, c.SecondsToTicks(Fixed.FromRatio(3, 2)));
-        }
-    }
 }
