@@ -55,7 +55,7 @@
 ## الأوامر
 - اختبارات المحاكاة بدون Unity (ثواني): `dotnet test tools/simtest/SimTests.csproj`
 - مباريات كمبيوتر ضد كمبيوتر وإحصائياتها: `dotnet run --project tools/botmatch -- [مباريات] [مستوى أ] [مستوى ب] [ثواني الشوط]`
-- CI على كل push: `.github/workflows/ci.yml` (اختبارات المحاكاة دائماً، وUnity + نسخة الويب لما تكون أسرار Unity موجودة)
+- CI على كل push: `.github/workflows/ci.yml`. اختبارات المحاكاة دائماً. Unity + نسخة الويب (غالية في الدقائق) بس على الفرع الرئيسي، أو تشغيل يدوي، أو commit فيه `[unity]`، وقبل أي دمج للرئيسي لازم تنجح.
 - نسخة Unity: `6000.3.29f1` (Unity 6.3 LTS)
 
 ## هيكل الكود

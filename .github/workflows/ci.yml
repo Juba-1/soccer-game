@@ -1,6 +1,8 @@
 # بناء واختبار اللعبة في السحابة.
-# 1) اختبارات المحاكاة بدون Unity: سريعة، تشتغل دائماً.
-# 2) اختبارات Unity + بناء نسخة ويب: تشتغل لما تكون أسرار حساب Unity موجودة.
+# 1) اختبارات المحاكاة بدون Unity: سريعة (دقيقة)، تشتغل على كل push.
+# 2) اختبارات Unity + بناء نسخة ويب: غالية (دقائق كثيرة من رصيد Actions)، فتشتغل بس:
+#    على الفرع الرئيسي، أو طلب يدوي (Run workflow)، أو commit رسالته فيها [unity].
+#    وتحتاج أسرار حساب Unity.
 name: CI
 
 on:
@@ -51,7 +53,9 @@ jobs:
           L: ${{ secrets.UNITY_LICENSE }}
           E: ${{ secrets.UNITY_EMAIL }}
           P: ${{ secrets.UNITY_PASSWORD }}
+          WANTED: ${{ github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[unity]') }}
         run: |
+          if [ "$WANTED" != "true" ]; then echo "ready=false" >> "$GITHUB_OUTPUT"; echo "::notice::Unity jobs skipped to save Actions minutes (main, manual run, or [unity] in the commit message)."; exit 0; fi
           if [ -n "$L" ] && [ -n "$E" ] && [ -n "$P" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "ready=false" >> "$GITHUB_OUTPUT"; echo "::warning::Unity secrets missing; skipping Unity jobs."; fi
 
   unity-tests:
