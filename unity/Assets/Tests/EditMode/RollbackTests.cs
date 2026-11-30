@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using Game.Simulation;
+using Game.Simulation.AI;
 using Game.Simulation.Config;
 using Game.Simulation.Core;
 using Game.Simulation.Input;
@@ -31,8 +32,12 @@ namespace Game.Tests.EditMode
             public List<PlayerInput> InputsA = new List<PlayerInput>(), InputsB = new List<PlayerInput>();
         }
 
-        /// <summary>يشغل مباراة أونلاين مُحاكاة لين الطرفين يأكدون `frames` إطار.</summary>
-        private static Result Play(NetConditions net, int frames, NetcodeSettings settings = null, ulong inputSeed = 7)
+        /// <summary>
+        /// يشغل مباراة أونلاين مُحاكاة لين الطرفين يأكدون `frames` إطار.
+        /// cpu = true: كل جهاز يلعبه الكمبيوتر من حالته المحلية (المتوقعة)، مثل لاعب حقيقي يشوف شاشته:
+        /// مدخلات واقعية توصل للحركات الخاصة والحارس والتبديل، مو ضغطات عشوائية بس.
+        /// </summary>
+        private static Result Play(NetConditions net, int frames, NetcodeSettings settings = null, ulong inputSeed = 7, bool cpu = false)
         {
             settings = settings ?? new NetcodeSettings();
             var cfg = MatchConfig.CreateDefault();
@@ -46,6 +51,8 @@ namespace Game.Tests.EditMode
             var netRng = new DeterministicRandom(99);
             var inFlight = new List<(int deliverAt, bool toA, InputPacket packet)>();
             PlayerInput? pendingA = null, pendingB = null;
+            var cpuA = cpu ? new CpuController(cfg, 0, CpuLevel.Expert, inputSeed) : null;
+            var cpuB = cpu ? new CpuController(cfg, 1, CpuLevel.Expert, inputSeed + 1) : null;
 
             for (int tick = 0; tick < frames * 4; tick++)
             {
@@ -53,8 +60,8 @@ namespace Game.Tests.EditMode
                 if (done) break;
                 bool generating = r.A.Frame < frames || r.B.Frame < frames;
 
-                Step(r.A, ref pendingA, ref rngA, r.InputsA, 0, generating);
-                Step(r.B, ref pendingB, ref rngB, r.InputsB, 1, generating);
+                Step(r.A, ref pendingA, ref rngA, r.InputsA, 0, generating, cpuA);
+                Step(r.B, ref pendingB, ref rngB, r.InputsB, 1, generating, cpuB);
 
                 Ship(r.A, false, tick, net, ref netRng, inFlight);
                 Ship(r.B, true, tick, net, ref netRng, inFlight);
@@ -73,10 +80,10 @@ namespace Game.Tests.EditMode
         private static bool Finished(RollbackSession s, int frames) =>
             s.Frame >= frames && s.ConfirmedFrame >= frames && !s.HasPendingRollback;
 
-        private static void Step(RollbackSession s, ref PlayerInput? pending, ref DeterministicRandom rng, List<PlayerInput> log, int controller, bool generating)
+        private static void Step(RollbackSession s, ref PlayerInput? pending, ref DeterministicRandom rng, List<PlayerInput> log, int controller, bool generating, CpuController cpu)
         {
             if (pending == null)
-                pending = generating ? RandomPlayerInput(ref rng) : PlayerInput.Neutral;
+                pending = !generating ? PlayerInput.Neutral : cpu != null ? cpu.Decide(s.State) : RandomPlayerInput(ref rng);
             var frame = new FrameInput();
             frame[controller] = pending.Value;
             if (s.AdvanceFrame(frame))
@@ -184,6 +191,16 @@ namespace Game.Tests.EditMode
             AssertInSync(low, 1800, 1);
             AssertInSync(high, 1800, 3);
             Assert.Less(high.A.FramesResimulated, low.A.FramesResimulated);
+        }
+
+        [Test]
+        public void RealMatchByCpuPlayers_WithLatencyJitterAndLoss_StaysInSync()
+        {
+            // دقيقتين لعب حقيقي (تمرير، ضربات، حارس، أضواء...) فوق 120 ms ذهاب وإياب وضياع 10%
+            const int frames = 2 * OneMinute;
+            var r = Play(new NetConditions { LatencyTicks = 4, JitterTicks = 3, LossPercent = 10 }, frames, cpu: true);
+            AssertInSync(r, frames, 2);
+            Assert.Greater(r.A.RollbackCount, 0);
         }
 
         [Test]
