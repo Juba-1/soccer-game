@@ -22,6 +22,7 @@ namespace Game.Presentation.View
         private const float WallThickness = 0.5f;
 
         private readonly Transform _root;
+        private readonly PrototypeShapes _shapes = new PrototypeShapes();
         private readonly Transform[] _players;
         private readonly Transform _ball;
         private readonly Transform[] _controlMarkers;
@@ -42,11 +43,11 @@ namespace Game.Presentation.View
             }
 
             _ballRadius = config.Ball.Radius.ToFloat();
-            _ball = CreateShape(PrimitiveType.Sphere, "Ball", Vector3.one * (_ballRadius * 2f), Color.white);
+            _ball = CreateShape(PrototypeShapes.Kind.Sphere, "Ball", Vector3.one * (_ballRadius * 2f), Color.white);
 
             _controlMarkers = new Transform[initial.ControlledPlayer.Length];
             for (int c = 0; c < _controlMarkers.Length; c++)
-                _controlMarkers[c] = CreateShape(PrimitiveType.Cylinder, $"ControlMarker{c}", new Vector3(radius * 3f, 0.02f, radius * 3f), ControlledMarkerColor);
+                _controlMarkers[c] = CreateShape(PrototypeShapes.Kind.Cylinder, $"ControlMarker{c}", new Vector3(radius * 3f, 0.02f, radius * 3f), ControlledMarkerColor);
         }
 
         /// <summary>يرسم الحالة بين previous وcurrent بنسبة alpha (0..1).</summary>
@@ -85,52 +86,40 @@ namespace Game.Presentation.View
             float goalWidth = pitch.GoalHalfWidth.ToFloat() * 2f;
             float goalHeight = pitch.GoalHeight.ToFloat();
 
-            var ground = CreateShape(PrimitiveType.Cube, "Pitch", new Vector3(len, 0.1f, wid), PitchColor);
+            var ground = CreateShape(PrototypeShapes.Kind.Box, "Pitch", new Vector3(len, 0.1f, wid), PitchColor);
             ground.position = new Vector3(0f, -0.05f, 0f);
 
-            CreateShape(PrimitiveType.Cube, "CenterLine", new Vector3(0.15f, 0.01f, wid), Color.white).position = new Vector3(0f, 0.005f, 0f);
+            CreateShape(PrototypeShapes.Kind.Box, "CenterLine", new Vector3(0.15f, 0.01f, wid), Color.white).position = new Vector3(0f, 0.005f, 0f);
 
             float hw = wid * 0.5f + WallThickness * 0.5f;
             float hl = len * 0.5f + WallThickness * 0.5f;
-            CreateShape(PrimitiveType.Cube, "WallNorth", new Vector3(len + WallThickness * 2f, WallHeight, WallThickness), WallColor).position = new Vector3(0f, WallHeight * 0.5f, hw);
-            CreateShape(PrimitiveType.Cube, "WallSouth", new Vector3(len + WallThickness * 2f, WallHeight, WallThickness), WallColor).position = new Vector3(0f, WallHeight * 0.5f, -hw);
+            CreateShape(PrototypeShapes.Kind.Box, "WallNorth", new Vector3(len + WallThickness * 2f, WallHeight, WallThickness), WallColor).position = new Vector3(0f, WallHeight * 0.5f, hw);
+            CreateShape(PrototypeShapes.Kind.Box, "WallSouth", new Vector3(len + WallThickness * 2f, WallHeight, WallThickness), WallColor).position = new Vector3(0f, WallHeight * 0.5f, -hw);
 
             for (int side = -1; side <= 1; side += 2)
             {
                 // الجدار الخلفي على جزئين، والمرمى بينهم
                 float segment = (wid - goalWidth) * 0.5f;
                 float segZ = goalWidth * 0.5f + segment * 0.5f;
-                CreateShape(PrimitiveType.Cube, "EndWall", new Vector3(WallThickness, WallHeight, segment), WallColor).position = new Vector3(side * hl, WallHeight * 0.5f, segZ);
-                CreateShape(PrimitiveType.Cube, "EndWall", new Vector3(WallThickness, WallHeight, segment), WallColor).position = new Vector3(side * hl, WallHeight * 0.5f, -segZ);
+                CreateShape(PrototypeShapes.Kind.Box, "EndWall", new Vector3(WallThickness, WallHeight, segment), WallColor).position = new Vector3(side * hl, WallHeight * 0.5f, segZ);
+                CreateShape(PrototypeShapes.Kind.Box, "EndWall", new Vector3(WallThickness, WallHeight, segment), WallColor).position = new Vector3(side * hl, WallHeight * 0.5f, -segZ);
 
                 var goalColor = TeamColors[side < 0 ? 0 : 1];
-                CreateShape(PrimitiveType.Cube, "GoalPost", new Vector3(0.15f, goalHeight, 0.15f), goalColor).position = new Vector3(side * len * 0.5f, goalHeight * 0.5f, goalWidth * 0.5f);
-                CreateShape(PrimitiveType.Cube, "GoalPost", new Vector3(0.15f, goalHeight, 0.15f), goalColor).position = new Vector3(side * len * 0.5f, goalHeight * 0.5f, -goalWidth * 0.5f);
-                CreateShape(PrimitiveType.Cube, "Crossbar", new Vector3(0.15f, 0.15f, goalWidth), goalColor).position = new Vector3(side * len * 0.5f, goalHeight, 0f);
+                CreateShape(PrototypeShapes.Kind.Box, "GoalPost", new Vector3(0.15f, goalHeight, 0.15f), goalColor).position = new Vector3(side * len * 0.5f, goalHeight * 0.5f, goalWidth * 0.5f);
+                CreateShape(PrototypeShapes.Kind.Box, "GoalPost", new Vector3(0.15f, goalHeight, 0.15f), goalColor).position = new Vector3(side * len * 0.5f, goalHeight * 0.5f, -goalWidth * 0.5f);
+                CreateShape(PrototypeShapes.Kind.Box, "Crossbar", new Vector3(0.15f, 0.15f, goalWidth), goalColor).position = new Vector3(side * len * 0.5f, goalHeight, 0f);
             }
         }
 
         private Transform CreatePlayer(string name, float radius, Color color)
         {
-            var body = CreateShape(PrimitiveType.Capsule, name, new Vector3(radius * 2f, PlayerHeight * 0.5f, radius * 2f), color);
-            // "أنف" صغير يبين اتجاه الوجه
-            var nose = CreateShape(PrimitiveType.Cube, "Facing", new Vector3(0.2f, 0.2f, 0.4f), Color.white);
-            nose.SetParent(body, false);
-            nose.localPosition = new Vector3(0f, 0.25f, 0.55f);
-            nose.localScale = new Vector3(0.25f, 0.12f, 0.5f);
+            var body = CreateShape(PrototypeShapes.Kind.Cylinder, name, new Vector3(radius * 2f, PlayerHeight, radius * 2f), color);
+            // "أنف" صغير يبين اتجاه الوجه (مقاساته نسبة لجسم اللاعب)
+            _shapes.Create(PrototypeShapes.Kind.Box, "Facing", body, new Vector3(0.35f, 0.08f, 0.6f), Color.white).localPosition = new Vector3(0f, 0.3f, 0.45f);
             return body;
         }
 
-        private Transform CreateShape(PrimitiveType type, string name, Vector3 scale, Color color)
-        {
-            var go = GameObject.CreatePrimitive(type);
-            go.name = name;
-            var collider = go.GetComponent<Collider>();
-            if (collider != null) Object.Destroy(collider); // فيزياء Unity ممنوعة، الشكل للعرض فقط
-            go.transform.SetParent(_root, false);
-            go.transform.localScale = scale;
-            go.GetComponent<Renderer>().material.color = color;
-            return go.transform;
-        }
+        private Transform CreateShape(PrototypeShapes.Kind kind, string name, Vector3 scale, Color color) =>
+            _shapes.Create(kind, name, _root, scale, color);
     }
 }

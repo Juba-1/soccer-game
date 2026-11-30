@@ -40,7 +40,6 @@ namespace Game.Presentation.Match
             _view = new MatchView(config, _simulation.State);
             _camera = new CameraRig(Camera.main, config.Pitch.HalfLength.ToFloat());
             _overlay = new DebugOverlay();
-            CreateLight();
         }
 
         private void Update()
@@ -65,14 +64,5 @@ namespace Game.Presentation.Match
         }
 
         private void OnGUI() => _overlay.Draw(_simulation.State, _simulation.Config.TicksPerSecond);
-
-        private static void CreateLight()
-        {
-            var light = new GameObject("Sun").AddComponent<Light>();
-            light.type = LightType.Directional;
-            light.intensity = 1.1f;
-            light.shadows = LightShadows.Soft;
-            light.transform.rotation = Quaternion.Euler(55f, -30f, 0f);
-        }
     }
 }
