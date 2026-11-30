@@ -9,7 +9,7 @@ namespace Game.Simulation.Core
     /// ممنوع استخدام float/double داخل منطق اللعب. التحويل لـfloat للعرض فقط.
     /// </summary>
     [Serializable]
-    public readonly struct Fixed : IEquatable<Fixed>, IComparable<Fixed>
+    public readonly struct Fixed : IEquatable<Fixed>, IComparable<Fixed>, IComparable
     {
         public const int FractionBits = 16;
         public const long OneRaw = 1L << FractionBits;
@@ -87,6 +87,7 @@ namespace Game.Simulation.Core
         public override bool Equals(object obj) => obj is Fixed f && f.Raw == Raw;
         public override int GetHashCode() => Raw.GetHashCode();
         public int CompareTo(Fixed other) => Raw.CompareTo(other.Raw);
+        public int CompareTo(object obj) => obj is Fixed other ? CompareTo(other) : throw new ArgumentException("Object must be Fixed.");
         public override string ToString() => ToDouble().ToString("0.####", System.Globalization.CultureInfo.InvariantCulture);
     }
 }
