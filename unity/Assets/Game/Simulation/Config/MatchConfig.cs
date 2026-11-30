@@ -16,6 +16,7 @@ namespace Game.Simulation.Config
         public TeamConfig Teams;
         public PlayerMovementConfig Movement;
         public BallConfig Ball;
+        public ControlsConfig Controls;
 
         public Fixed DeltaTime => Fixed.FromRatio(1, TicksPerSecond);
 
@@ -55,6 +56,7 @@ namespace Game.Simulation.Config
             Teams = TeamConfig.CreateDefault(),
             Movement = PlayerMovementConfig.CreateDefault(),
             Ball = BallConfig.CreateDefault(),
+            Controls = ControlsConfig.CreateDefault(),
         };
     }
 
@@ -174,6 +176,18 @@ namespace Game.Simulation.Config
             PickupRadius = Fixed.FromRatio(9, 10),
             PickupMaxHeight = Fixed.FromRatio(1, 2),
             CarryOffset = Fixed.FromRatio(1, 2),
+        };
+    }
+
+    /// <summary>إحساس التحكم.</summary>
+    public sealed class ControlsConfig
+    {
+        /// <summary>مدة حفظ الضغطة لو انضغطت قبل ما يقدر اللاعب ينفذها (GDD §3: 6 إطارات).</summary>
+        public Fixed InputBufferTime;
+
+        public static ControlsConfig CreateDefault() => new ControlsConfig
+        {
+            InputBufferTime = Fixed.FromRatio(1, 10),
         };
     }
 }

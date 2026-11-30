@@ -19,6 +19,22 @@ namespace Game.Simulation.State
         /// <summary>رقم اللاعب اللي تتحكم فيه كل يد.</summary>
         public int[] ControlledPlayer;
 
+        // ذاكرة الأزرار لكل يد (InputTrackingSystem يكتبها، والأنظمة الثانية تقراها).
+        // الفهرس: يد × ButtonCount + رقم الزر.
+        /// <summary>الأزرار الممسوكة في آخر خطوة لكل يد.</summary>
+        public InputButtons[] HeldButtons;
+        /// <summary>خطوة آخر ضغطة محفوظة لم تُستهلك بعد (Input buffer)، أو Never.</summary>
+        public int[] PressTick;
+        /// <summary>خطوة بداية المسكة الحالية (للضغط المطوّل والشحن)، أو Never.</summary>
+        public int[] HoldStartTick;
+        /// <summary>خطوة آخر إفلات، أو Never.</summary>
+        public int[] ReleaseTick;
+
+        /// <summary>قيمة "ما صار" لأي توقيت.</summary>
+        public const int Never = int.MinValue;
+        /// <summary>عدد الأزرار المتتبعة (أول بتات InputButtons).</summary>
+        public const int ButtonCount = 7;
+
         private MatchState() { }
 
         /// <summary>مباراة جديدة بتشكيلة البداية والكرة في النص.</summary>
@@ -37,6 +53,10 @@ namespace Game.Simulation.State
                 Rng = new DeterministicRandom(seed),
                 Players = new PlayerState[config.TotalPlayers],
                 ControlledPlayer = new int[teams.ControllerCount],
+                HeldButtons = new InputButtons[teams.ControllerCount],
+                PressTick = NewTickArray(teams.ControllerCount * ButtonCount),
+                HoldStartTick = NewTickArray(teams.ControllerCount * ButtonCount),
+                ReleaseTick = NewTickArray(teams.ControllerCount * ButtonCount),
             };
 
             for (int team = 0; team < teams.TeamCount; team++)
@@ -76,6 +96,15 @@ namespace Game.Simulation.State
 
         public static int ControllerTeam(MatchConfig config, int controller) => controller % config.Teams.TeamCount;
 
+        public static int ButtonSlot(int controller, int button) => controller * ButtonCount + button;
+
+        private static int[] NewTickArray(int length)
+        {
+            var a = new int[length];
+            for (int i = 0; i < a.Length; i++) a[i] = Never;
+            return a;
+        }
+
         /// <summary>نسخة كاملة مستقلة (لحفظ لقطة rollback).</summary>
         public MatchState Clone()
         {
@@ -83,6 +112,10 @@ namespace Game.Simulation.State
             {
                 Players = new PlayerState[Players.Length],
                 ControlledPlayer = new int[ControlledPlayer.Length],
+                HeldButtons = new InputButtons[HeldButtons.Length],
+                PressTick = new int[PressTick.Length],
+                HoldStartTick = new int[HoldStartTick.Length],
+                ReleaseTick = new int[ReleaseTick.Length],
             };
             copy.CopyFrom(this);
             return copy;
@@ -98,6 +131,10 @@ namespace Game.Simulation.State
             Array.Copy(other.Players, Players, Players.Length);
             Ball = other.Ball;
             Array.Copy(other.ControlledPlayer, ControlledPlayer, ControlledPlayer.Length);
+            Array.Copy(other.HeldButtons, HeldButtons, HeldButtons.Length);
+            Array.Copy(other.PressTick, PressTick, PressTick.Length);
+            Array.Copy(other.HoldStartTick, HoldStartTick, HoldStartTick.Length);
+            Array.Copy(other.ReleaseTick, ReleaseTick, ReleaseTick.Length);
         }
 
         /// <summary>بصمة الحالة. نفس البصمة = نفس المباراة بالضبط (للاختبارات وكشف عدم التزامن في الأونلاين).</summary>
@@ -111,6 +148,13 @@ namespace Game.Simulation.State
             Ball.AddToHash(ref h);
             h.Add(ControlledPlayer.Length);
             for (int i = 0; i < ControlledPlayer.Length; i++) h.Add(ControlledPlayer[i]);
+            for (int i = 0; i < HeldButtons.Length; i++) h.Add((int)HeldButtons[i]);
+            for (int i = 0; i < PressTick.Length; i++)
+            {
+                h.Add(PressTick[i]);
+                h.Add(HoldStartTick[i]);
+                h.Add(ReleaseTick[i]);
+            }
             return h.Value;
         }
     }
