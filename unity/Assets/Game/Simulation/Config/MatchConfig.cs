@@ -1,0 +1,163 @@
+using Game.Simulation.Core;
+
+namespace Game.Simulation.Config
+{
+    /// <summary>
+    /// كل أرقام المباراة في مكان واحد. ممنوع أي رقم لعب داخل الأنظمة نفسها.
+    /// القيم الافتراضية هنا مبدئية (من docs/mechanics-book.md)، وتنضبط بالتجربة.
+    /// المحاكاة ما تعرف Unity، فالإعدادات كلاسات C# عادية. غلاف ScriptableObject
+    /// يجي في Presentation لما نحتاج نعدلها من المحرر (قرار D-020).
+    /// تغيير أي رقم هنا يغير نتيجة المحاكاة، فالطرفين في الأونلاين لازم نفس الإعدادات.
+    /// </summary>
+    public sealed class MatchConfig
+    {
+        public int TicksPerSecond;
+        public PitchConfig Pitch;
+        public TeamConfig Teams;
+        public PlayerMovementConfig Movement;
+        public BallConfig Ball;
+
+        public Fixed DeltaTime => Fixed.FromRatio(1, TicksPerSecond);
+
+        public int TotalPlayers => Teams.TeamCount * Teams.PlayersPerTeam;
+
+        /// <summary>
+        /// يحول مدة بالثواني لعدد خطوات صحيح (أقرب رقم، وأقلها 1).
+        /// 0.2 ث على 60 خطوة = 12 خطوة بالضبط، حتى لو 0.2 ما تنكتب بدقة في الفاصلة الثابتة.
+        /// </summary>
+        public int TicksFor(Fixed seconds)
+        {
+            long ticks = (seconds.Raw * TicksPerSecond + Fixed.OneRaw / 2) >> Fixed.FractionBits;
+            return ticks < 1 ? 1 : (int)ticks;
+        }
+
+        /// <summary>
+        /// مقدار التغيير كل خطوة عشان نوصل total خلال seconds بالضبط.
+        /// القسمة تقريبها لفوق، فآخر خطوة توصل الهدف ولا تتأخر خطوة بسبب الكسور.
+        /// </summary>
+        public Fixed PerTick(Fixed total, Fixed seconds)
+        {
+            long ticks = TicksFor(seconds);
+            return Fixed.FromRaw((total.Raw + ticks - 1) / ticks);
+        }
+
+        public static MatchConfig CreateDefault() => new MatchConfig
+        {
+            TicksPerSecond = 60,
+            Pitch = PitchConfig.CreateDefault(),
+            Teams = TeamConfig.CreateDefault(),
+            Movement = PlayerMovementConfig.CreateDefault(),
+            Ball = BallConfig.CreateDefault(),
+        };
+    }
+
+    /// <summary>
+    /// الملعب. الإحداثيات: المركز (0,0)، X على طول الملعب (المرمى عند ±HalfLength)،
+    /// Y على عرضه (الجدار الجانبي عند ±HalfWidth). الوحدة: متر.
+    /// </summary>
+    public sealed class PitchConfig
+    {
+        public Fixed HalfLength;
+        public Fixed HalfWidth;
+        public Fixed GoalHalfWidth;
+        public Fixed GoalHeight;
+        /// <summary>نسبة السرعة اللي تبقى للكرة بعد ارتدادها من الجدار.</summary>
+        public Fixed WallRestitution;
+
+        public static PitchConfig CreateDefault() => new PitchConfig
+        {
+            HalfLength = Fixed.FromInt(30),          // ملعب 60×36
+            HalfWidth = Fixed.FromInt(18),
+            GoalHalfWidth = Fixed.FromRatio(7, 2),    // مرمى 7 م
+            GoalHeight = Fixed.FromRatio(5, 2),
+            WallRestitution = Fixed.FromRatio(7, 10),
+        };
+    }
+
+    /// <summary>الفرق وتشكيلة بداية المباراة.</summary>
+    public sealed class TeamConfig
+    {
+        public int TeamCount;
+        public int PlayersPerTeam;
+        /// <summary>عدد أيادي التحكم. اليد رقم i تلعب للفريق (i % TeamCount).</summary>
+        public int ControllerCount;
+
+        /// <summary>
+        /// مواقع البداية لفريق المضيف (يهاجم باتجاه +X) كنسب من نصف الطول ونصف العرض.
+        /// الخانة 0 دائماً الحارس. فريق الضيف نفس المواقع معكوسة على X.
+        /// </summary>
+        public FixedVector2[] KickoffFormation;
+
+        public static TeamConfig CreateDefault() => new TeamConfig
+        {
+            TeamCount = 2,
+            PlayersPerTeam = 4,   // 3 ضد 3 + حارس
+            ControllerCount = 2,
+            KickoffFormation = new[]
+            {
+                new FixedVector2(Fixed.FromRatio(-92, 100), Fixed.Zero),               // حارس
+                new FixedVector2(Fixed.FromRatio(-50, 100), Fixed.Zero),               // مدافع
+                new FixedVector2(Fixed.FromRatio(-20, 100), Fixed.FromRatio(40, 100)), // جناح يسار
+                new FixedVector2(Fixed.FromRatio(-20, 100), Fixed.FromRatio(-40, 100)),// جناح يمين
+            },
+        };
+    }
+
+    /// <summary>حركة اللاعب. السرعات م/ث، والأزمنة بالثواني.</summary>
+    public sealed class PlayerMovementConfig
+    {
+        public Fixed Radius;
+        public Fixed RunSpeed;
+        public Fixed TurboSpeed;
+        /// <summary>مضاعف السرعة وهو ماسك الكرة (أقل من 1).</summary>
+        public Fixed CarrySpeedFactor;
+        /// <summary>الزمن من الوقوف لسرعة الجري الكاملة.</summary>
+        public Fixed AccelTime;
+        /// <summary>الزمن من سرعة الجري الكاملة للوقوف لما تترك العصا.</summary>
+        public Fixed StopTime;
+
+        public static PlayerMovementConfig CreateDefault() => new PlayerMovementConfig
+        {
+            Radius = Fixed.FromRatio(2, 5),
+            RunSpeed = Fixed.FromInt(7),
+            TurboSpeed = Fixed.FromRatio(19, 2),
+            CarrySpeedFactor = Fixed.FromRatio(9, 10),
+            AccelTime = Fixed.FromRatio(1, 5),
+            StopTime = Fixed.FromRatio(3, 20),
+        };
+    }
+
+    /// <summary>الكرة.</summary>
+    public sealed class BallConfig
+    {
+        public Fixed Radius;
+        /// <summary>نسبة السرعة اللي تخسرها الكرة كل ثانية وهي على الأرض.</summary>
+        public Fixed GroundFriction;
+        /// <summary>تحت هذي السرعة على الأرض تعتبر الكرة واقفة.</summary>
+        public Fixed StopSpeed;
+        public Fixed Gravity;
+        /// <summary>نسبة السرعة العمودية اللي تبقى بعد ارتداد الكرة من الأرض.</summary>
+        public Fixed GroundRestitution;
+        /// <summary>تحت هذي السرعة العمودية ما ترتد الكرة، تستقر على الأرض.</summary>
+        public Fixed BounceStopSpeed;
+        /// <summary>المسافة من مركز اللاعب لمركز الكرة اللي يقدر يلتقطها منها.</summary>
+        public Fixed PickupRadius;
+        /// <summary>أعلى ارتفاع للكرة يقدر اللاعب يلتقطها فيه بقدمه.</summary>
+        public Fixed PickupMaxHeight;
+        /// <summary>بعد الكرة قدام اللاعب وهو ماسكها.</summary>
+        public Fixed CarryOffset;
+
+        public static BallConfig CreateDefault() => new BallConfig
+        {
+            Radius = Fixed.FromRatio(11, 100),
+            GroundFriction = Fixed.FromRatio(35, 100),
+            StopSpeed = Fixed.FromRatio(1, 20),
+            Gravity = Fixed.FromInt(20),
+            GroundRestitution = Fixed.FromRatio(1, 2),
+            BounceStopSpeed = Fixed.FromRatio(1, 2),
+            PickupRadius = Fixed.FromRatio(9, 10),
+            PickupMaxHeight = Fixed.FromRatio(1, 2),
+            CarryOffset = Fixed.FromRatio(1, 2),
+        };
+    }
+}

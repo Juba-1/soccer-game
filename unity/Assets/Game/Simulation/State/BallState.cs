@@ -1,0 +1,33 @@
+using Game.Simulation.Core;
+
+namespace Game.Simulation.State
+{
+    /// <summary>
+    /// حالة الكرة. الحركة على الأرض (X,Y) منفصلة عن الارتفاع، لأن أغلب اللعب على الأرض
+    /// والارتفاع يحتاجه فقط للتسديد العالي والارتداد.
+    /// </summary>
+    public struct BallState
+    {
+        /// <summary>قيمة CarrierIndex لما ما أحد ماسك الكرة.</summary>
+        public const int NoCarrier = -1;
+
+        public FixedVector2 Position;
+        public FixedVector2 Velocity;
+        /// <summary>ارتفاع مركز الكرة فوق الأرض ناقص نصف قطرها (0 = على الأرض).</summary>
+        public Fixed Height;
+        public Fixed VerticalVelocity;
+        /// <summary>رقم اللاعب الماسك الكرة، أو NoCarrier.</summary>
+        public int CarrierIndex;
+
+        public bool IsCarried => CarrierIndex != NoCarrier;
+
+        public void AddToHash(ref StateHasher hasher)
+        {
+            hasher.Add(Position);
+            hasher.Add(Velocity);
+            hasher.Add(Height);
+            hasher.Add(VerticalVelocity);
+            hasher.Add(CarrierIndex);
+        }
+    }
+}
