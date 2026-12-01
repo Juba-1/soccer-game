@@ -1,0 +1,102 @@
+// أرضية الملعب: عشب بخطوط قص، وكل علامات الملعب مرسومة رياضياً (حادة على أي دقة، بدون صور).
+// الأبعاد تجي من الكود (MatchConfig للملعب والمرمى، والمناطق مقاسة من الأصلية: research/notes/04).
+Shader "Game/Pitch"
+{
+    Properties
+    {
+        _GrassA ("Grass A", Color) = (0.16, 0.47, 0.2, 1)
+        _GrassB ("Grass B", Color) = (0.13, 0.41, 0.17, 1)
+        _LineColor ("Lines", Color) = (0.95, 0.97, 0.95, 1)
+        _Half ("Half length, half width, penalty spot distance, arc radius", Vector) = (30, 18, 5.5, 4.6)
+        _Box ("Big box depth, half width; small box depth, half width", Vector) = (8.3, 8.2, 2.9, 4.6)
+        _Circle ("Center circle radius, unused, line width, stripe width", Vector) = (4.9, 0, 0.14, 4)
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" "Queue" = "Geometry" }
+        Pass
+        {
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "UnityCG.cginc"
+
+            fixed4 _GrassA, _GrassB, _LineColor;
+            float4 _Half, _Box, _Circle;
+
+            struct appdata { float4 vertex : POSITION; };
+            struct v2f { float4 pos : SV_POSITION; float3 w : TEXCOORD0; };
+
+            v2f vert (appdata v)
+            {
+                v2f o;
+                o.pos = UnityObjectToClipPos(v.vertex);
+                o.w = mul(unity_ObjectToWorld, v.vertex).xyz;
+                return o;
+            }
+
+            float hash(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
+            float noise(float2 p)
+            {
+                float2 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f);
+                return lerp(lerp(hash(i), hash(i + float2(1, 0)), f.x), lerp(hash(i + float2(0, 1)), hash(i + 1), f.x), f.y);
+            }
+
+            // مسافة لقطعة مستقيمة
+            float seg(float2 p, float2 a, float2 b)
+            {
+                float2 pa = p - a, ba = b - a;
+                float h = saturate(dot(pa, ba) / dot(ba, ba));
+                return length(pa - ba * h);
+            }
+            // مستطيل مفتوح من جهة خط المرمى (المنطقة): 3 أضلاع
+            float boxLines(float2 p, float side, float depth, float halfW, float hl)
+            {
+                float x0 = side * hl, x1 = side * (hl - depth);
+                float d = seg(p, float2(x0, -halfW), float2(x1, -halfW));
+                d = min(d, seg(p, float2(x0, halfW), float2(x1, halfW)));
+                d = min(d, seg(p, float2(x1, -halfW), float2(x1, halfW)));
+                return d;
+            }
+
+            fixed4 frag (v2f i) : SV_Target
+            {
+                float2 p = i.w.xz;
+                float hl = _Half.x, hw = _Half.y;
+                float lw = _Circle.z * 0.5;
+
+                // العشب: خطوط قص بالعرض + تموج خفيف عشان ما يبان مسطح
+                float stripe = step(0.5, frac(p.x / (_Circle.w * 2)));
+                float3 grass = lerp(_GrassA.rgb, _GrassB.rgb, stripe);
+                float n = noise(p * 1.7) * 0.6 + noise(p * 7.3) * 0.4;
+                grass *= 0.92 + n * 0.14;
+
+                // كل الخطوط: مسافة أقرب خط
+                float d = abs(max(abs(p.x) - hl, abs(p.y) - hw));                   // الحدود
+                d = min(d, seg(p, float2(0, -hw), float2(0, hw)));                  // خط النص
+                d = min(d, abs(length(p) - _Circle.x));                             // الدائرة
+                d = min(d, length(p) - 0.22 + lw);                                  // نقطة النص
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    d = min(d, boxLines(p, s, _Box.x, _Box.y, hl));
+                    d = min(d, boxLines(p, s, _Box.z, _Box.w, hl));
+                    float2 spot = float2(s * (hl - _Half.z), 0);
+                    d = min(d, length(p - spot) - 0.18 + lw);                       // نقطة الجزاء
+                    // القوس برا المنطقة الكبيرة
+                    float arc = abs(length(p - spot) - _Half.w);
+                    float outside = s * (p.x - s * (hl - _Box.x)) * -1;
+                    d = min(d, outside > 0 ? arc : 1e3);
+                }
+                float aa = fwidth(d) * 1.2 + 1e-4;
+                float line = 1 - smoothstep(lw - aa, lw + aa, d);
+                float3 c = lerp(grass, _LineColor.rgb, line * 0.92);
+
+                // ظل خفيف قرب الجدران (عمق)
+                float edge = min(hl - abs(p.x), hw - abs(p.y));
+                c *= lerp(0.78, 1.0, saturate(edge / 2.5));
+                return fixed4(c, 1);
+            }
+            ENDCG
+        }
+    }
+}

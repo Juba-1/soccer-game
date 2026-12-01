@@ -2,3 +2,5 @@
 
 | الأصل | الملف | المصدر | الرخصة | يحتاج ذكر اسم؟ |
 |---|---|---|---|---|
+| شخصية لاعب كرة القدم (هيكل + قمصان + شورت + حذاء + 6 رؤوس + 18 حركة) | `unity/Assets/Game/Presentation/Resources/Characters/Footballer.fbx` | مركّبة بـ`tools/art/build_footballer.py` من Quaternius "Ultimate Modular Men" (Feb 2022)، نسخ glTF من صفحة الحزمة الرسمية quaternius.com/packs/ultimatemodularcharacters.html | CC0 1.0 (`licenses/Quaternius-UltimateModularMen-CC0.txt`) | لا (اختياري: Quaternius) |
+| الملعب والمدرجات والجمهور واللوحات والمرمى والكرة والسماء | مولدة بالكود: `Presentation/View/Art/StadiumBuilder.cs` + `Resources/Shaders/*.shader` | من صنعنا | ملكنا | لا |
