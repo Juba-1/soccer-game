@@ -18,7 +18,6 @@ namespace Game.Editor
             if (!assetPath.Contains(Folder)) return;
             var importer = (ModelImporter)assetImporter;
             importer.animationType = ModelImporterAnimationType.Legacy;
-            importer.generateAnimations = ModelImporterGenerateAnimations.GenerateAnimationsInRoot;
             importer.importAnimation = true;
             importer.importCameras = false;
             importer.importLights = false;
