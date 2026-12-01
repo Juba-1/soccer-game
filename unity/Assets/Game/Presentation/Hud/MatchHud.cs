@@ -146,7 +146,7 @@ namespace Game.Presentation.Hud
             float t = Time.unscaledTime - _bannerStart;
             // يدخل بتكبير سريع ويستقر (ease-out back)
             float k = Mathf.Clamp01(t / 0.28f);
-            float s = 1f + 2.2f * Mathf.Pow(k - 1f, 3) + 1.2f * Mathf.Pow(k - 1f, 2);
+            float s = Mathf.Max(0.05f, 1f + 2.2f * Mathf.Pow(k - 1f, 3) + 1.2f * Mathf.Pow(k - 1f, 2));   // صفر يخلي المصفوفة غير قابلة للعكس
             float h = 150f, y = 1080f * 0.36f;
             var slab = new Rect(0f, y - h * 0.5f * k, w, h * k);
             Box(slab, new Color(color.r * 0.5f, color.g * 0.5f, color.b * 0.5f, 0.75f));

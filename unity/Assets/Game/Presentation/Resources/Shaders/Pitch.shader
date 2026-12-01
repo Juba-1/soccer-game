@@ -88,8 +88,8 @@ Shader "Game/Pitch"
                     d = min(d, outside > 0 ? arc : 1e3);
                 }
                 float aa = fwidth(d) * 1.2 + 1e-4;
-                float line = 1 - smoothstep(lw - aa, lw + aa, d);
-                float3 c = lerp(grass, _LineColor.rgb, line * 0.92);
+                float lineMask = 1 - smoothstep(lw - aa, lw + aa, d);
+                float3 c = lerp(grass, _LineColor.rgb, lineMask * 0.92);
 
                 // ظل خفيف قرب الجدران (عمق)
                 float edge = min(hl - abs(p.x), hw - abs(p.y));

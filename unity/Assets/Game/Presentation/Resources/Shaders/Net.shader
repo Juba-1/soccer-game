@@ -27,8 +27,8 @@ Shader "Game/Net"
                 float2 g = abs(frac(i.uv / _Cell) - 0.5);
                 float d = 0.5 - max(g.x, g.y);
                 float w = fwidth(i.uv.x / _Cell) + fwidth(i.uv.y / _Cell);
-                float thread = 1 - smoothstep(_Thick - w * 0.5, _Thick + w * 0.5, d);
-                clip(thread - 0.5);
+                float threadMask = 1 - smoothstep(_Thick - w * 0.5, _Thick + w * 0.5, d);
+                clip(threadMask - 0.5);
                 return fixed4(_Color.rgb * 0.92, 1);
             }
             ENDCG
