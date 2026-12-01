@@ -16,7 +16,7 @@ namespace Game.Tests.EditMode
     /// </summary>
     public class CrossRuntimeDeterminismTests
     {
-        private const ulong ExpectedHash = 0x6D79D3CE70776B0AUL;
+        private const ulong ExpectedHash = 0x1517A7146404BA35UL; // D-053: التيربو 12 م/ث
 
         [Test]
         public void FixedCpuMatch_ProducesTheSameHash_OnEveryRuntime()

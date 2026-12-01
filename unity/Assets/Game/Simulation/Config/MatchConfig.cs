@@ -157,7 +157,7 @@ namespace Game.Simulation.Config
         {
             Radius = Fixed.FromRatio(2, 5),
             RunSpeed = Fixed.FromInt(7),
-            TurboSpeed = Fixed.FromRatio(19, 2),
+            TurboSpeed = Fixed.FromInt(12),
             CarrySpeedFactor = Fixed.FromRatio(9, 10),
             AccelTime = Fixed.FromRatio(1, 5),
             StopTime = Fixed.FromRatio(3, 20),
