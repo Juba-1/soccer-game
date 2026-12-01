@@ -22,7 +22,23 @@ namespace Game.Presentation.View.Art
             public string Head;
             public Color Skin;
             public Color Hair;
-            public Look(string head, Color skin, Color hair) { Head = head; Skin = skin; Hair = hair; }
+            /// <summary>مجسم خاص (Resources) بدل لاعبنا الافتراضي، على نفس الهيكل والحركات. فاضي = الافتراضي.</summary>
+            public string Model;
+            /// <summary>خامة المجسم الخاص (Resources).</summary>
+            public string Texture;
+            /// <summary>طول عظمة الرأس ÷ طول الشخصية (للحجم).</summary>
+            public float HeadRatio;
+            /// <summary>لون الطقم في الخامة (Hue من 0 لـ1) اللي يتحول للون الفريق. سالب = بدون تبديل.</summary>
+            public float KitHue;
+
+            public Look(string head, Color skin, Color hair)
+            {
+                Head = head; Skin = skin; Hair = hair; Model = null; Texture = null; HeadRatio = 0f; KitHue = -1f;
+            }
+
+            /// <summary>شخصية بمجسم وخامة خاصة.</summary>
+            public static Look Custom(string model, string texture, float headRatio, float kitHue) =>
+                new Look(null, Color.white, Color.white) { Model = model, Texture = texture, HeadRatio = headRatio, KitHue = kitHue };
         }
 
         private static Color C(int hex) => new Color(((hex >> 16) & 255) / 255f, ((hex >> 8) & 255) / 255f, (hex & 255) / 255f);
@@ -40,6 +56,8 @@ namespace Game.Presentation.View.Art
             KeeperShirt = C(0x16C2B0), KeeperShorts = C(0x10313A), KeeperSocks = C(0x16C2B0),
             Looks = new[]
             {
+                // اللاعب الأول: شخصية علي الخاصة (Tripo3D، ASSETS.md)، الأصفر المرسوم = 43° يصير أزرق الفريق
+                Look.Custom("Characters/HeroP1", "Characters/HeroP1_Color", 1.56f / 1.825f, 43.5f / 360f),
                 new Look("Head_Neat", SkinTan, HairBlack),
                 new Look("Head_Beard", SkinBrown, HairBlack),
                 new Look("Head_Casual", SkinLight, HairBrown),

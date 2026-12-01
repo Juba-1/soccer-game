@@ -11,7 +11,7 @@ namespace Game.Editor
     {
         private const string Folder = "/Resources/Characters/";
 
-        public override uint GetVersion() => 1;
+        public override uint GetVersion() => 2;
 
         private void OnPreprocessModel()
         {
@@ -26,6 +26,20 @@ namespace Game.Editor
             importer.animationCompression = ModelImporterAnimationCompression.KeyframeReduction;
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
             importer.useFileScale = true;
+        }
+
+        /// <summary>
+        /// خامات الشخصيات المولدة (Tripo) مقسومة لجزر صغيرة كثيرة: الـmipmaps تخلط ألوان الجزر المتجاورة من بعيد،
+        /// فنقفلها ونخلي الدقة كاملة.
+        /// </summary>
+        private void OnPreprocessTexture()
+        {
+            if (!assetPath.Contains(Folder)) return;
+            var importer = (TextureImporter)assetImporter;
+            importer.mipmapEnabled = false;
+            importer.maxTextureSize = 2048;
+            importer.filterMode = UnityEngine.FilterMode.Bilinear;
+            importer.wrapMode = UnityEngine.TextureWrapMode.Clamp;
         }
     }
 }

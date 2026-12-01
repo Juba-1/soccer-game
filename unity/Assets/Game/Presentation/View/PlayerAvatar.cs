@@ -16,10 +16,11 @@ namespace Game.Presentation.View
     /// </summary>
     public sealed class PlayerAvatar
     {
-        private const string ModelPath = "Characters/Footballer";
+        private const string DefaultModel = "Characters/Footballer";
 
-        // مقاسة في Blender من الملف نفسه (tools/art/build_footballer.py ← footballer.json)
-        private const float ModelHeadBone = 1.587f, ModelTop = 1.86f;
+        // مقاسة في Blender (tools/art/footballer.json). كل الشخصيات على نفس الهيكل ونفس الحركات،
+        // فتوقيتات الحركات تحت تنطبق على الكل؛ نسبة الرأس للطول تجي من Look لكل شخصية.
+        private const float DefaultHeadRatio = 1.587f / 1.86f;
         private const float RunFootSpeed = 3.03f;               // سرعة القدم المزروعة في حركة الجري (م/ث بحجم الملف)
         private const float KickContact = 0.583f, KickLength = 0.917f;
         private const float PunchImpact = 0.583f, PunchLength = 0.833f;
@@ -58,8 +59,10 @@ namespace Game.Presentation.View
             _root.SetParent(parent, false);
             _phaseOffset = slot * 0.37f;
 
-            var prefab = Resources.Load<GameObject>(ModelPath);
-            if (prefab == null) { Debug.LogError($"PlayerAvatar: model '{ModelPath}' missing."); return; }
+            var look = kit.Looks[slot % kit.Looks.Length];
+            string modelPath = keeper || string.IsNullOrEmpty(look.Model) ? DefaultModel : look.Model;
+            var prefab = Resources.Load<GameObject>(modelPath);
+            if (prefab == null) { Debug.LogError($"PlayerAvatar: model '{modelPath}' missing."); return; }
             _model = Object.Instantiate(prefab, _root, false).transform;
             _model.name = "Model";
             _anim = _model.GetComponentInChildren<Animation>();
@@ -75,7 +78,8 @@ namespace Game.Presentation.View
             }
             _anim.playAutomatically = false;
 
-            var look = kit.Looks[slot % kit.Looks.Length];
+            bool custom = modelPath != DefaultModel;
+            Material textured = custom ? TexturedMaterial(look, kit) : null;
             _renderers = _model.GetComponentsInChildren<Renderer>(true);
             foreach (var r in _renderers)
             {
@@ -88,7 +92,8 @@ namespace Game.Presentation.View
                 if (!show) continue;
                 var shared = r.sharedMaterials;
                 for (int m = 0; m < shared.Length; m++)
-                    shared[m] = ArtMaterials.Get(ArtMaterials.Toon, ColorFor(shared[m] != null ? shared[m].name : "", kit, look, keeper));
+                    shared[m] = textured != null ? textured
+                        : ArtMaterials.Get(ArtMaterials.Toon, ColorFor(shared[m] != null ? shared[m].name : "", kit, look, keeper));
                 r.sharedMaterials = shared;
                 if (r is SkinnedMeshRenderer skinned) skinned.updateWhenOffscreen = true;
             }
@@ -96,9 +101,28 @@ namespace Game.Presentation.View
             // الحجم من عظمة الرأس (يشتغل مهما كانت وحدة الاستيراد)
             Sample("Idle", 0f);
             var head = FindDeep(_model, "Head");
-            float headY = head != null ? head.position.y - _root.position.y : ModelHeadBone;
-            _scale = playerHeight * (ModelHeadBone / ModelTop) / Mathf.Max(0.01f, headY);
+            float ratio = custom && look.HeadRatio > 0f ? look.HeadRatio : DefaultHeadRatio;
+            float headY = head != null ? head.position.y - _root.position.y : ratio * playerHeight;
+            _scale = playerHeight * ratio / Mathf.Max(0.01f, headY);
             _model.localScale = _model.localScale * _scale;
+        }
+
+        /// <summary>
+        /// شخصية بخامة مرسومة (مثل مجسمات Tripo): نفس الشيدر الكرتوني مع الخامة، ولون الطقم المرسوم
+        /// (نطاق Hue في Look) يتحول للون الفريق عشان يبان من أي فريق.
+        /// </summary>
+        private static Material TexturedMaterial(TeamKit.Look look, TeamKit kit)
+        {
+            var m = ArtMaterials.Create(ArtMaterials.Toon, Color.white);
+            var tex = string.IsNullOrEmpty(look.Texture) ? null : Resources.Load<Texture2D>(look.Texture);
+            if (tex == null) Debug.LogError($"PlayerAvatar: texture '{look.Texture}' missing.");
+            else m.mainTexture = tex;
+            if (look.KitHue >= 0f)
+            {
+                m.SetColor("_KeyTarget", kit.Primary);
+                m.SetVector("_KeyHue", new Vector4(look.KitHue, 0.06f, 0.5f, 1f));
+            }
+            return m;
         }
 
         private static Color ColorFor(string material, TeamKit kit, TeamKit.Look look, bool keeper)
