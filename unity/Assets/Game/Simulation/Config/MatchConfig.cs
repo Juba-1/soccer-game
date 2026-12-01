@@ -98,7 +98,7 @@ namespace Game.Simulation.Config
             HalfLength = Fixed.FromInt(30),          // ملعب 60×36
             HalfWidth = Fixed.FromInt(18),
             GoalHalfWidth = Fixed.FromRatio(7, 2),    // مرمى 7 م
-            GoalHeight = Fixed.FromRatio(5, 2),
+            GoalHeight = Fixed.FromRatio(16, 5),      // 3.2 م = 0.089 من العرض، مقاس (mechanics-book §1، D-053)
             WallRestitution = Fixed.FromRatio(7, 10),
             GoalDepth = Fixed.FromRatio(3, 2),
             NetRestitution = Fixed.FromRatio(1, 5),

@@ -18,7 +18,8 @@ namespace Game.Presentation.View
         private static readonly Color[] TeamColors = { new Color(0.15f, 0.45f, 0.95f), new Color(0.95f, 0.3f, 0.2f) };
         private static readonly Color[] KeeperColors = { new Color(0.1f, 0.8f, 0.9f), new Color(0.95f, 0.75f, 0.1f) };
         private static readonly Color ControlledMarkerColor = new Color(1f, 1f, 0.3f);
-        private const float PlayerHeight = 1.8f;
+        // طول اللاعب = 0.062 من عرض الملعب في الأصلية (2.2 م على عرض 36)، مقاس (mechanics-book §2، D-053)
+        private const float PlayerHeight = 2.2f;
         private const float WallHeight = 1.2f;
         private const float WallThickness = 0.5f;
         /// <summary>الكرة ترتسم أكبر من حجمها في المحاكاة عشان تنقرأ من الكاميرا البعيدة (عرض فقط).</summary>
