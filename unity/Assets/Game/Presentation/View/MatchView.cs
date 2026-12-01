@@ -102,7 +102,7 @@ namespace Game.Presentation.View
             var emblemMat = ArtMaterials.Get(ArtMaterials.Unlit, new Color(1f, 1f, 1f, 0.85f));
             for (int arm = 0; arm < 3; arm++)
             {
-                var a = shapes.Create(PrototypeShapes.Kind.Box, "EmblemArm", _spotEmblem, new Vector3(0.62f, 0.01f, 0.1f), Color.white);
+                var a = shapes.Create(PrototypeShapes.Kind.Box, "EmblemArm", _spotEmblem, new Vector3(spot * 0.75f, 0.01f, 0.22f), Color.white);
                 a.GetComponent<Renderer>().sharedMaterial = emblemMat;
                 a.localRotation = Quaternion.Euler(0f, arm * 60f, 0f);
                 a.localPosition = Vector3.up * 0.02f;

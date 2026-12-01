@@ -115,7 +115,7 @@ namespace Game.Presentation.View
                 case "Eye": return new Color(0.06f, 0.05f, 0.05f);
                 case "Shirt": return keeper ? kit.KeeperShirt : kit.Shirt;
                 case "Shorts": return keeper ? kit.KeeperShorts : kit.Shorts;
-                case "ShortsTrim": return keeper ? kit.KeeperShirt : kit.Trim == Color.white ? kit.Primary : kit.Trim;
+                case "ShortsTrim": return keeper ? kit.KeeperShirt : kit.Shorts.grayscale > 0.6f ? kit.Primary : kit.Trim;   // الخطوط تبان على الشورت
                 case "Socks": return keeper ? kit.KeeperSocks : kit.Socks;
                 case "Boots": return kit.Boots;
                 case "BootsTrim": return kit.Primary;
