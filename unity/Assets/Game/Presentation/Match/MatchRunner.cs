@@ -8,6 +8,7 @@ using Game.Simulation.Config;
 using Game.Simulation.Input;
 using Game.Simulation.State;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Game.Presentation.Match
 {
@@ -37,6 +38,8 @@ namespace Game.Presentation.Match
         private MatchHud _hud;
         private double _accumulator;
         private double _tickDuration;
+        /// <summary>معلومات المطور (إطارات، بصمة، الأزرار) مخفية، وتطلع بـF1.</summary>
+        private bool _showDebug;
 
         private void Awake()
         {
@@ -54,7 +57,7 @@ namespace Game.Presentation.Match
             _overlay = new DebugOverlay();
             _input = new LocalInputReader();
             _cpu = new CpuController(config, CpuControllerSlot, DefaultCpuLevel, DefaultSeed);
-            _hud = new MatchHud();
+            _hud = new MatchHud(_view.Kits);
         }
 
         private void Update()
@@ -75,8 +78,9 @@ namespace Game.Presentation.Match
             if (ticks == MaxTicksPerFrame) _accumulator = 0;
 
             float alpha = (float)(_accumulator / _tickDuration);
-            _view.Render(_previous, _simulation.State, alpha);
+            _view.Render(_previous, _simulation.State, alpha, Time.unscaledDeltaTime);
             if (_input.CameraCyclePressed()) CycleCamera();
+            if (Keyboard.current != null && Keyboard.current.f1Key.wasPressedThisFrame) _showDebug = !_showDebug;
             _camera.Update(_simulation.State, _view, Time.unscaledDeltaTime);
             _overlay.CountFrame(Time.unscaledDeltaTime);
         }
@@ -91,8 +95,8 @@ namespace Game.Presentation.Match
 
         private void OnGUI()
         {
-            _hud.Draw(_simulation.State, _simulation.Config);
-            _overlay.Draw(_simulation.State, _simulation.Config.TicksPerSecond);
+            _hud.Draw(_simulation.State, _simulation.Config, !_input.SecondPlayerPresent);
+            if (_showDebug) _overlay.Draw(_simulation.State, _simulation.Config.TicksPerSecond);
         }
     }
 }
