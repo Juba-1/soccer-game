@@ -49,7 +49,8 @@ namespace Game.Presentation.Hud
             DrawChargeBars(state, config);
             DrawMeters(state, config);
             if (_notice != null && Time.unscaledTime < _noticeUntil)
-                DrawShadowed(new Rect(0f, Screen.height - 60f, w, 32f), _notice, _info);
+                // تحت العدادات وفوق شعار الهدف، بعيد عن سطور المساعدة اللي تحت
+                DrawShadowed(new Rect(0f, Screen.height * 0.24f, w, 32f), _notice, _info);
         }
 
         private static string PeriodName(MatchState state)
