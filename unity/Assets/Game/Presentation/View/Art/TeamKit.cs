@@ -30,15 +30,17 @@ namespace Game.Presentation.View.Art
             public float HeadRatio;
             /// <summary>لون الطقم في الخامة (Hue من 0 لـ1) اللي يتحول للون الفريق. سالب = بدون تبديل.</summary>
             public float KitHue;
+            /// <summary>حركات المجسم الخاص وتوقيتاتها. فاضي = حركات لاعبنا.</summary>
+            public MoveSet Moves;
 
             public Look(string head, Color skin, Color hair)
             {
-                Head = head; Skin = skin; Hair = hair; Model = null; Texture = null; HeadRatio = 0f; KitHue = -1f;
+                Head = head; Skin = skin; Hair = hair; Model = null; Texture = null; HeadRatio = 0f; KitHue = -1f; Moves = null;
             }
 
-            /// <summary>شخصية بمجسم وخامة خاصة.</summary>
-            public static Look Custom(string model, string texture, float headRatio, float kitHue) =>
-                new Look(null, Color.white, Color.white) { Model = model, Texture = texture, HeadRatio = headRatio, KitHue = kitHue };
+            /// <summary>شخصية بمجسم وخامة وحركات خاصة.</summary>
+            public static Look Custom(string model, string texture, float headRatio, float kitHue, MoveSet moves) =>
+                new Look(null, Color.white, Color.white) { Model = model, Texture = texture, HeadRatio = headRatio, KitHue = kitHue, Moves = moves };
         }
 
         private static Color C(int hex) => new Color(((hex >> 16) & 255) / 255f, ((hex >> 8) & 255) / 255f, (hex & 255) / 255f);
@@ -56,8 +58,9 @@ namespace Game.Presentation.View.Art
             KeeperShirt = C(0x16C2B0), KeeperShorts = C(0x10313A), KeeperSocks = C(0x16C2B0),
             Looks = new[]
             {
-                // اللاعب الأول: شخصية علي الخاصة (Tripo3D، ASSETS.md)، الأصفر المرسوم = 43° يصير أزرق الفريق
-                Look.Custom("Characters/HeroP1", "Characters/HeroP1_Color", 1.56f / 1.825f, 43.5f / 360f),
+                // اللاعب الأول: شخصية علي الخاصة بهيكلها وحركاتها (Tripo3D، ASSETS.md، D-057).
+                // نسبة الرأس من tools/art/build_hero.py، والأصفر المرسوم (43°) يصير أزرق الفريق
+                Look.Custom("Characters/HeroP1", "Characters/HeroP1_Color", 0.833f, 43.5f / 360f, MoveSet.Hero),
                 new Look("Head_Neat", SkinTan, HairBlack),
                 new Look("Head_Beard", SkinBrown, HairBlack),
                 new Look("Head_Casual", SkinLight, HairBrown),

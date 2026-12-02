@@ -18,13 +18,9 @@ namespace Game.Presentation.View
     {
         private const string DefaultModel = "Characters/Footballer";
 
-        // مقاسة في Blender (tools/art/footballer.json). كل الشخصيات على نفس الهيكل ونفس الحركات،
-        // فتوقيتات الحركات تحت تنطبق على الكل؛ نسبة الرأس للطول تجي من Look لكل شخصية.
+        // مقاسة في Blender (tools/art/footballer.json). أسماء الحركات وتوقيتاتها لكل شخصية في MoveSet،
+        // ونسبة الرأس للطول تجي من Look.
         private const float DefaultHeadRatio = 1.587f / 1.86f;
-        private const float RunFootSpeed = 3.03f;               // سرعة القدم المزروعة في حركة الجري (م/ث بحجم الملف)
-        private const float KickContact = 0.583f, KickLength = 0.917f;
-        private const float PunchImpact = 0.583f, PunchLength = 0.833f;
-        private const float DeathFallEnd = 0.75f;               // الجسم على الأرض من هنا
         private const float MaxRunRate = 2.3f;                  // أسرع من كذا تصير الخطوات هستيرية؛ الباقي ميلان للأمام
         private const float FadeSeconds = 0.09f;
         private const float GetUpSeconds = 0.28f;
@@ -38,6 +34,7 @@ namespace Game.Presentation.View
         private readonly MaterialPropertyBlock _block = new MaterialPropertyBlock();
         private readonly float _scale;
         private readonly float _phaseOffset;
+        private readonly MoveSet _moves = MoveSet.Footballer;
 
         private float _runPhase;
         private string _lastClip;
@@ -79,6 +76,7 @@ namespace Game.Presentation.View
             _anim.playAutomatically = false;
 
             bool custom = modelPath != DefaultModel;
+            if (custom && look.Moves != null) _moves = look.Moves;
             Material textured = custom ? TexturedMaterial(look, kit) : null;
             _renderers = _model.GetComponentsInChildren<Renderer>(true);
             foreach (var r in _renderers)
@@ -99,7 +97,7 @@ namespace Game.Presentation.View
             }
 
             // الحجم من عظمة الرأس (يشتغل مهما كانت وحدة الاستيراد)
-            Sample("Idle", 0f);
+            Sample(_moves.Idle, 0f);
             var head = FindDeep(_model, "Head");
             float ratio = custom && look.HeadRatio > 0f ? look.HeadRatio : DefaultHeadRatio;
             float headY = head != null ? head.position.y - _root.position.y : ratio * playerHeight;
@@ -169,6 +167,7 @@ namespace Game.Presentation.View
             float flash = 0f;
             string clip;
             float time;
+            var mv = _moves;
 
             switch (cur.Action)
             {
@@ -177,14 +176,14 @@ namespace Game.Presentation.View
                 {
                     int startup = config.TicksFor(cur.Action == PlayerAction.PassWindup ? config.Kick.GroundPassStartup : config.Kick.ShotStartup);
                     float k = Mathf.Clamp01((now - cur.ActionStartTick) / Mathf.Max(1, startup));
-                    clip = "Kick_Right"; time = k * KickContact * 0.9f;    // يقف قبل التلامس لين الإفلات (الشحن)
+                    clip = mv.Kick; time = k * mv.KickContact * 0.9f;    // يقف قبل التلامس لين الإفلات (الشحن)
                     break;
                 }
                 case PlayerAction.SpotlightWindup:
                 {
                     int windup = config.TicksFor(config.Specials.SpotlightShotWindup);
                     float k = Mathf.Clamp01((now - cur.ActionStartTick) / Mathf.Max(1, windup));
-                    clip = "Kick_Right"; time = k * KickContact * 0.95f;
+                    clip = mv.Kick; time = k * mv.KickContact * 0.95f;
                     offset.y = Mathf.Sin(k * Mathf.PI) * 1.1f;             // قفزة الضوء
                     break;
                 }
@@ -192,7 +191,7 @@ namespace Game.Presentation.View
                 {
                     int release = _releaseTick == int.MinValue ? cur.RecoveryEndTick - 16 : _releaseTick;
                     float k = Mathf.Clamp01((now - release) / Mathf.Max(1, cur.RecoveryEndTick - release));
-                    clip = "Kick_Right"; time = KickContact + k * (KickLength - KickContact);
+                    clip = mv.Kick; time = mv.KickContact + k * (mv.KickLength - mv.KickContact);
                     break;
                 }
                 case PlayerAction.Hit:
@@ -200,16 +199,22 @@ namespace Game.Presentation.View
                     var c = config.Contact;
                     float startup = config.TicksFor(c.HitStartup) / tps;
                     float rest = (config.TicksFor(c.HitActive) + config.TicksFor(c.HitRecovery)) / tps;
-                    clip = "Punch_Right";
-                    time = elapsed < startup ? elapsed / startup * PunchImpact
-                        : PunchImpact + Mathf.Clamp01((elapsed - startup) / rest) * (PunchLength - PunchImpact);
+                    clip = mv.Punch;
+                    time = elapsed < startup ? elapsed / startup * mv.PunchImpact
+                        : mv.PunchImpact + Mathf.Clamp01((elapsed - startup) / rest) * (mv.PunchLength - mv.PunchImpact);
                     break;
                 }
                 case PlayerAction.Slide:
                 {
+                    if (mv.Slide != null)
+                    {
+                        // حركة غطسة خاصة: من الانطلاق لين يلمس الأرض
+                        clip = mv.Slide; time = Mathf.Min(mv.SlideFrom + elapsed * mv.SlideRate, mv.SlideTo);
+                        break;
+                    }
                     // زحلقة بالرجل: الرجل ممدودة (لحظة الركلة)، الجسم مايل لورا وواطي
                     float k = Mathf.Clamp01(elapsed / 0.12f);
-                    clip = "Kick_Right"; time = KickContact;
+                    clip = mv.Kick; time = mv.KickContact;
                     extra = Quaternion.Euler(-62f * k, 0f, 0f);
                     offset.y = -0.35f * k * _scale;
                     break;
@@ -218,27 +223,33 @@ namespace Game.Presentation.View
                 {
                     float dur = (config.TicksFor(config.Contact.DekeStartup) + config.TicksFor(config.Contact.DekeActive)) / tps;
                     float k = Mathf.Clamp01(elapsed / dur);
-                    clip = "Run"; time = Locomotion(speed, deltaTime);
+                    if (mv.Deke != null)
+                    {
+                        // شقلبة فوق المدافع على طول المراوغة والرجوع
+                        float all = dur + config.TicksFor(config.Contact.DekeRecovery) / tps;
+                        clip = mv.Deke; time = Mathf.Lerp(mv.DekeFrom, mv.DekeTo, Mathf.Clamp01(elapsed / all));
+                    }
+                    else { clip = mv.Run; time = Locomotion(speed, deltaTime); }
                     offset.y = Mathf.Sin(k * Mathf.PI) * 0.75f;
                     break;
                 }
                 case PlayerAction.Protect:
-                    clip = "Run"; time = Locomotion(speed, deltaTime);
+                    clip = mv.Run; time = Locomotion(speed, deltaTime);
                     extra = Quaternion.Euler(0f, elapsed * 1500f, 0f);
                     break;
                 case PlayerAction.Dodge:
                 {
-                    clip = "Run_Right"; time = Locomotion(speed, deltaTime);
+                    clip = mv.Dodge; time = Locomotion(speed, deltaTime);
                     float k = Mathf.Sin(Mathf.Clamp01(elapsed / 0.3f) * Mathf.PI);
                     extra = Quaternion.Euler(0f, 0f, -28f * k);
                     break;
                 }
                 case PlayerAction.KnockedDown:
                 {
-                    clip = "Death";
+                    clip = mv.Death;
                     float left = (cur.RecoveryEndTick - now) / tps;
-                    time = left < GetUpSeconds ? Mathf.Lerp(0f, DeathFallEnd, Mathf.Clamp01(left / GetUpSeconds))
-                                               : Mathf.Min(elapsed * 1.5f, DeathFallEnd);
+                    time = left < GetUpSeconds ? Mathf.Lerp(0f, mv.DeathFallEnd, Mathf.Clamp01(left / GetUpSeconds))
+                                               : Mathf.Min(elapsed * 1.5f, mv.DeathFallEnd);
                     flash = Mathf.Clamp01(1f - elapsed / 0.12f) * 0.8f;
                     break;
                 }
@@ -248,7 +259,7 @@ namespace Game.Presentation.View
                     Vector3 right = _yaw * Vector3.right;
                     float side = Vector3.Dot(velocity, right) >= 0f ? 1f : -1f;
                     float k = Mathf.Clamp01(elapsed / 0.12f);
-                    clip = "Idle_Gun"; time = 0.2f;
+                    clip = mv.Hold; time = 0.2f;
                     extra = Quaternion.Euler(0f, 0f, -side * 78f * k);
                     offset = right * side * 0.4f * k + Vector3.up * (0.45f * k);
                     break;
@@ -259,17 +270,17 @@ namespace Game.Presentation.View
                     if (state.Phase == MatchPhase.GoalScored && !holding)
                     {
                         bool scored = state.KickoffTeam != cur.Team;   // بعد الهدف، اللي استقبل يبدأ
-                        clip = scored ? "Wave" : "Idle_Neutral";
-                        time = Mathf.Repeat(Time.time * (scored ? 1.2f : 0.6f) + _phaseOffset, 1.66f);
+                        clip = scored ? mv.Wave : mv.Disappointed;
+                        time = Mathf.Repeat(Time.time * (scored ? 1.2f : 0.6f) + _phaseOffset, mv.CelebrateCycle);
                     }
-                    else if (holding) { clip = "Idle_Gun"; time = Mathf.Repeat(Time.time + _phaseOffset, 1.66f); }
+                    else if (holding) { clip = mv.Hold; time = Mathf.Repeat(Time.time + _phaseOffset, mv.IdleCycle); }
                     else
                     {
                         float run = Mathf.InverseLerp(0.3f, 2.5f, speed);
-                        if (run <= 0f) { clip = "Idle"; time = Mathf.Repeat(Time.time + _phaseOffset, 1.66f); }
+                        if (run <= 0f) { clip = mv.Idle; time = Mathf.Repeat(Time.time + _phaseOffset, mv.IdleCycle); }
                         else
                         {
-                            clip = "Run"; time = Locomotion(speed, deltaTime);
+                            clip = mv.Run; time = Locomotion(speed, deltaTime);
                             // سرعة أعلى من خطوة الحركة: ميلان للأمام يبين الاندفاع (التيربو)
                             float lean = Mathf.Clamp01((speed - 8f) / 4f) * 10f;
                             extra = Quaternion.Euler(lean, 0f, 0f);
@@ -287,8 +298,8 @@ namespace Game.Presentation.View
         /// <summary>طور حركة الجري: يتقدم بسرعة اللاعب عشان القدم ما تتزحلق (لين حد معين).</summary>
         private float Locomotion(float speed, float deltaTime)
         {
-            float rate = Mathf.Min(MaxRunRate, speed / (RunFootSpeed * _scale));
-            _runPhase = Mathf.Repeat(_runPhase + deltaTime * Mathf.Max(0.6f, rate), 0.8f);
+            float rate = Mathf.Min(MaxRunRate, speed / (_moves.RunFootSpeed * _scale));
+            _runPhase = Mathf.Repeat(_runPhase + deltaTime * Mathf.Max(0.6f, rate), _moves.RunCycle);
             return _runPhase;
         }
 

@@ -31,12 +31,12 @@
 | `Presentation/Match/` | `MatchRunner`: التوقيت (خطوات ثابتة + رسم ناعم بينها) | الجسر الوحيد بين Unity والمحاكاة. |
 | `Presentation/Input/` | `LocalInputReader`: أيادي سوني وإكسبوكس والكيبورد ← `FrameInput` | تخصيص الأزرار وتوزيع الأيادي هنا. |
 | `Presentation/View/` | الرسم (`MatchView`)، اللاعب المتحرك (`PlayerAvatar`: يختار الحركة ووقتها من حالة المحاكاة، D-055)، الكاميرا (`CameraRig` + أرقام أوضاعها في `CameraProfile`)، تحويل الإحداثيات (`WorldSpace`) | الستايل الفني يبدل هذا المجلد بس. |
-| `Presentation/View/Art/` | الملعب المبني بالكود (`StadiumBuilder`)، هويات الفرق وألوانها (`TeamKit`)، المواد (`ArtMaterials`)، دمج المجسمات (`MeshBuilder`) | |
+| `Presentation/View/Art/` | الملعب المبني بالكود (`StadiumBuilder`)، هويات الفرق وألوانها (`TeamKit`)، حركات كل شخصية وتوقيتاتها (`MoveSet`، D-057)، المواد (`ArtMaterials`)، دمج المجسمات (`MeshBuilder`) | |
 | `Presentation/Resources/` | الشيدرات (`Shaders/`)، الشخصية (`Characters/Footballer.fbx`)، الخط (`Fonts/`). كل شي يتحمل بالاسم وقت التشغيل | شيدرات Unity الافتراضية تنحذف من الويب: نستخدم شيدراتنا بس. |
 | `Presentation/Hud/` | واجهة المباراة: لوحة النتيجة بأسماء الفرق، عدادات القوة، الشعارات، الشحن، علامة اللاعب | |
 | `Presentation/Diagnostics/` | شاشة معلومات المطور (F1) | |
 | `Editor/CharacterModelImport.cs` | إعداد استيراد الشخصيات (حركات Legacy) | |
-| `tools/art/` | سكربتات Blender: تركيب الشخصية من القطع، المعاينة، قياسات الحركات (`footballer.json`) | تشتغل بـ`bpy` (pip). |
+| `tools/art/` | سكربتات Blender: تركيب الشخصية من القطع، تجهيز شخصية جاهزة بهيكلها (`build_hero.py`، D-057)، معاينة الحركات (`clip_sheet.py`)، قياسات الحركات (`footballer.json`، `hero.json`) | تشتغل بـ`bpy` (pip). |
 | `Editor/` | سكربت البناء وأدوات المحرر | |
 | `Tests/EditMode/` | كل الاختبارات | تشتغل في Unity وبدون Unity (`tools/simtest`). |
 
