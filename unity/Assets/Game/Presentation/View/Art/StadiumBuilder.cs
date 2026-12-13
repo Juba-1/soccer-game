@@ -59,7 +59,7 @@ namespace Game.Presentation.View.Art
                 pitchMat.SetColor("_GrassA", new Color(0.15f, 0.33f, 0.13f));
                 pitchMat.SetColor("_GrassB", new Color(0.12f, 0.28f, 0.11f));
                 pitchMat.SetColor("_LineColor", new Color(1f, 0.9f, 0.75f));
-                pitchMat.SetFloat("_LineGlow", 1.5f);
+                pitchMat.SetFloat("_LineGlow", 1.12f);
                 pitchMat.SetFloat("_Scorch", 1f);
             }
             float box = BigBoxDepth * W;

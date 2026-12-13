@@ -112,7 +112,8 @@ namespace Game.Presentation.View
             float yawGoal = profile.DiagonalYawDegrees * _attackSign;
 
             float visibleHalf = distance * tanHalfH;
-            Vector2 focusGoal = new Vector2(target.x + profile.LeadFraction * 2f * visibleHalf * _attackSign, target.z);
+            // FarBias: نرفع التركيز شوي لبعيد عشان شريط النتيجة فوق ما يغطي الكرة
+            Vector2 focusGoal = new Vector2(target.x + profile.LeadFraction * 2f * visibleHalf * _attackSign, target.z + profile.FarBias);
             // أول إطار، أو بداية جديدة من الوسط (اللاعبين انتقلوا لمواقعهم فجأة): قطع مباشر بدل ما تطير الكاميرا عبر الملعب
             if (!_initialized || restart)
             {
@@ -173,7 +174,8 @@ namespace Game.Presentation.View
         private void ClampFocus(in CameraProfile profile, float visibleHalf, float visibleDepth)
         {
             float maxX = Mathf.Max(0f, _halfLength + LengthMargin - visibleHalf);
-            float maxZ = profile.FitFullWidth ? 0f : Mathf.Max(0f, _halfWidth + WidthMargin * 0.5f - visibleDepth * 0.5f);
+            // الأوضاع القريبة: تقدر توصل لين يبان الجدار (ونص الخندق ورا) عشان الكرة عند الخط ما تختفي تحت الواجهة فوق
+            float maxZ = profile.FitFullWidth ? 0f : Mathf.Max(0f, _halfWidth + WidthMargin * 1.5f - visibleDepth * 0.5f);
             _focus = new Vector2(Mathf.Clamp(_focus.x, -maxX, maxX), Mathf.Clamp(_focus.y, -maxZ, maxZ));
         }
 

@@ -67,7 +67,7 @@ namespace Game.Presentation.View.Art
                 Run(new Vector3(side * ox, 0, -hw), new Vector3(side * ox, 0, -goalHalf));
             }
             MeshBuilder.Spawn(_root, "Walls", body.Build("Walls"), ArtMaterials.Create(ArtMaterials.Rock, Color.white));
-            var rimMat = LavaMaterial(crust: 0.15f, intensity: 3.2f, flow: new Vector4(1f, 0.3f, 0.6f, 0.9f));
+            var rimMat = LavaMaterial(crust: 0.2f, intensity: 2.0f, flow: new Vector4(1f, 0.3f, 0.6f, 0.9f));
             MeshBuilder.Spawn(_root, "WallLava", rim.Build("WallLava"), rimMat);
         }
 
@@ -86,7 +86,7 @@ namespace Game.Presentation.View.Art
                 mb.AddQuad(new Vector3(-x1, y, -z0), new Vector3(-x0, y, -z0), new Vector3(-x0, y, z0), new Vector3(-x1, y, z0), Color.white);
             }
             Ring(inX, inZ, outX, outZ);
-            MeshBuilder.Spawn(_root, "LavaMoat", mb.Build("LavaMoat"), LavaMaterial(crust: 0.3f, intensity: 2.6f, flow: new Vector4(1f, 0.2f, 0.45f, 0.35f)));
+            MeshBuilder.Spawn(_root, "LavaMoat", mb.Build("LavaMoat"), LavaMaterial(crust: 0.5f, intensity: 1.6f, flow: new Vector4(1f, 0.2f, 0.45f, 0.35f)));
         }
 
         /// <summary>أرض حمم كبيرة تحت كل شي: تبان بين المدرجات والجروف، أغلبها قشرة سودا وشقوق تلمع.</summary>

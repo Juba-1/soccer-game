@@ -73,7 +73,7 @@ namespace Game.Presentation.View.Art
             SkyTop = new Color(0.05f, 0.015f, 0.02f), SkyHorizon = new Color(0.32f, 0.07f, 0.03f),
             SkyGlow = new Color(0.9f, 0.28f, 0.05f), SkySmoke = 0.85f,
             Background = new Color(0.12f, 0.03f, 0.02f),
-            BloomThreshold = 0.95f, BloomStrength = 0.75f,
+            BloomThreshold = 1.05f, BloomStrength = 0.5f,
             Saturation = 1.28f, Contrast = 1.12f, Exposure = 1.04f,
             ShadowTint = new Color(0.75f, 0.35f, 0.45f), ShadowTintStrength = 0.22f, Vignette = 0.4f,
         };

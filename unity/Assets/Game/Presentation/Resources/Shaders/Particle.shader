@@ -23,7 +23,7 @@ Shader "Game/Particle"
             #pragma vertex vert
             #pragma fragment frag
             #include "UnityCG.cginc"
-            half _Shape, _Intensity, _Softness;
+            half _Shape, _Intensity, _Softness, _DstBlend;
             struct appdata { float4 vertex : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
             struct v2f { float4 pos : SV_POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
             v2f vert (appdata v) { v2f o; o.pos = UnityObjectToClipPos(v.vertex); o.color = v.color; o.uv = v.uv; return o; }

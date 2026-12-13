@@ -118,14 +118,15 @@ Shader "Game/Pitch"
                 // ملعب النار: بقع محروقة، وشقوق جمر قرب الأطراف تنبض. الوسط يبقى نظيف عشان القراءة
                 if (_Scorch > 0)
                 {
-                    float burnt = smoothstep(0.45, 0.8, noise(p * 0.18) * 0.7 + noise(p * 0.9) * 0.3);
-                    float nearEdge = 1 - smoothstep(0.5, 7.0, edge);
-                    c *= lerp(1, 0.55, burnt * _Scorch * 0.7 + nearEdge * _Scorch * 0.35);
-                    float k = cracks(p * 0.42 + noise(p * 0.7) * 0.6);
-                    float crackLine = 1 - smoothstep(0.015, 0.06 + nearEdge * 0.05, k);
+                    float burnt = smoothstep(0.5, 0.85, noise(p * 0.18) * 0.7 + noise(p * 0.9) * 0.3);
+                    float nearEdge = 1 - smoothstep(0.3, 4.5, edge);
+                    c *= lerp(1, 0.6, burnt * _Scorch * 0.5 + nearEdge * _Scorch * 0.35);
+                    float k = cracks(p * 0.3 + noise(p * 0.7) * 0.6);
+                    float crackLine = 1 - smoothstep(0.01, 0.035 + nearEdge * 0.05, k);
                     float pulse = 0.65 + 0.35 * sin(_Time.y * 2.1 + noise(p * 0.3) * 6.28);
-                    float amount = saturate(nearEdge * 1.2 + burnt * 0.25) * (1 - lineMask);
-                    c += _EmberColor.rgb * crackLine * amount * _Scorch * pulse * 2.2;
+                    // الشقوق قوية عند الجدار بس، وتختفي تقريباً في نص الملعب (القراءة أولاً)
+                    float amount = (nearEdge * 1.1 + burnt * nearEdge * 0.4 + 0.05 * burnt) * (1 - lineMask);
+                    c += _EmberColor.rgb * crackLine * saturate(amount) * _Scorch * pulse * 1.5;
                 }
                 return fixed4(c, 1);
             }

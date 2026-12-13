@@ -44,12 +44,15 @@ namespace Game.Presentation.View
         public readonly bool FollowCarrier;
         /// <summary>كم تميل نقطة التركيز من الكرة باتجاه لاعب اليد الأولى (0 = الكرة بس).</summary>
         public readonly float ControlledPull;
+        /// <summary>إزاحة التركيز لبعيد (متر)، عشان الواجهة فوق ما تغطي اللعب في الأوضاع القريبة.</summary>
+        public readonly float FarBias;
 
         public CameraProfile(string name, float pitchDegrees, float verticalFov, float visibleLengthFraction, bool fitFullWidth,
             float leadFraction, float smoothTime, float deadZoneFraction, float goalZoomStrength, float diagonalYawDegrees, bool followCarrier,
-            float controlledPull = 0f)
+            float controlledPull = 0f, float farBias = 0f)
         {
             ControlledPull = controlledPull;
+            FarBias = farBias;
             Name = name;
             PitchDegrees = pitchDegrees;
             VerticalFov = verticalFov;
@@ -78,11 +81,11 @@ namespace Game.Presentation.View
             leadFraction: 0f, smoothTime: 0.12f, deadZoneFraction: 0f, goalZoomStrength: 0.30f, diagonalYawDegrees: 35f, followCarrier: true);
 
         // الأركيد (D-059): مثل الأصلية الجانبية (35-45% من الطول، ميل 35-40°، research/notes/01) بس أقرب شوي:
-        // اللاعب القريب ياخذ ~20% من ارتفاع الشاشة بدل ~9% في التنافسي. العرض ما يبان كامل، فتتبع الكرة بالعرض كمان.
+        // اللاعب القريب ياخذ ~22% من ارتفاع الشاشة بدل ~9% في التنافسي. العرض ما يبان كامل، فتتبع الكرة بالعرض كمان.
         public static readonly CameraProfile Arena = new CameraProfile(
-            "Arena", pitchDegrees: 40f, verticalFov: 36f, visibleLengthFraction: 0.34f, fitFullWidth: false,
+            "Arena", pitchDegrees: 40f, verticalFov: 36f, visibleLengthFraction: 0.30f, fitFullWidth: false,
             leadFraction: 0.12f, smoothTime: 0.22f, deadZoneFraction: 0.04f, goalZoomStrength: 0.1f, diagonalYawDegrees: 0f, followCarrier: false,
-            controlledPull: 0.25f);
+            controlledPull: 0.18f, farBias: 1.5f);
 
         /// <summary>ترتيب التبديل بزر الكاميرا: الأركيد أول (الافتراضي).</summary>
         private static readonly CameraMode[] Order = { CameraMode.Arena, CameraMode.Competitive, CameraMode.Classic, CameraMode.Cinematic };
