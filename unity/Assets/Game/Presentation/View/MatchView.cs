@@ -47,13 +47,15 @@ namespace Game.Presentation.View
         private float _cheer;
 
         public TeamKit[] Kits => _kits;
+        public Transform Root => _root;
 
-        public MatchView(MatchConfig config, MatchState initial)
+        public MatchView(MatchConfig config, MatchState initial, ArenaTheme theme)
         {
             _config = config;
             _root = new GameObject("MatchView").transform;
+            theme.ApplyLighting();
             var stadium = new StadiumBuilder(_root);
-            stadium.Build(config.Pitch, _kits);
+            stadium.Build(config.Pitch, _kits, theme);
             _crowd = stadium.CrowdMaterial;
 
             var shapes = new PrototypeShapes();

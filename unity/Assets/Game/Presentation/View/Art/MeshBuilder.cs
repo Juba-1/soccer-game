@@ -32,7 +32,7 @@ namespace Game.Presentation.View.Art
                 Vector3[] corners = { n - u - w, n - u + w, n + u + w, n + u - w };
                 // الوجه السفلي أغمق شوي، والعلوي أفتح (عمق بدون إضاءة إضافية)
                 Color shade = n.y < -0.5f ? color * 0.6f : n.y > 0.5f ? color * 1.08f : color;
-                shade.a = 1f;
+                shade.a = color.a;   // ألفا = قناع الشقوق المضيئة لشيدر Game/Rock (VertexColorLit يتجاهلها)
                 foreach (var k in corners)
                 {
                     _v.Add(center + rot * Vector3.Scale(k, h));

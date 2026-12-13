@@ -23,6 +23,7 @@ Shader "Game/CharacterToon"
             #pragma vertex vert
             #pragma fragment frag
             #include "UnityCG.cginc"
+            #include "ArenaLighting.cginc"
 
             fixed4 _Color;
             fixed4 _RimColor;
@@ -66,16 +67,17 @@ Shader "Game/CharacterToon"
                     float3 recolored = _KeyTarget.rgb * saturate(hsv.z * 1.35);
                     albedo = lerp(albedo, recolored, k * _KeyHue.w);
                 }
-                const float3 L = normalize(float3(-0.4, 1.0, -0.6));
+                float3 L = ArenaLightDir();
                 float3 n = normalize(i.n);
                 float ndl = dot(n, L);
                 // درجتين مع حافة ناعمة بينهم (ستايل كرتوني نظيف)
                 float lit = smoothstep(-0.05, 0.12, ndl) * 0.55 + smoothstep(0.55, 0.7, ndl) * 0.15;
-                float3 sky = float3(0.55, 0.6, 0.72), ground = float3(0.3, 0.32, 0.26);
-                float3 ambient = lerp(ground, sky, n.y * 0.5 + 0.5) * 0.55;
-                float3 c = _Color.rgb * albedo * (ambient + lit);
-                float rim = pow(1.0 - saturate(dot(n, normalize(i.v))), 3.0) * saturate(ndl + 0.6);
-                c += _RimColor.rgb * rim * 0.35;
+                float3 ambient = ArenaAmbient(n) * 0.55;
+                float3 c = _Color.rgb * albedo * (ambient + lit * _ArenaLightColor.rgb + ArenaUnderGlow(n));
+                // الحافة: في الكلاسيكي ضوء أبيض خفيف من فوق، وفي ملعب النار حافة برتقالية قوية من الحمم حوله
+                float fres = pow(1.0 - saturate(dot(n, normalize(i.v))), 3.0);
+                float rim = fres * lerp(saturate(ndl + 0.6), 1.0, saturate(_ArenaRim.a - 0.35));
+                c += _RimColor.rgb * _ArenaRim.rgb * rim * _ArenaRim.a;
                 c = lerp(c, float3(1, 1, 1), _Flash);
                 return fixed4(c, 1);
             }

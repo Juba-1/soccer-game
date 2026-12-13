@@ -16,6 +16,7 @@ Shader "Game/VertexColorLit"
             #pragma vertex vert
             #pragma fragment frag
             #include "UnityCG.cginc"
+            #include "ArenaLighting.cginc"
             half _Cheer, _Emission;
             struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; fixed4 color : COLOR; float2 uv : TEXCOORD0; };
             struct v2f { float4 pos : SV_POSITION; float3 n : TEXCOORD0; fixed4 color : COLOR; float fog : TEXCOORD1; };
@@ -29,16 +30,16 @@ Shader "Game/VertexColorLit"
                 o.n = UnityObjectToWorldNormal(v.normal);
                 o.color = v.color;
                 float3 wp = mul(unity_ObjectToWorld, v.vertex).xyz;
-                o.fog = saturate((length(wp - _WorldSpaceCameraPos) - 35) / 90);
+                o.fog = ArenaFogAmount(wp);
                 return o;
             }
             fixed4 frag (v2f i) : SV_Target
             {
-                const float3 L = normalize(float3(-0.4, 1.0, -0.6));
+                float3 L = ArenaLightDir();
                 float3 n = normalize(i.n);
-                float lit = 0.5 + 0.5 * saturate(dot(n, L));
-                float3 c = i.color.rgb * lit + i.color.rgb * _Emission;
-                c = lerp(c, float3(0.07, 0.08, 0.12), i.fog * 0.65);
+                float lit = saturate(dot(n, L));
+                float3 c = i.color.rgb * (ArenaAmbient(n) * 0.9 + lit * 0.5 * _ArenaLightColor.rgb + ArenaUnderGlow(n)) + i.color.rgb * _Emission;
+                c = lerp(c, _ArenaFog.rgb, i.fog);
                 return fixed4(c, 1);
             }
             ENDCG

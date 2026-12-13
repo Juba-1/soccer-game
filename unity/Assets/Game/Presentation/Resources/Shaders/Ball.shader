@@ -16,6 +16,7 @@ Shader "Game/Ball"
             #pragma vertex vert
             #pragma fragment frag
             #include "UnityCG.cginc"
+            #include "ArenaLighting.cginc"
             fixed4 _Color, _Spot, _Glow;
             struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; };
             struct v2f { float4 pos : SV_POSITION; float3 on : TEXCOORD0; float3 wn : TEXCOORD1; float3 v : TEXCOORD2; };
@@ -40,9 +41,9 @@ Shader "Game/Ball"
                 float spot = smoothstep(0.915 - aa, 0.915 + aa, best);
                 float seam = 1 - smoothstep(0.0, aa * 2 + 0.004, abs(best - 0.80)) * 0.35;
                 float3 c = lerp(_Color.rgb, _Spot.rgb, spot) * seam;
-                const float3 L = normalize(float3(-0.4, 1.0, -0.6));
+                float3 L = ArenaLightDir();
                 float3 wn = normalize(i.wn);
-                float lit = 0.55 + 0.45 * smoothstep(-0.1, 0.4, dot(wn, L));
+                float lit = 0.55 + 0.45 * smoothstep(-0.1, 0.4, dot(wn, L)) * _ArenaLightColor.r + ArenaUnderGlow(wn).r * 0.4;
                 float spec = pow(saturate(dot(reflect(-L, wn), normalize(i.v))), 24) * 0.35;
                 c = c * lit + spec + _Glow.rgb * (0.6 + 0.4 * pow(1 - saturate(dot(wn, normalize(i.v))), 2));
                 return fixed4(c, 1);

@@ -10,6 +10,9 @@ Shader "Game/Pitch"
         _Half ("Half length, half width, penalty spot distance, arc radius", Vector) = (30, 18, 5.5, 4.6)
         _Box ("Big box depth, half width; small box depth, half width", Vector) = (8.3, 8.2, 2.9, 4.6)
         _Circle ("Center circle radius, unused, line width, stripe width", Vector) = (4.9, 0, 0.14, 4)
+        _Scorch ("Scorch (fire arena): burnt patches + ember cracks near the edges", Range(0, 1)) = 0
+        _EmberColor ("Ember cracks", Color) = (1, 0.35, 0.05, 1)
+        _LineGlow ("Line emission", Range(1, 4)) = 1
     }
     SubShader
     {
@@ -21,8 +24,9 @@ Shader "Game/Pitch"
             #pragma fragment frag
             #include "UnityCG.cginc"
 
-            fixed4 _GrassA, _GrassB, _LineColor;
+            fixed4 _GrassA, _GrassB, _LineColor, _EmberColor;
             float4 _Half, _Box, _Circle;
+            half _Scorch, _LineGlow;
 
             struct appdata { float4 vertex : POSITION; };
             struct v2f { float4 pos : SV_POSITION; float3 w : TEXCOORD0; };
@@ -40,6 +44,22 @@ Shader "Game/Pitch"
             {
                 float2 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f);
                 return lerp(lerp(hash(i), hash(i + float2(1, 0)), f.x), lerp(hash(i + float2(0, 1)), hash(i + 1), f.x), f.y);
+            }
+
+            // مسافة لأقرب حافة خلية (Voronoi): شقوق متعرجة طبيعية
+            float cracks(float2 p)
+            {
+                float2 i = floor(p), f = frac(p);
+                float d1 = 8, d2 = 8;
+                for (int y = -1; y <= 1; y++)
+                    for (int x = -1; x <= 1; x++)
+                    {
+                        float2 g = float2(x, y);
+                        float2 o = float2(hash(i + g), hash(i + g + 17.3));
+                        float d = length(g + o - f);
+                        if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d;
+                    }
+                return d2 - d1;
             }
 
             // مسافة لقطعة مستقيمة
@@ -89,11 +109,24 @@ Shader "Game/Pitch"
                 }
                 float aa = fwidth(d) * 1.2 + 1e-4;
                 float lineMask = 1 - smoothstep(lw - aa, lw + aa, d);
-                float3 c = lerp(grass, _LineColor.rgb, lineMask * 0.92);
+                float3 c = lerp(grass, _LineColor.rgb * _LineGlow, lineMask * 0.92);
 
                 // ظل خفيف قرب الجدران (عمق)
                 float edge = min(hl - abs(p.x), hw - abs(p.y));
                 c *= lerp(0.78, 1.0, saturate(edge / 2.5));
+
+                // ملعب النار: بقع محروقة، وشقوق جمر قرب الأطراف تنبض. الوسط يبقى نظيف عشان القراءة
+                if (_Scorch > 0)
+                {
+                    float burnt = smoothstep(0.45, 0.8, noise(p * 0.18) * 0.7 + noise(p * 0.9) * 0.3);
+                    float nearEdge = 1 - smoothstep(0.5, 7.0, edge);
+                    c *= lerp(1, 0.55, burnt * _Scorch * 0.7 + nearEdge * _Scorch * 0.35);
+                    float k = cracks(p * 0.42 + noise(p * 0.7) * 0.6);
+                    float crackLine = 1 - smoothstep(0.015, 0.06 + nearEdge * 0.05, k);
+                    float pulse = 0.65 + 0.35 * sin(_Time.y * 2.1 + noise(p * 0.3) * 6.28);
+                    float amount = saturate(nearEdge * 1.2 + burnt * 0.25) * (1 - lineMask);
+                    c += _EmberColor.rgb * crackLine * amount * _Scorch * pulse * 2.2;
+                }
                 return fixed4(c, 1);
             }
             ENDCG

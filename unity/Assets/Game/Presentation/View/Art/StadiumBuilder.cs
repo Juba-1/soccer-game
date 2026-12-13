@@ -5,8 +5,8 @@ using UnityEngine;
 namespace Game.Presentation.View.Art
 {
     /// <summary>
-    /// يبني الملعب كامل بالكود (بدون أصول خارجية): العشب والعلامات، اللوحات الإعلانية المضيئة،
-    /// المرميين بشبكاتهم، المدرجات والجمهور، أبراج الإضاءة، والسماء. عرض فقط.
+    /// يبني الملعب كامل بالكود: العشب والعلامات، المرميين بشبكاتهم، المدرجات والجمهور، والسماء.
+    /// الكلاسيكي: لوحات إعلانية مضيئة وأبراج إضاءة. ملعب النار: الزينة كلها في FireArenaDressing. عرض فقط.
     /// أبعاد اللعب من MatchConfig؛ أبعاد المناطق مقاسة من الأصلية (research/notes/04): نسبة من عرض الملعب.
     /// </summary>
     public sealed class StadiumBuilder
@@ -29,14 +29,17 @@ namespace Game.Presentation.View.Art
 
         private readonly Transform _root;
         private Material _crowd;
+        private ArenaTheme _theme = ArenaTheme.Classic;
 
         public StadiumBuilder(Transform parent) { _root = new GameObject("Stadium").transform; _root.SetParent(parent, false); }
 
         /// <summary>مادة الجمهور: الواجهة ترفع حماسهم بعد الهدف.</summary>
         public Material CrowdMaterial => _crowd;
 
-        public void Build(PitchConfig pitch, TeamKit[] kits)
+        public void Build(PitchConfig pitch, TeamKit[] kits, ArenaTheme theme)
         {
+            _theme = theme;
+            bool fire = theme.Kind == ArenaKind.Fire;
             float hl = pitch.HalfLength.ToFloat(), hw = pitch.HalfWidth.ToFloat();
             float goalHalf = pitch.GoalHalfWidth.ToFloat(), goalH = pitch.GoalHeight.ToFloat(), goalD = pitch.GoalDepth.ToFloat();
             float W = hw * 2f;
@@ -44,22 +47,43 @@ namespace Game.Presentation.View.Art
             // السماء والأرض المحيطة
             var shapes = new PrototypeShapes();
             var sky = shapes.Create(PrototypeShapes.Kind.Sphere, "Sky", _root, Vector3.one * 700f, Color.white);
-            sky.GetComponent<Renderer>().sharedMaterial = ArtMaterials.Get(ArtMaterials.Sky, Color.white);
-            MeshBuilder.Spawn(_root, "Apron", MeshBuilder.Quad("Apron", 200f, 160f), ArtMaterials.Get(ArtMaterials.Lit, Track)).position = new Vector3(0, -0.03f, 0);
+            sky.GetComponent<Renderer>().sharedMaterial = theme.CreateSkyMaterial();
+            if (!fire)
+                MeshBuilder.Spawn(_root, "Apron", MeshBuilder.Quad("Apron", 200f, 160f), ArtMaterials.Get(ArtMaterials.Lit, Track)).position = new Vector3(0, -0.03f, 0);
 
             // العشب والعلامات
             var pitchMat = ArtMaterials.Create(ArtMaterials.Pitch, Color.white);
+            if (fire)
+            {
+                // عشب بركاني غامق (الشخصيات تبان فاتحة عليه)، خطوط دافية تلمع، وجمر في الأطراف بس
+                pitchMat.SetColor("_GrassA", new Color(0.15f, 0.33f, 0.13f));
+                pitchMat.SetColor("_GrassB", new Color(0.12f, 0.28f, 0.11f));
+                pitchMat.SetColor("_LineColor", new Color(1f, 0.9f, 0.75f));
+                pitchMat.SetFloat("_LineGlow", 1.5f);
+                pitchMat.SetFloat("_Scorch", 1f);
+            }
             float box = BigBoxDepth * W;
             pitchMat.SetVector("_Half", new Vector4(hl, hw, box * SpotOfBox, box * ArcOfBox));
             pitchMat.SetVector("_Box", new Vector4(box, BigBoxWidth * W * 0.5f, SmallBoxDepth * W, SmallBoxWidth * W * 0.5f));
             pitchMat.SetVector("_Circle", new Vector4(CenterCircle * W, 0f, 0.14f, hl / 6f));
             MeshBuilder.Spawn(_root, "Pitch", MeshBuilder.Quad("Pitch", hl * 2f + 1.2f, W + 1.2f), pitchMat).position = new Vector3(0, -0.005f, 0);
 
-            BuildBoards(hl, hw, goalHalf, kits);
             for (int side = -1; side <= 1; side += 2) BuildGoal(side, hl, goalHalf, goalH, goalD, kits[side < 0 ? 0 : 1]);
             BuildStands(hl, hw, kits);
-            BuildFloodlights(hl, hw);
+            if (fire)
+            {
+                new FireArenaDressing(_root).Build(hl, hw, goalHalf, WallThickness, WallHeight, TrackWidth, StandsDepth, StandsTop);
+            }
+            else
+            {
+                BuildBoards(hl, hw, goalHalf, kits);
+                BuildFloodlights(hl, hw);
+            }
         }
+
+        /// <summary>عمق المدرجات من حد الملعب، وارتفاع آخر صف (للزينة حولها).</summary>
+        public const float StandsDepth = WallThickness + TrackWidth + Rows * RowDepth;
+        public const float StandsTop = 0.9f + Rows * RowRise;
 
         /// <summary>
         /// اللوحات حول الملعب (مكان الجدران في المحاكاة بالضبط): جسم غامق ووجه شاشة ملونة بألوان الفريقين.
@@ -108,7 +132,7 @@ namespace Game.Presentation.View.Art
             var shapes = new PrototypeShapes();
             float x = side * hl, back = side * (hl + goalD);
             const float r = 0.12f;
-            var postMat = ArtMaterials.Get(ArtMaterials.Toon, PostColor);
+            var postMat = ArtMaterials.Get(ArtMaterials.Toon, _theme.Kind == ArenaKind.Fire ? new Color(1f, 0.93f, 0.85f) : PostColor);
             void Bar(Vector3 a, Vector3 b, float radius)
             {
                 var t = shapes.Create(PrototypeShapes.Kind.Cylinder, "Bar", g, Vector3.one, PostColor);
@@ -170,7 +194,7 @@ namespace Game.Presentation.View.Art
                     float d = start + row * RowDepth;
                     float y = 0.9f + row * RowRise;
                     Vector3 c = origin + outward * (d + RowDepth * 0.5f);
-                    steps.AddBox(c + Vector3.up * (y * 0.5f), new Vector3(length + row * RowDepth * 2f, y, RowDepth), Concrete * (0.85f + 0.03f * (row & 1)), yaw);
+                    steps.AddBox(c + Vector3.up * (y * 0.5f), new Vector3(length + row * RowDepth * 2f, y, RowDepth), StepColor(row), yaw);
                     int seats = Mathf.FloorToInt((length + row * RowDepth * 2f) / SeatSpacing);
                     for (int s = 0; s < seats; s++)
                     {
@@ -192,17 +216,28 @@ namespace Game.Presentation.View.Art
                 float far = start + Rows * RowDepth;
                 Vector3 bc = origin + outward * (far + 0.3f);
                 float topY = 0.9f + Rows * RowRise;
-                steps.AddBox(bc + Vector3.up * (topY + 1.5f) * 0.5f, new Vector3(length + Rows * RowDepth * 2f, topY + 1.5f, 0.6f), new Color(0.12f, 0.13f, 0.18f), yaw);
-                steps.AddBox(bc + Vector3.up * (topY + 1.6f), new Vector3(length + Rows * RowDepth * 2f, 0.12f, 0.7f), new Color(0.95f, 0.85f, 0.6f), yaw);
+                bool fire = _theme.Kind == ArenaKind.Fire;
+                steps.AddBox(bc + Vector3.up * (topY + 1.5f) * 0.5f, new Vector3(length + Rows * RowDepth * 2f, topY + 1.5f, 0.6f),
+                    fire ? new Color(0.1f, 0.08f, 0.09f, 0.35f) : new Color(0.12f, 0.13f, 0.18f), yaw);
+                if (!fire) steps.AddBox(bc + Vector3.up * (topY + 1.6f), new Vector3(length + Rows * RowDepth * 2f, 0.12f, 0.7f), new Color(0.95f, 0.85f, 0.6f), yaw);
             }
             Side(new Vector3(0, 0, hw), Vector3.right, Vector3.forward, hl * 2f);
             Side(new Vector3(0, 0, -hw), Vector3.left, Vector3.back, hl * 2f);
             Side(new Vector3(hl, 0, 0), Vector3.back, Vector3.right, hw * 2f);
             Side(new Vector3(-hl, 0, 0), Vector3.forward, Vector3.left, hw * 2f);
 
-            MeshBuilder.Spawn(_root, "Stands", steps.Build("Stands"), ArtMaterials.Create(ArtMaterials.VertexColor, Color.white));
+            // ملعب النار: المدرجات صخر بازلت، وشقوق حمم خفيفة بين الصفوف (ألفا الرؤوس)
+            var standsMat = _theme.Kind == ArenaKind.Fire ? ArtMaterials.Create(ArtMaterials.Rock, Color.white) : ArtMaterials.Create(ArtMaterials.VertexColor, Color.white);
+            MeshBuilder.Spawn(_root, "Stands", steps.Build("Stands"), standsMat);
             _crowd = ArtMaterials.Create(ArtMaterials.VertexColor, Color.white);
             MeshBuilder.Spawn(_root, "Crowd", crowd.Build("Crowd"), _crowd);
+        }
+
+        private Color StepColor(int row)
+        {
+            if (_theme.Kind != ArenaKind.Fire) return Concrete * (0.85f + 0.03f * (row & 1));
+            float v = 0.13f + 0.02f * (row & 1);
+            return new Color(v * 1.08f, v * 0.9f, v * 0.92f, (row % 3 == 2) ? 0.55f : 0.08f);
         }
 
         private void BuildFloodlights(float hl, float hw)

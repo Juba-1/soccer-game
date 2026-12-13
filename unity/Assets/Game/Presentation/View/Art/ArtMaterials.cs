@@ -17,6 +17,9 @@ namespace Game.Presentation.View.Art
         public const string Unlit = "Game/Unlit";
         public const string Sky = "Game/Sky";
         public const string Lit = "Game/PrototypeLit";
+        public const string Rock = "Game/Rock";
+        public const string Lava = "Game/Lava";
+        public const string Flame = "Game/Flame";
 
         private static readonly Dictionary<string, Shader> Shaders = new Dictionary<string, Shader>();
         private static readonly Dictionary<(string, Color), Material> Shared = new Dictionary<(string, Color), Material>();
