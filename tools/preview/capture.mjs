@@ -1,6 +1,7 @@
 // يصوّر نسخة الويب في متصفح بدون شاشة (CI): صور ثابتة ومقطع قصير من وضع العرض (الكمبيوتر يلعب الجهتين).
 // الاستخدام: node capture.mjs <رابط نسخة الويب> <مجلد الإخراج>
-// Chrome بدون كرت شاشة يرسم بـSwiftShader (بطيء)، فالمقطع يتجمع من لقطات متتالية ويتركب بـffmpeg بعدين.
+// Chrome بدون كرت شاشة يرسم بـSwiftShader (بطيء). المقطع يتسجل داخل الصفحة (MediaRecorder على الكانفس)،
+// فيطلع بسرعة الرسم الحقيقية، وffmpeg يحوله mp4 بعدين. رسائل الصفحة كلها في console.txt.
 import puppeteer from 'puppeteer-core';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,7 +20,8 @@ const browser = await puppeteer.launch({
 async function open(query) {
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 720 });
-  page.on('console', (m) => { const t = m.text(); if (/error|exception/i.test(t)) console.log('[page]', t.slice(0, 300)); });
+  page.on('console', (m) => fs.appendFileSync(path.join(outDir, 'console.txt'), `[${query}] ${m.type()}: ${m.text()}\n`));
+  page.on('pageerror', (e) => fs.appendFileSync(path.join(outDir, 'console.txt'), `[${query}] pageerror: ${e.message}\n`));
   await page.goto(`${base}?${query}`, { waitUntil: 'load', timeout: 180000 });
   // Unity يحمل ويبدأ: ننتظر لين الكانفس يرسم شي غير أسود
   await page.waitForSelector('canvas', { timeout: 180000 });
@@ -37,14 +39,25 @@ async function shoot(page, name) {
 // 1) ملعب النار بكاميرا الأركيد: لقطات متفرقة من المباراة
 const fire = await open('demo=1&arena=fire&cam=arena');
 for (let i = 0; i < 8; i++) { await shoot(fire, `fire_arena_${i}.png`); await sleep(4000); }
-// مقطع: لقطات بأسرع ما يقدر ونسجل الوقت عشان السرعة تطلع صحيحة
-const frames = path.join(outDir, 'frames');
-fs.mkdirSync(frames, { recursive: true });
-const t0 = Date.now(); let n = 0;
-while (Date.now() - t0 < 30000) { await (await fire.$('canvas')).screenshot({ path: path.join(frames, `f${String(n).padStart(4, '0')}.png`) }); n++; }
-const fps = n / ((Date.now() - t0) / 1000);
-fs.writeFileSync(path.join(outDir, 'fps.txt'), fps.toFixed(2));
-console.log('frames', n, 'fps', fps.toFixed(2));
+// مقطع 20 ثانية: تسجيل الكانفس من داخل الصفحة
+const b64 = await fire.evaluate(async (ms) => {
+  const canvas = document.querySelector('canvas');
+  const stream = canvas.captureStream(30);
+  const rec = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp8', videoBitsPerSecond: 6_000_000 });
+  const chunks = [];
+  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  const done = new Promise((r) => (rec.onstop = r));
+  rec.start(1000);
+  await new Promise((r) => setTimeout(r, ms));
+  rec.stop();
+  await done;
+  const buf = await new Blob(chunks, { type: 'video/webm' }).arrayBuffer();
+  let bin = ''; const bytes = new Uint8Array(buf);
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}, 20000);
+fs.writeFileSync(path.join(outDir, 'clip.webm'), Buffer.from(b64, 'base64'));
+console.log('clip bytes', Buffer.from(b64, 'base64').length);
 // نظرة واسعة على الملعب كامل (الكاميرا التنافسية)
 await fire.close();
 const wide = await open('demo=1&arena=fire&cam=competitive');

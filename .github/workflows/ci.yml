@@ -135,33 +135,46 @@ jobs:
 
   # يشغل نسخة الويب في Chrome بدون شاشة ويصوّرها (صور + مقطع)، ويرفع الصور والنسخة لفرع preview/<الفرع>
   # عشان نشوف النتيجة بدون تحميل الملفات من Actions. الفرع يتكتب من جديد كل مرة (تاريخه ما يهم).
+  # لو بناء Unity ما اشتغل في هذا الدفع (بدون [unity])، ياخذ آخر نسخة ويب ناجحة لنفس الفرع: كذا نعدل التصوير بدون بناء 25 دقيقة.
   preview:
     name: Preview shots
     needs: [build-webgl]
+    if: ${{ always() && (needs.build-webgl.result == 'success' || needs.build-webgl.result == 'skipped') && github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: webgl-build
-          path: webgl
+      - name: Get the web build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILT: ${{ needs.build-webgl.result }}
+        run: |
+          if [ "$BUILT" = "success" ]; then RUN=${{ github.run_id }}; else
+            RUN=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?branch=${GITHUB_REF_NAME}&status=success&per_page=30" --jq '.workflow_runs[].id' | while read id; do
+              if gh api "repos/${GITHUB_REPOSITORY}/actions/runs/$id/artifacts" --jq '.artifacts[].name' | grep -qx webgl-build; then echo $id; break; fi; done)
+          fi
+          if [ -z "$RUN" ]; then echo "::notice::No web build for this branch yet; skipping preview."; echo "SKIP=1" >> "$GITHUB_ENV"; exit 0; fi
+          echo "Using web build from run $RUN"
+          gh run download "$RUN" -n webgl-build -D webgl -R "$GITHUB_REPOSITORY"
       - uses: actions/setup-node@v4
+        if: env.SKIP != '1'
         with:
           node-version: '22'
       - name: Capture
+        if: env.SKIP != '1'
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           cd tools/preview && npm install --no-audit --no-fund && cd ../..
           GAME_DIR=$(dirname "$(find webgl -name index.html | head -1)")
           python3 -m http.server 8080 --directory "$GAME_DIR" >/dev/null 2>&1 &
           sleep 2
           node tools/preview/capture.mjs http://localhost:8080/index.html shots
-          FPS=$(cat shots/fps.txt)
-          ffmpeg -y -loglevel error -framerate "$FPS" -i shots/frames/f%04d.png -vf "fps=30,scale=1280:-2" -c:v libx264 -pix_fmt yuv420p -crf 23 shots/fire_arena_clip.mp4
-          rm -rf shots/frames
+          if [ -f shots/clip.webm ]; then ffmpeg -y -loglevel error -i shots/clip.webm -vf "scale=1280:-2" -c:v libx264 -pix_fmt yuv420p -crf 23 -movflags +faststart shots/fire_arena_clip.mp4 && rm shots/clip.webm; fi
           echo "GAME_DIR=$GAME_DIR" >> "$GITHUB_ENV"
       - name: Publish to preview branch
+        if: env.SKIP != '1'
         run: |
           BRANCH="preview/${GITHUB_REF_NAME}"
           mkdir -p /tmp/pub && cp -r shots /tmp/pub/shots && cp -r "$GAME_DIR" /tmp/pub/game
