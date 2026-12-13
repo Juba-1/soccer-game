@@ -151,8 +151,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BUILT: ${{ needs.build-webgl.result }}
         run: |
+          # أحدث تشغيل فيه نسخة ويب، حتى لو فشلت فيه وظيفة ثانية (مثل التصوير نفسه)
           if [ "$BUILT" = "success" ]; then RUN=${{ github.run_id }}; else
-            RUN=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?branch=${GITHUB_REF_NAME}&status=success&per_page=30" --jq '.workflow_runs[].id' | while read id; do
+            RUN=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?branch=${GITHUB_REF_NAME}&per_page=30" --jq '.workflow_runs[].id' | while read id; do
               if gh api "repos/${GITHUB_REPOSITORY}/actions/runs/$id/artifacts" --jq '.artifacts[].name' | grep -qx webgl-build; then echo $id; break; fi; done)
           fi
           if [ -z "$RUN" ]; then echo "::notice::No web build for this branch yet; skipping preview."; echo "SKIP=1" >> "$GITHUB_ENV"; exit 0; fi
