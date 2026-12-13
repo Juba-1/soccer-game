@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  UNITY_VERSION: 6000.3.29f1
+  UNITY_VERSION: 6000.7.0f1
   PROJECT_PATH: unity
   # نثبت نسخة أداة GameCI: الافتراضي "latest" يسأل GitHub API وينحظر (403)
   GAMECI_CLI: v0.1.65
@@ -75,8 +75,8 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ${{ env.PROJECT_PATH }}/Library
-          key: Library-test-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
-          restore-keys: Library-test-
+          key: Library-test-${{ env.UNITY_VERSION }}-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
+          restore-keys: Library-test-${{ env.UNITY_VERSION }}-
       - uses: game-ci/unity-test-runner@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -86,7 +86,7 @@ jobs:
           projectPath: ${{ env.PROJECT_PATH }}
           unityVersion: ${{ env.UNITY_VERSION }}
           testMode: editmode
-          # صور Unity 6.3 موجودة في السلسلة 4 فقط، والإجراء يدوّر افتراضياً على السلسلة 3
+          # صور Unity 6 موجودة في السلسلة 4 فقط، والإجراء يدوّر افتراضياً على السلسلة 3
           customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-base-4
           cliVersion: ${{ env.GAMECI_CLI }}
           githubToken: ${{ secrets.GITHUB_TOKEN }}
@@ -112,8 +112,8 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ${{ env.PROJECT_PATH }}/Library
-          key: Library-webgl-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
-          restore-keys: Library-webgl-
+          key: Library-webgl-${{ env.UNITY_VERSION }}-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
+          restore-keys: Library-webgl-${{ env.UNITY_VERSION }}-
       - uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
