@@ -56,6 +56,8 @@
 - اختبارات المحاكاة بدون Unity (ثواني): `dotnet test tools/simtest/SimTests.csproj`
 - مباريات كمبيوتر ضد كمبيوتر وإحصائياتها: `dotnet run --project tools/botmatch -- [مباريات] [مستوى أ] [مستوى ب] [ثواني الشوط]`
 - CI على كل push: `.github/workflows/ci.yml`. اختبارات المحاكاة دائماً. Unity + نسخة الويب (غالية في الدقائق) بس على الفرع الرئيسي، أو تشغيل يدوي، أو commit فيه `[unity]`، وقبل أي دمج للرئيسي لازم تنجح.
+- صور ومقطع من نسخة الويب: وظيفة `preview` في CI ترفعها لفرع `preview/<الفرع>` (مجلد `shots/`، والنسخة نفسها في `game/`).
+- مجسمات ملعب النار: `python tools/art/build_fire_arena.py -- unity/Assets/Game/Presentation/Resources/Arenas/Fire [معاينة.png]` (bpy من pip).
 - نسخة Unity: `6000.7.0f1` (Unity 6.7، D-058)
 
 ## السكلز والأدوات

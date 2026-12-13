@@ -2,6 +2,8 @@ using Game.Presentation.Diagnostics;
 using Game.Presentation.Hud;
 using Game.Presentation.Input;
 using Game.Presentation.View;
+using Game.Presentation.View.Art;
+using Game.Presentation.View.Fx;
 using Game.Simulation;
 using Game.Simulation.AI;
 using Game.Simulation.Config;
@@ -22,11 +24,13 @@ namespace Game.Presentation.Match
         /// <summary>حماية من "دوامة الموت": لو الجهاز علّق، ما نحاول نلحق أكثر من هذا في إطار واحد.</summary>
         private const int MaxTicksPerFrame = 8;
         private const ulong DefaultSeed = 1;
-        private const string CameraModePref = "camera.mode";
+        /// <summary>مفتاح جديد مع كاميرا الأركيد (D-059)، عشان الاختيار القديم المحفوظ ما يغطي الافتراضي الجديد.</summary>
+        private const string CameraModePref = "camera.mode.v2";
         private const string CameraShakePref = "camera.shake";
         /// <summary>مستوى الكمبيوتر الافتراضي لين تجي قائمة الإعدادات.</summary>
         private const CpuLevel DefaultCpuLevel = CpuLevel.Normal;
         private const int CpuControllerSlot = 1;
+        private const int HumanControllerSlot = 0;
 
         private MatchSimulation _simulation;
         private MatchState _previous;
@@ -35,7 +39,11 @@ namespace Game.Presentation.Match
         private DebugOverlay _overlay;
         private LocalInputReader _input;
         private CpuController _cpu;
+        /// <summary>وضع العرض (?demo=1): الكمبيوتر يلعب الجهتين. للصور والمقاطع في CI، وللعرض على الشاشات.</summary>
+        private CpuController _demoCpu;
         private MatchHud _hud;
+        private VfxDirector _vfx;
+        private OffscreenMarkers _markers;
         private double _accumulator;
         private double _tickDuration;
         /// <summary>معلومات المطور (إطارات، بصمة، الأزرار) مخفية، وتطلع بـF1.</summary>
@@ -51,8 +59,17 @@ namespace Game.Presentation.Match
             _previous = _simulation.State.Clone();
             _tickDuration = 1.0 / config.TicksPerSecond;
 
-            _view = new MatchView(config, _simulation.State);
-            _camera = new CameraRig(Camera.main, config, CameraProfile.Sanitize(PlayerPrefs.GetInt(CameraModePref, 0)));
+            var theme = ArenaTheme.For(LaunchOptions.Arena);
+            _view = new MatchView(config, _simulation.State, theme);
+            var cam = Camera.main;
+            var post = cam.gameObject.AddComponent<ArenaPostFx>();
+            post.SetTheme(theme);
+            int storedMode = LaunchOptions.CameraOverride ?? PlayerPrefs.GetInt(CameraModePref, (int)CameraMode.Arena);
+            _camera = new CameraRig(cam, config, CameraProfile.Sanitize(storedMode));
+            cam.backgroundColor = theme.Background;
+            _vfx = new VfxDirector(_view.Root, _view, _view.Kits, theme, post, config.Pitch.HalfLength.ToFloat());
+            _markers = new OffscreenMarkers(_view.Kits);
+            if (LaunchOptions.Demo) _demoCpu = new CpuController(config, HumanControllerSlot, DefaultCpuLevel, DefaultSeed + 7);
             _camera.ShakeStrength = Mathf.Clamp01(PlayerPrefs.GetFloat(CameraShakePref, 1f)); // قائمة الإعدادات تكتبه لاحقاً
             _overlay = new DebugOverlay();
             _input = new LocalInputReader();
@@ -70,6 +87,7 @@ namespace Game.Presentation.Match
                 var input = _input.Read();
                 for (int c = 0; c < FrameInput.MaxControllers; c++) input[c] = CameraRelativeInput.Rotate(input[c], _camera.YawDegrees);
                 if (!_input.SecondPlayerPresent) input[CpuControllerSlot] = _cpu.Decide(_simulation.State);
+                if (_demoCpu != null) input[HumanControllerSlot] = _demoCpu.Decide(_simulation.State);
                 _previous.CopyFrom(_simulation.State);
                 _simulation.Step(input);
                 _accumulator -= _tickDuration;
@@ -79,6 +97,7 @@ namespace Game.Presentation.Match
 
             float alpha = (float)(_accumulator / _tickDuration);
             _view.Render(_previous, _simulation.State, alpha, Time.unscaledDeltaTime);
+            _vfx.Update(_simulation.State, Time.unscaledDeltaTime);
             if (_input.CameraCyclePressed()) CycleCamera();
             if (Keyboard.current != null && Keyboard.current.f1Key.wasPressedThisFrame) _showDebug = !_showDebug;
             _camera.Update(_simulation.State, _view, Time.unscaledDeltaTime);
@@ -95,6 +114,7 @@ namespace Game.Presentation.Match
 
         private void OnGUI()
         {
+            _markers.Draw(Camera.main, _simulation.State, _view);
             _hud.Draw(_simulation.State, _simulation.Config, !_input.SecondPlayerPresent);
             if (_showDebug) _overlay.Draw(_simulation.State, _simulation.Config.TicksPerSecond);
         }

@@ -8,6 +8,11 @@ namespace Game.Presentation.View
         Classic = 1,
         /// <summary>زاوية قطرية باتجاه مرمى الهجوم، يتبع حامل الكرة، تقريب قوي.</summary>
         Cinematic = 2,
+        /// <summary>
+        /// الأركيد (الافتراضي من D-059): قريبة مثل الأصلية الجانبية، الشخصيات كبيرة مثل ألعاب القتال،
+        /// تتبع الكرة بالطول والعرض، وتميل شوي للاعبك عشان ما يطلع من الشاشة.
+        /// </summary>
+        Arena = 3,
     }
 
     /// <summary>
@@ -37,10 +42,14 @@ namespace Game.Presentation.View
         public readonly float DiagonalYawDegrees;
         /// <summary>تتبع حامل الكرة (لو فيه) بدل الكرة نفسها.</summary>
         public readonly bool FollowCarrier;
+        /// <summary>كم تميل نقطة التركيز من الكرة باتجاه لاعب اليد الأولى (0 = الكرة بس).</summary>
+        public readonly float ControlledPull;
 
         public CameraProfile(string name, float pitchDegrees, float verticalFov, float visibleLengthFraction, bool fitFullWidth,
-            float leadFraction, float smoothTime, float deadZoneFraction, float goalZoomStrength, float diagonalYawDegrees, bool followCarrier)
+            float leadFraction, float smoothTime, float deadZoneFraction, float goalZoomStrength, float diagonalYawDegrees, bool followCarrier,
+            float controlledPull = 0f)
         {
+            ControlledPull = controlledPull;
             Name = name;
             PitchDegrees = pitchDegrees;
             VerticalFov = verticalFov;
@@ -68,15 +77,28 @@ namespace Game.Presentation.View
             "Cinematic", pitchDegrees: 32f, verticalFov: 35f, visibleLengthFraction: 0.30f, fitFullWidth: false,
             leadFraction: 0f, smoothTime: 0.12f, deadZoneFraction: 0f, goalZoomStrength: 0.30f, diagonalYawDegrees: 35f, followCarrier: true);
 
-        private const int ModeCount = 3;
+        // الأركيد (D-059): مثل الأصلية الجانبية (35-45% من الطول، ميل 35-40°، research/notes/01) بس أقرب شوي:
+        // اللاعب القريب ياخذ ~20% من ارتفاع الشاشة بدل ~9% في التنافسي. العرض ما يبان كامل، فتتبع الكرة بالعرض كمان.
+        public static readonly CameraProfile Arena = new CameraProfile(
+            "Arena", pitchDegrees: 40f, verticalFov: 36f, visibleLengthFraction: 0.34f, fitFullWidth: false,
+            leadFraction: 0.12f, smoothTime: 0.22f, deadZoneFraction: 0.04f, goalZoomStrength: 0.1f, diagonalYawDegrees: 0f, followCarrier: false,
+            controlledPull: 0.25f);
+
+        /// <summary>ترتيب التبديل بزر الكاميرا: الأركيد أول (الافتراضي).</summary>
+        private static readonly CameraMode[] Order = { CameraMode.Arena, CameraMode.Competitive, CameraMode.Classic, CameraMode.Cinematic };
 
         /// <summary>الوضع اللي بعده بالترتيب (زر التبديل).</summary>
-        public static CameraMode Next(CameraMode mode) => (CameraMode)(((int)mode + 1) % ModeCount);
+        public static CameraMode Next(CameraMode mode)
+        {
+            int i = System.Array.IndexOf(Order, mode);
+            return Order[(i + 1) % Order.Length];
+        }
 
-        public static CameraMode Sanitize(int stored) => stored >= 0 && stored < ModeCount ? (CameraMode)stored : CameraMode.Competitive;
+        public static CameraMode Sanitize(int stored) => System.Array.IndexOf(Order, (CameraMode)stored) >= 0 && stored >= 0 ? (CameraMode)stored : CameraMode.Arena;
 
         public static CameraProfile For(CameraMode mode) => mode switch
         {
+            CameraMode.Arena => Arena,
             CameraMode.Classic => Classic,
             CameraMode.Cinematic => Cinematic,
             _ => Competitive,

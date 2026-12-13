@@ -28,15 +28,17 @@
 | `Simulation/MatchSimulation.cs` | ترتيب تشغيل الأنظمة كل خطوة | المكان الوحيد اللي يحدد الترتيب. |
 | `Simulation/Replay/` | تسجيل المدخلات وإعادة المباراة | |
 | `Simulation/Netcode/` | `RollbackSession`: الأونلاين (توقع، رجوع، إعادة حساب) | ما يعرف شي عن الشبكة نفسها؛ الناقل (Steam) يعطيه الحزم وياخذ منه. |
-| `Presentation/Match/` | `MatchRunner`: التوقيت (خطوات ثابتة + رسم ناعم بينها) | الجسر الوحيد بين Unity والمحاكاة. |
+| `Presentation/Match/` | `MatchRunner`: التوقيت (خطوات ثابتة + رسم ناعم بينها). `LaunchOptions`: خيارات الرابط (`?arena=fire|classic&demo=1&cam=arena`) | الجسر الوحيد بين Unity والمحاكاة. |
 | `Presentation/Input/` | `LocalInputReader`: أيادي سوني وإكسبوكس والكيبورد ← `FrameInput` | تخصيص الأزرار وتوزيع الأيادي هنا. |
 | `Presentation/View/` | الرسم (`MatchView`)، اللاعب المتحرك (`PlayerAvatar`: يختار الحركة ووقتها من حالة المحاكاة، D-055)، الكاميرا (`CameraRig` + أرقام أوضاعها في `CameraProfile`)، تحويل الإحداثيات (`WorldSpace`) | الستايل الفني يبدل هذا المجلد بس. |
-| `Presentation/View/Art/` | الملعب المبني بالكود (`StadiumBuilder`)، هويات الفرق وألوانها (`TeamKit`)، حركات كل شخصية وتوقيتاتها (`MoveSet`، D-057)، المواد (`ArtMaterials`)، دمج المجسمات (`MeshBuilder`) | |
+| `Presentation/View/Fx/` | المؤثرات: `VfxDirector` (أحداث الحالة ← جزيئات، D-061)، `ParticleKit` (صنع الجزيئات بشيدر `Game/Particle`)، `ArenaPostFx` (توهج وتدريج ألوان ووميض على الكاميرا) | عرض فقط. ممنوع تغير الحالة. |
+| `Presentation/View/Art/` | جو الملعب (`ArenaTheme`: إضاءة الشيدرات + السماء + تدريج الألوان، D-060)، زينة ملعب النار (`FireArenaDressing`)، الملعب المبني بالكود (`StadiumBuilder`)، هويات الفرق وألوانها (`TeamKit`)، حركات كل شخصية وتوقيتاتها (`MoveSet`، D-057)، المواد (`ArtMaterials`)، دمج المجسمات (`MeshBuilder`) | |
 | `Presentation/Resources/` | الشيدرات (`Shaders/`)، الشخصية (`Characters/Footballer.fbx`)، الخط (`Fonts/`). كل شي يتحمل بالاسم وقت التشغيل | شيدرات Unity الافتراضية تنحذف من الويب: نستخدم شيدراتنا بس. |
 | `Presentation/Hud/` | واجهة المباراة: لوحة النتيجة بأسماء الفرق، عدادات القوة، الشعارات، الشحن، علامة اللاعب | |
 | `Presentation/Diagnostics/` | شاشة معلومات المطور (F1) | |
 | `Editor/CharacterModelImport.cs` | إعداد استيراد الشخصيات (حركات Legacy) | |
-| `tools/art/` | سكربتات Blender: تركيب الشخصية من القطع، تجهيز شخصية جاهزة بهيكلها (`build_hero.py`، D-057)، معاينة الحركات (`clip_sheet.py`)، قياسات الحركات (`footballer.json`، `hero.json`) | تشتغل بـ`bpy` (pip). |
+| `tools/preview/` | تصوير نسخة الويب في CI (صور + مقطع، فرع `preview/<الفرع>`) | |
+| `tools/art/` | سكربتات Blender: مجسمات ملعب النار (`build_fire_arena.py`)، تركيب الشخصية من القطع، تجهيز شخصية جاهزة بهيكلها (`build_hero.py`، D-057)، معاينة الحركات (`clip_sheet.py`)، قياسات الحركات (`footballer.json`، `hero.json`) | تشتغل بـ`bpy` (pip). |
 | `Editor/` | سكربت البناء وأدوات المحرر | |
 | `Tests/EditMode/` | كل الاختبارات | تشتغل في Unity وبدون Unity (`tools/simtest`). |
 

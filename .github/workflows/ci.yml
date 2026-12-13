@@ -132,3 +132,41 @@ jobs:
           name: webgl-build
           path: build/WebGL
           retention-days: 14
+
+  # يشغل نسخة الويب في Chrome بدون شاشة ويصوّرها (صور + مقطع)، ويرفع الصور والنسخة لفرع preview/<الفرع>
+  # عشان نشوف النتيجة بدون تحميل الملفات من Actions. الفرع يتكتب من جديد كل مرة (تاريخه ما يهم).
+  preview:
+    name: Preview shots
+    needs: [build-webgl]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: webgl-build
+          path: webgl
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Capture
+        run: |
+          cd tools/preview && npm install --no-audit --no-fund && cd ../..
+          GAME_DIR=$(dirname "$(find webgl -name index.html | head -1)")
+          python3 -m http.server 8080 --directory "$GAME_DIR" >/dev/null 2>&1 &
+          sleep 2
+          node tools/preview/capture.mjs http://localhost:8080/index.html shots
+          FPS=$(cat shots/fps.txt)
+          ffmpeg -y -loglevel error -framerate "$FPS" -i shots/frames/f%04d.png -vf "fps=30,scale=1280:-2" -c:v libx264 -pix_fmt yuv420p -crf 23 shots/fire_arena_clip.mp4
+          rm -rf shots/frames
+          echo "GAME_DIR=$GAME_DIR" >> "$GITHUB_ENV"
+      - name: Publish to preview branch
+        run: |
+          BRANCH="preview/${GITHUB_REF_NAME}"
+          mkdir -p /tmp/pub && cp -r shots /tmp/pub/shots && cp -r "$GAME_DIR" /tmp/pub/game
+          cd /tmp/pub
+          git init -q && git checkout -q -b "$BRANCH"
+          git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
+          git add -A && git commit -qm "Preview for ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$BRANCH"

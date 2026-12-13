@@ -91,6 +91,8 @@ namespace Game.Presentation.View
             var profile = CameraProfile.For(_mode);
             int subject = profile.FollowCarrier ? state.Ball.CarrierIndex : -1;
             Vector3 target = subject >= 0 ? view.PlayerPosition(subject) : view.BallPosition;
+            if (profile.ControlledPull > 0f && state.ControlledPlayer.Length > 0)
+                target = Vector3.Lerp(target, view.PlayerPosition(state.ControlledPlayer[0]), profile.ControlledPull);
             UpdateAttackSign(state);
             bool restart = DetectImpacts(state);
 
