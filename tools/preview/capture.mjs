@@ -11,6 +11,7 @@ fs.mkdirSync(outDir, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const browser = await puppeteer.launch({
+  protocolTimeout: 300000,   // نسختين من اللعبة بنفس الوقت على معالج بدون كرت شاشة تبطئ كل شي
   executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
   headless: true,
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox',
@@ -93,19 +94,33 @@ await touch.close();
   console.log('shot mobile');
   await page.close();
 }
-// أونلاين: صفحتين تدخلان نفس الغرفة عبر خادم الترحيل، وتلعبان مع بعض (السجل يبين البداية وأي عدم تزامن)
-{
-  const host = await open('online=1&room=ci&arena=fire&bot=1');
-  const guest = await open('online=1&room=ci&arena=fire&bot=1');
+// أونلاين: صفحتين تدخلان نفس الغرفة عبر خادم الترحيل، والكمبيوتر يلعب في الاثنين (?bot=1).
+// صغار وبالمؤثرات الخفيفة (نسختين من Unity على معالج بس). أي خطأ هنا ما يوقف باقي المعاينة.
+try {
+  const small = async (query) => {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 640, height: 360 });
+    page.on('console', (m) => fs.appendFileSync(path.join(outDir, 'console.txt'), `[${query}] ${m.type()}: ${m.text()}\n`));
+    page.on('pageerror', (e) => fs.appendFileSync(path.join(outDir, 'console.txt'), `[${query}] pageerror: ${e.message}\n`));
+    await page.goto(`${base}?${query}`, { waitUntil: 'load', timeout: 180000 });
+    return page;
+  };
+  const host = await small('online=1&room=ci&arena=fire&bot=1&low=1&side=host');
   await sleep(20000);
-  await shoot(host, 'online_host.png');
-  await shoot(guest, 'online_guest.png');
+  const guest = await small('online=1&room=ci&arena=fire&bot=1&low=1&side=guest');
+  await sleep(60000);
+  await host.screenshot({ path: path.join(outDir, 'online_host.png') });
+  await guest.screenshot({ path: path.join(outDir, 'online_guest.png') });
   await host.close();
   await guest.close();
-  // فحص: الطرفين بدأوا، وما فيه عدم تزامن أو انقطاع
-  const log = fs.readFileSync(path.join(outDir, 'console.txt'), 'utf8').split('\n').filter((l) => l.includes('Online:'));
+} catch (e) {
+  fs.appendFileSync(path.join(outDir, 'console.txt'), `[online] capture error: ${e.message}\n`);
+}
+// فحص: الطرفين بدأوا، وما فيه عدم تزامن أو انقطاع
+{
+  const log = fs.readFileSync(path.join(outDir, 'console.txt'), 'utf8').split('\n').filter((l) => l.includes('Online:') || l.includes('[online]'));
   const started = log.filter((l) => l.includes('Online: started')).length;
-  const bad = log.filter((l) => !l.includes('Online: started') && !l.includes('LEFT'));
+  const bad = log.filter((l) => !l.includes('Online: started'));
   const verdict = `online started=${started} problems=${bad.length}\n` + log.join('\n');
   fs.writeFileSync(path.join(outDir, 'online_check.txt'), verdict + '\n');
   console.log(verdict);
