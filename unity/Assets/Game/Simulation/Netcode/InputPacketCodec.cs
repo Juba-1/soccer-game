@@ -20,16 +20,19 @@ namespace Game.Simulation.Netcode
         public static int MaxSize => HeaderSize + MaxInputs * InputSize;
 
         /// <summary>يكتب الحزمة في buffer ويرجع عدد البايتات. يرمي خطأ لو الحزمة نفسها غلط (خلل عندنا، مو من الشبكة).</summary>
-        public static int Write(InputPacket packet, byte[] buffer)
+        public static int Write(InputPacket packet, byte[] buffer) => Write(packet, buffer, 0) ;
+
+        /// <summary>يكتب من offset داخل buffer، ويرجع عدد البايتات المكتوبة.</summary>
+        public static int Write(InputPacket packet, byte[] buffer, int offset)
         {
             if (packet == null) throw new ArgumentNullException(nameof(packet));
             int count = packet.Inputs?.Length ?? 0;
             if (count > MaxInputs) throw new ArgumentException($"packet has {count} inputs, max {MaxInputs}");
             if (packet.Controller < 0 || packet.Controller > byte.MaxValue) throw new ArgumentException("controller out of range");
             int size = HeaderSize + count * InputSize;
-            if (buffer == null || buffer.Length < size) throw new ArgumentException($"buffer needs {size} bytes");
+            if (buffer == null || offset < 0 || buffer.Length - offset < size) throw new ArgumentException($"buffer needs {size} bytes");
 
-            int o = 0;
+            int o = offset;
             buffer[o++] = Version;
             buffer[o++] = (byte)packet.Controller;
             o = PutInt(buffer, o, packet.StartFrame);
@@ -51,7 +54,7 @@ namespace Game.Simulation.Netcode
                 ushort b = (ushort)input.Buttons;
                 buffer[o++] = (byte)b; buffer[o++] = (byte)(b >> 8);
             }
-            return o;
+            return o - offset;
         }
 
         public static byte[] Encode(InputPacket packet)
@@ -65,10 +68,13 @@ namespace Game.Simulation.Netcode
         /// يقرأ حزمة. يرجع null لو البايتات ما تمثل حزمة سليمة (نسخة ثانية، طول غلط، يد خارج المدى،
         /// أرقام إطارات سالبة، محاور -128، أو أزرار غير معروفة).
         /// </summary>
-        public static InputPacket Read(byte[] data, int length, int maxController)
+        public static InputPacket Read(byte[] data, int length, int maxController) => Read(data, 0, length, maxController);
+
+        /// <summary>نفس Read بس الحزمة تبدأ من offset داخل data (بدون نسخ).</summary>
+        public static InputPacket Read(byte[] data, int offset, int length, int maxController)
         {
-            if (data == null || length < HeaderSize || length > data.Length) return null;
-            int o = 0;
+            if (data == null || offset < 0 || length < HeaderSize || offset + length > data.Length) return null;
+            int o = offset;
             if (data[o++] != Version) return null;
             int controller = data[o++];
             if (controller > maxController) return null;

@@ -25,6 +25,10 @@ namespace Game.Presentation.Hud
         /// <summary>سطر الحالة في صفحة الأونلاين (ينتظر خصم، انقطع، ...).</summary>
         public string OnlineStatus { get; set; }
         public string OnlineRoom { get; set; }
+        /// <summary>مباراة أونلاين: الإيقاف بدون "إعادة" (ما نقدر نوقف الخصم)، وصفحة الأونلاين فيها "العب مرة ثانية".</summary>
+        public bool Online { get; set; }
+        /// <summary>صفحة الأونلاين: الاتصال انقطع أو فشل (تطلع "العب مرة ثانية").</summary>
+        public bool OnlineFailed { get; set; }
 
         private static readonly Color Ember = new Color(1f, 0.45f, 0.12f);
         private static readonly Color Muted = new Color(1f, 1f, 1f, 0.55f);
@@ -89,12 +93,13 @@ namespace Game.Presentation.Hud
                     break;
                 case Page.Pause:
                     Button("RESUME", Command.Resume);
-                    Button("RESTART MATCH", Command.Restart);
+                    if (!Online) Button("RESTART MATCH", Command.Restart);
                     Button("SETTINGS", Command.None, () => Open(Page.Settings));
                     Button("CONTROLS", Command.None, () => Open(Page.Controls));
                     Button("MAIN MENU", Command.MainMenu);
                     break;
                 case Page.Online:
+                    if (OnlineFailed) Button("PLAY AGAIN", Command.PlayOnline);
                     Button("MAIN MENU", Command.MainMenu);
                     break;
                 case Page.Settings:
@@ -102,7 +107,7 @@ namespace Game.Presentation.Hud
                     Button("BACK", Command.None, GoBack);
                     break;
                 case Page.FullTime:
-                    Button("REMATCH", Command.Restart);
+                    if (Online) Button("PLAY AGAIN", Command.PlayOnline); else Button("REMATCH", Command.Restart);
                     Button("MAIN MENU", Command.MainMenu);
                     break;
                 case Page.Controls:

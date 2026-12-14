@@ -106,7 +106,7 @@ Shader "Game/Pitch"
                 float d = tear(u - float2(0, -0.15), 0.4, 1.15);
                 d = min(d, tear(rot(u - float2(-0.44, -0.3), -0.4), 0.21, 0.75));   // لهب يسار مايل لبرا
                 d = min(d, tear(rot(u - float2(0.44, -0.3), 0.4), 0.21, 0.75));     // لهب يمين
-                d = max(d, -tear(u - float2(0, -0.36), 0.16, 0.5));                  // فراغ داخلي
+                d = max(d, -tear(u - float2(0, -0.30), 0.16, 0.5));                  // فراغ داخلي
                 return d;
             }
 
@@ -184,8 +184,11 @@ Shader "Game/Pitch"
                 #else
                     rock *= 0.84 + 0.2 * noise(p * 2.3) + 0.1 * lerp(0.5, noise(p * 9.0), detail);   // خشونة السطح
                     // تشققات رفيعة داخل اللوح (حجر مكسور، مو بلاط)
-                    float fine = cracks(p * 1.7 + pl.xy * 3.1);
-                    rock *= 1 - (1 - smoothstep(0.0, 0.05 + fwidth(fine), fine)) * 0.35 * detail;
+                    [branch] if (detail > 0.01)   // بعيد ما تبين أصلاً: نوفر حسابها
+                    {
+                        float fine = cracks(p * 1.7 + pl.xy * 3.1);
+                        rock *= 1 - (1 - smoothstep(0.0, 0.05 + fwidth(fine), fine)) * 0.35 * detail;
+                    }
                     // حافة اللوح مرفوعة شوي (فاتحة) قبل الشق
                     float rim = smoothstep(0.09, 0.12, pl.z) * (1 - smoothstep(0.12, 0.22, pl.z));
                     rock *= 1 + rim * 0.18 * detail;
@@ -201,7 +204,10 @@ Shader "Game/Pitch"
                     float vary = 0.4 + 0.6 * smoothstep(0.25, 0.75, noise(q * 0.8 + float2(3.7, 1.3)));
                     float pulse = 0.75 + 0.25 * sin(_Time.y * 1.6 + noise(q * 0.6) * 6.28);
                     float3 hot = lerp(float3(1.0, 0.3, 0.05), float3(1.0, 0.72, 0.22), core * core);
-                    lava = hot * (core * 1.1 + halo * halo * 0.35) * vary * pulse * _SeamGlow;
+                    // وسط الملعب الحمم أهدى شوي (الكرة والقمصان البرتقالية تبان)، وتقوى قرب الجدار
+                    float wallDist = min(_Half.x - abs(p.x), _Half.y - abs(p.y));
+                    float calm = lerp(1.0, 0.62, smoothstep(2.0, 9.0, wallDist));
+                    lava = hot * (core * 1.1 + halo * halo * 0.35) * vary * pulse * calm * _SeamGlow;
                     grass = rock;
 
                     // شعار النار في دائرة النص (لون حمم، يلمع شوي)
@@ -220,7 +226,7 @@ Shader "Game/Pitch"
                 c *= lerp(0.78, 1.0, saturate(edge / 2.5));
 
                 // ملعب النار: بقع محروقة، وشقوق جمر قرب الأطراف تنبض. الوسط يبقى نظيف عشان القراءة
-                if (_Scorch > 0)
+                [branch] if (_Scorch > 0)
                 {
                     float burnt = smoothstep(0.5, 0.85, noise(p * 0.18) * 0.7 + noise(p * 0.9) * 0.3);
                     float nearEdge = 1 - smoothstep(0.3, 4.5, edge);

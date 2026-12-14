@@ -30,7 +30,7 @@ mergeInto(LibraryManager.library, {
   NetSocket_Send: function (id, ptr, len) {
     var e = window.__netSockets && window.__netSockets.map[id];
     if (!e || e.state !== 1) return 0;
-    e.ws.send(HEAPU8.slice(ptr, ptr + len));
+    e.ws.send(HEAPU8.slice(ptr >>> 0, (ptr >>> 0) + len));
     return 1;
   },
   // ينسخ أول رسالة في الطابور للـbuffer ويرجع طولها (0 = ما فيه، -1 = أكبر من الـbuffer فانرمت)
@@ -39,7 +39,7 @@ mergeInto(LibraryManager.library, {
     if (!e || e.queue.length === 0) return 0;
     var m = e.queue.shift();
     if (m.length > max) return -1;
-    HEAPU8.set(m, ptr);
+    HEAPU8.set(m, ptr >>> 0);
     return m.length;
   },
   NetSocket_Close: function (id) {

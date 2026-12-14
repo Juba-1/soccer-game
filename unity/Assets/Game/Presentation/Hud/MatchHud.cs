@@ -52,6 +52,18 @@ namespace Game.Presentation.Hud
             _noticeUntil = Time.unscaledTime + NoticeSeconds;
         }
 
+        /// <summary>الأونلاين: الخصم ما يرد (شبكته وقفت). سطر صغير فوق النص بدل ما يبان إن اللعبة علقت.</summary>
+        public void DrawWaiting()
+        {
+            EnsureStyles();
+            float scale = Screen.height / RefHeight;
+            var old = GUI.matrix;
+            GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1f));
+            float w = Screen.width / scale;
+            DrawPillText(new Rect(w * 0.5f - 230f, RefHeight * 0.45f, 460f, 50f), "WAITING FOR OPPONENT...", 26, Color.white);
+            GUI.matrix = old;
+        }
+
         /// <summary>secondIsCpu: الخصم يلعبه الكمبيوتر (علامته CPU بدل P2).</summary>
         public void Draw(MatchState state, MatchConfig config, bool secondIsCpu)
         {

@@ -75,6 +75,24 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
+        public void SessionRejectsImpossibleFrames()
+        {
+            var config = Game.Simulation.Config.MatchConfig.CreateDefault();
+            var session = new RollbackSession(config, 7, new NetcodeSettings(), 0);
+            var far = new InputPacket { Controller = 1, StartFrame = 100000000, Inputs = new PlayerInput[3] };
+            session.Receive(far);
+            var badController = new InputPacket { Controller = 9, StartFrame = 0, Inputs = new PlayerInput[1] };
+            session.Receive(badController);
+            var hugeCheck = new InputPacket { Controller = 1, StartFrame = 0, Inputs = new PlayerInput[1], CheckFrame = int.MaxValue };
+            session.Receive(hugeCheck);
+            Assert.AreEqual(3, session.RejectedPackets);
+            var ok = new InputPacket { Controller = 1, StartFrame = 2, Inputs = new PlayerInput[3], SenderFrame = 1 };
+            session.Receive(ok);
+            Assert.AreEqual(3, session.RejectedPackets);
+            Assert.IsTrue(session.AdvanceFrame(new FrameInput()));
+        }
+
+        [Test]
         public void EmptyPacketWorks()
         {
             var p = new InputPacket { Controller = 0, Inputs = new PlayerInput[0], AckFrame = 5 };

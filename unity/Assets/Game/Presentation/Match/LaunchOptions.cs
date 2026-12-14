@@ -31,6 +31,9 @@ namespace Game.Presentation.Match
         public static bool Online => Get("online") == "1";
         public static string Room => Get("room");
 
+        /// <summary>الكمبيوتر يلعب بدالنا في الأونلاين (?bot=1): لتجربة CI بين صفحتين.</summary>
+        public static bool Bot => Get("bot") == "1";
+
         /// <summary>يجبر نسخة المؤثرات الخفيفة (مثل الجوال).</summary>
         public static bool Low => Get("low") == "1";
 

@@ -35,7 +35,7 @@ namespace Game.Presentation.Match
         {
             if (string.IsNullOrEmpty(room)) return "play";
             var sb = new System.Text.StringBuilder();
-            foreach (char ch in room)
+            foreach (char ch in room.ToLowerInvariant())
                 if ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '-') { sb.Append(ch); if (sb.Length >= 24) break; }
             return sb.Length > 0 ? sb.ToString() : "play";
         }

@@ -48,14 +48,10 @@ namespace Game.Presentation.Net
         {
             if (Current == Phase.Failed) return;
             var state = _link.State;
-            if (state == WebSocketLink.LinkState.Closed)
-            {
-                Fail(Current == Phase.Playing ? "CONNECTION LOST" : "CAN'T REACH THE GAME SERVER");
-                return;
-            }
             if (state == WebSocketLink.LinkState.Open && Current == Phase.Connecting) Current = Phase.Waiting;
 
-            while (_link.TryReceive(_buffer, out int length))
+            // نقرأ اللي وصل أول: الخادم يرسل "الخصم طلع" ثم يقفل، فلازم نشوف الرسالة قبل ما نقول "انقطع"
+            while (Current != Phase.Failed && _link.TryReceive(_buffer, out int length))
             {
                 if (length < 1) continue;
                 switch (_buffer[0])
@@ -68,6 +64,8 @@ namespace Game.Presentation.Net
                         for (int i = 0; i < 8; i++) seed |= (ulong)_buffer[2 + i] << (8 * i);
                         Session = new RollbackSession(_config, seed, new NetcodeSettings(), LocalSlot);
                         Current = Phase.Playing;
+                        _startedAt = Time.unscaledTime;
+                        _lastAdvanceAt = Time.unscaledTime;
                         SendHello();
                         Debug.Log($"Online: started in room '{Room}' as controller {LocalSlot}");
                         break;
@@ -81,20 +79,60 @@ namespace Game.Presentation.Net
                         if (length < 10) break;
                         ulong fp = 0;
                         for (int i = 0; i < 8; i++) fp |= (ulong)_buffer[2 + i] << (8 * i);
-                        if (_buffer[1] != ProtocolVersion || fp != _fingerprint) { Fail("YOUR OPPONENT HAS A DIFFERENT GAME VERSION"); return; }
+                        if (_buffer[1] != ProtocolVersion || fp != _fingerprint || length < 10 + BuildIdLength
+                            || !SameBuild(_buffer, 10)) { Fail("YOUR OPPONENT HAS A DIFFERENT GAME VERSION"); return; }
                         PeerVerified = true;
                         break;
                     case MsgInput:
                         if (Session == null) break;
-                        var body = new byte[length - 1];
-                        Array.Copy(_buffer, 1, body, 0, body.Length);
-                        var packet = InputPacketCodec.Read(body, body.Length, _config.Teams.ControllerCount - 1);
+                        var packet = InputPacketCodec.Read(_buffer, 1, length - 1, _config.Teams.ControllerCount - 1);
                         if (packet == null || packet.Controller == LocalSlot) break;   // حزمة غريبة أو تدعي إنها يدنا: نرميها
                         Session.Receive(packet);
                         break;
                 }
             }
-            if (Session != null && Session.DesyncFrame >= 0) Fail("MATCH OUT OF SYNC");
+            if (Current == Phase.Failed) return;
+            if (state == WebSocketLink.LinkState.Closed)
+            {
+                Fail(Current == Phase.Playing ? "CONNECTION LOST" : "CAN'T REACH THE GAME SERVER");
+                return;
+            }
+            if (Session != null && Session.DesyncFrame >= 0) { Fail("MATCH OUT OF SYNC"); return; }
+            if (Current == Phase.Playing && !PeerVerified && Time.unscaledTime - _startedAt > 6f) { Fail("YOUR OPPONENT DIDN'T ANSWER"); return; }
+            if (Current == Phase.Playing && Time.unscaledTime - _lastAdvanceAt > 12f) Fail("YOUR OPPONENT STOPPED RESPONDING");
+        }
+
+        private float _startedAt, _lastAdvanceAt;
+
+        /// <summary>المشغل يبلغ إن المباراة تقدمت إطار (عشان نعرف لو الخصم وقف يرد).</summary>
+        public void MarkAdvanced() => _lastAdvanceAt = Time.unscaledTime;
+
+        /// <summary>ثواني من آخر تقدم (لو أكثر من نص ثانية: "ننتظر الخصم").</summary>
+        public float StalledSeconds => Current == Phase.Playing ? Time.unscaledTime - _lastAdvanceAt : 0f;
+
+        // هوية النسخة: نسخة اللعبة + بصمة الإعدادات ما تكفي (كود المحاكاة ممكن يختلف بنفس الإعدادات)
+        private const int BuildIdLength = 16;
+        private static byte[] _buildId;
+        private static byte[] BuildId
+        {
+            get
+            {
+                if (_buildId != null) return _buildId;
+                _buildId = new byte[BuildIdLength];
+                string id = Application.version + "|" + Application.buildGUID;
+                ulong h = 1469598103934665603UL;   // FNV-1a
+                ulong h2 = 1099511628211UL;
+                foreach (char ch in id) { h = (h ^ ch) * 1099511628211UL; h2 = (h2 ^ ch) * 1469598103934665603UL + 7; }
+                for (int i = 0; i < 8; i++) { _buildId[i] = (byte)(h >> (8 * i)); _buildId[8 + i] = (byte)(h2 >> (8 * i)); }
+                return _buildId;
+            }
+        }
+
+        private static bool SameBuild(byte[] data, int offset)
+        {
+            var mine = BuildId;
+            for (int i = 0; i < BuildIdLength; i++) if (data[offset + i] != mine[i]) return false;
+            return true;
         }
 
         /// <summary>يرسل الحزم اللي جهزتها الجلسة. ينادى بعد خطوات المحاكاة.</summary>
@@ -104,9 +142,8 @@ namespace Game.Presentation.Net
             foreach (var packet in Session.Outbox)
             {
                 _out[0] = MsgInput;
-                byte[] encoded = InputPacketCodec.Encode(packet);
-                Array.Copy(encoded, 0, _out, 1, encoded.Length);
-                _link.Send(_out, encoded.Length + 1);
+                int n = InputPacketCodec.Write(packet, _out, 1);
+                _link.Send(_out, n + 1);
             }
             Session.Outbox.Clear();
         }
@@ -116,7 +153,8 @@ namespace Game.Presentation.Net
             _out[0] = MsgHello;
             _out[1] = ProtocolVersion;
             for (int i = 0; i < 8; i++) _out[2 + i] = (byte)(_fingerprint >> (8 * i));
-            _link.Send(_out, 10);
+            Array.Copy(BuildId, 0, _out, 10, BuildIdLength);
+            _link.Send(_out, 10 + BuildIdLength);
         }
 
         private void Fail(string message)
@@ -125,6 +163,7 @@ namespace Game.Presentation.Net
             Current = Phase.Failed;
             Error = message;
             Debug.Log($"Online: {message}");
+            _link.Dispose();   // الخادم يبلغ الخصم إننا طلعنا، بدل ما يجلس ينتظر
         }
 
         public void Dispose() => _link.Dispose();

@@ -72,6 +72,8 @@ namespace Game.Presentation.Match
         private OnlineMatch _online;
         private bool _onlineStarted;
         private int _waitTicks;
+        private CpuController _onlineBot;
+        private MatchState _scratch;
         /// <summary>أي قائمة مفتوحة وسط مباراة (إيقاف، إعدادات، أزرار) توقف اللعب.</summary>
         /// <summary>الأونلاين ما يوقف أبداً (الخصم يكمل): القائمة تفتح فوق اللعب واللاعب يوقف مكانه.</summary>
         private bool Paused => !InMenuScreen && !IsOnline && ((_menu.IsOpen && _menu.Current != GameMenu.Page.FullTime) || Portrait);
@@ -121,6 +123,7 @@ namespace Game.Presentation.Match
             {
                 // المحاكاة المحلية للعرض بس لين يجي خصم؛ بعدها جلسة الأونلاين هي اللي تحسب
                 _online = new OnlineMatch(config, GameSession.Room);
+                _menu.Online = true;
                 _menu.OnlineRoom = GameSession.Room;
                 _menu.OnlineStatus = "CONNECTING...";
                 _menu.Open(GameMenu.Page.Online);
@@ -143,7 +146,11 @@ namespace Game.Presentation.Match
                     return false;
                 case OnlineMatch.Phase.Failed:
                     _menu.OnlineStatus = _online.Error;
-                    if (_menu.Current != GameMenu.Page.Online) _menu.Open(GameMenu.Page.Online);
+                    if (!_menu.OnlineFailed || _menu.Current != GameMenu.Page.Online)
+                    {
+                        _menu.OnlineFailed = true;
+                        _menu.Open(GameMenu.Page.Online);   // يعيد بناء الصفحة مع "العب مرة ثانية"
+                    }
                     return false;
             }
             if (!_onlineStarted)
@@ -155,7 +162,8 @@ namespace Game.Presentation.Match
                 _accumulator = 0;
                 _armSwallow = true;
                 if (_menu.Current == GameMenu.Page.Online) _menu.Close();
-                _hud.ShowNotice(_localSlot == 0 ? "YOU ARE THE FALCONS" : "YOU ARE THE VOLCANOES");
+                _hud.ShowNotice("YOU ARE " + _view.Kits[_localSlot].Name.ToUpperInvariant());
+                if (LaunchOptions.Bot) _onlineBot = new CpuController(Config, _localSlot, CpuLevel.Hard, 99UL + (ulong)_localSlot);
             }
             return true;
         }
@@ -166,7 +174,11 @@ namespace Game.Presentation.Match
             if (_menu.IsOpen || Portrait) _touch.Reset(); else _touch.Poll();
             bool onlineLive = IsOnline && UpdateOnline();
             var st = State;
-            _touch.HasBall = st.Ball.IsCarried && st.Ball.CarrierIndex == st.ControlledPlayer[_localSlot];
+            // "معي الكرة": أحملها، أو جاية لي (تسديدة أو تمريرة على طول)، فالأزرار تكون أزرار هجوم
+            int me = st.ControlledPlayer[_localSlot];
+            _touch.HasBall = (st.Ball.IsCarried && st.Ball.CarrierIndex == me)
+                || Game.Simulation.Systems.SwitchSystem.BallComingTo(st, Config, me)
+                || Game.Simulation.Systems.KillerKickSystem.IsReceiver(st, me);
 
             if (IsOnline)
             {
@@ -201,7 +213,7 @@ namespace Game.Presentation.Match
             }
             Time.timeScale = Paused ? 0f : 1f;   // الجزيئات تتجمد مع الإيقاف
 
-            float alpha = (float)(_accumulator / _tickDuration);
+            float alpha = Mathf.Clamp01((float)(_accumulator / _tickDuration));
             _view.Render(_previous, State, alpha, Paused ? 0f : Time.unscaledDeltaTime);
             if (!Paused) _vfx.Update(State, Time.unscaledDeltaTime);
             if (!_menu.IsOpen && _input.CameraCyclePressed()) CycleCamera();
@@ -224,6 +236,8 @@ namespace Game.Presentation.Match
                 if (_waitTicks > 0) { _waitTicks--; _accumulator -= _tickDuration; ticks++; continue; }   // مزامنة الوقت
                 var keys = _input.Read();
                 var human = _menu.IsOpen ? default(Game.Simulation.Input.PlayerInput) : LocalInputReader.Combine(keys[HumanControllerSlot], _touch.Read());
+                if (!_online.PeerVerified) human = default;   // ما نلعب لين نتأكد إن الخصم نفس النسخة
+                else if (_onlineBot != null) human = _onlineBot.Decide(session.State);
                 if (_armSwallow)
                 {
                     _swallowMask = human.Buttons & ~session.State.HeldButtons[_localSlot];
@@ -233,8 +247,10 @@ namespace Game.Presentation.Match
                 human.Buttons &= ~_swallowMask;
                 var frame = new FrameInput();
                 frame[_localSlot] = CameraRelativeInput.Rotate(human, _camera.YawDegrees);
-                _previous.CopyFrom(session.State);
+                if (_scratch == null) _scratch = session.State.Clone(); else _scratch.CopyFrom(session.State);
                 if (!session.AdvanceFrame(frame)) break;   // ننتظر الخصم: نفس المدخلات تنعاد الإطار الجاي
+                _previous.CopyFrom(_scratch);              // الرسم بين آخر إطارين تقدمنا فيهم فعلاً
+                _online.MarkAdvanced();
                 _waitTicks += session.TakeRecommendedWait();
                 _accumulator -= _tickDuration;
                 ticks++;
@@ -340,6 +356,7 @@ namespace Game.Presentation.Match
             _menu.Draw();
             _touch.DrawRotateHint();
             if (_showDebug) _overlay.Draw(State, Config.TicksPerSecond);
+            if (IsOnline && _online.StalledSeconds > 0.5f && !_menu.IsOpen) _hud.DrawWaiting();
         }
     }
 }

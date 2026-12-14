@@ -95,12 +95,19 @@ await touch.close();
 }
 // أونلاين: صفحتين تدخلان نفس الغرفة عبر خادم الترحيل، وتلعبان مع بعض (السجل يبين البداية وأي عدم تزامن)
 {
-  const host = await open('online=1&room=ci&arena=fire');
-  const guest = await open('online=1&room=ci&arena=fire');
+  const host = await open('online=1&room=ci&arena=fire&bot=1');
+  const guest = await open('online=1&room=ci&arena=fire&bot=1');
   await sleep(20000);
   await shoot(host, 'online_host.png');
   await shoot(guest, 'online_guest.png');
   await host.close();
   await guest.close();
+  // فحص: الطرفين بدأوا، وما فيه عدم تزامن أو انقطاع
+  const log = fs.readFileSync(path.join(outDir, 'console.txt'), 'utf8').split('\n').filter((l) => l.includes('Online:'));
+  const started = log.filter((l) => l.includes('Online: started')).length;
+  const bad = log.filter((l) => !l.includes('Online: started') && !l.includes('LEFT'));
+  const verdict = `online started=${started} problems=${bad.length}\n` + log.join('\n');
+  fs.writeFileSync(path.join(outDir, 'online_check.txt'), verdict + '\n');
+  console.log(verdict);
 }
 await browser.close();

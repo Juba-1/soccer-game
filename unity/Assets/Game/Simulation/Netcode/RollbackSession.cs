@@ -160,6 +160,7 @@ namespace Game.Simulation.Netcode
         /// <summary>حزمة وصلت من الشبكة.</summary>
         public void Receive(InputPacket packet)
         {
+            if (!Plausible(packet)) { RejectedPackets++; return; }
             if (packet.SenderFrame > _remoteFrame)
             {
                 _remoteFrame = packet.SenderFrame;
@@ -183,6 +184,23 @@ namespace Game.Simulation.Netcode
                 if (f < Frame && !_usedInputs[f][packet.Controller].Equals(packet.Inputs[k]) && f < _rollbackFrom)
                     _rollbackFrom = f;
             }
+        }
+
+        /// <summary>حزم رفضناها لأنها مستحيلة (أرقام إطارات بعيدة جداً، يد غلط). الخصم ما يقدر يكون أبعد من كذا.</summary>
+        public int RejectedPackets { get; private set; }
+
+        /// <summary>
+        /// الخصم ما يقدر يسبقنا بأكثر من MaxRollbackFrames (يوقف وينتظرنا)، فأي إطار أبعد بكثير غلط أو تلاعب.
+        /// بدون هذا الفحص: حزمة وحدة بـStartFrame ضخم تحجز ذاكرة بالجيجات وتطيح الصفحة.
+        /// </summary>
+        private bool Plausible(InputPacket packet)
+        {
+            if (packet == null || packet.Inputs == null) return false;
+            if (packet.Controller < 0 || packet.Controller >= _controllerCount) return false;
+            long horizon = (long)Frame + _settings.MaxRollbackFrames + 2L * _settings.InputDelayFrames + _settings.MaxInputsPerPacket + 60;
+            if (packet.StartFrame < 0 || (long)packet.StartFrame + packet.Inputs.Length > horizon) return false;
+            if (packet.SenderFrame > horizon || packet.CheckFrame > horizon || packet.AckFrame > horizon) return false;
+            return true;
         }
 
         /// <summary>نقطة فحص الخصم صارت نهائية عندنا بعد؟ نقارن البصمة.</summary>

@@ -38,7 +38,7 @@ namespace Game.Presentation.Input
         {
             new Button { Bit = InputButtons.Shoot, Attack = "SHOOT", Defend = "TACKLE", AttackColor = Fire, DefendColor = Red, Center = new Vector2(190f, 200f), Size = 168f },
             new Button { Bit = InputButtons.Pass, Attack = "PASS", Defend = "SWITCH", AttackColor = Green, DefendColor = Teal, Center = new Vector2(390f, 120f), Size = 138f },
-            new Button { Bit = InputButtons.Deke, Attack = "JUMP", Defend = "SLIDE", AttackColor = Gold, DefendColor = Gold, Center = new Vector2(200f, 400f), Size = 124f },
+            new Button { Bit = InputButtons.Deke, Attack = "JUMP", Defend = "SLIDE", AttackColor = Gold, DefendColor = new Color(1f, 0.55f, 0.15f), Center = new Vector2(200f, 400f), Size = 124f },
             new Button { Bit = InputButtons.Turbo, Attack = "TURBO", Defend = "TURBO", AttackColor = Blue, DefendColor = Blue, Center = new Vector2(570f, 110f), Size = 116f },
             new Button { Bit = InputButtons.Power, Attack = "POWER", Defend = "POWER", AttackColor = Purple, DefendColor = Purple, Center = new Vector2(400f, 330f), Size = 104f },
         };

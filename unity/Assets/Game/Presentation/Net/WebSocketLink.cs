@@ -20,7 +20,7 @@ namespace Game.Presentation.Net
         [DllImport("__Internal")] private static extern void NetSocket_Close(int id);
 #endif
 
-        private readonly int _id = -1;
+        private int _id = -1;
 
         /// <summary>url نسبي مثل "/ws?room=abc" يتصل بنفس الموقع اللي فتح اللعبة.</summary>
         public WebSocketLink(string url)
@@ -75,6 +75,7 @@ namespace Game.Presentation.Net
 #if UNITY_WEBGL && !UNITY_EDITOR
             if (_id >= 0) NetSocket_Close(_id);
 #endif
+            _id = -1;
         }
     }
 }

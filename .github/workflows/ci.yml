@@ -191,7 +191,8 @@ jobs:
           # الخادم يعرض اللعبة ويمرر الأونلاين بين جهازين (نفس الرابط على الجوال والكمبيوتر)
           printf '%s\n' '{' '  "name": "soccer-game preview",' '  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",' \
             '  "postCreateCommand": "cd server && npm ci --no-audit --no-fund",' \
-            '  "postAttachCommand": "node server/server.mjs game 8080",' \
+            '  "postStartCommand": "nohup node server/server.mjs game 8080 > /tmp/game-server.log 2>&1 &",' \
+            '  "postAttachCommand": "pgrep -f server.mjs > /dev/null || node server/server.mjs game 8080",' \
             '  "forwardPorts": [8080],' '  "portsAttributes": { "8080": { "label": "Game", "onAutoForward": "openBrowser" } }' '}' > /tmp/pub/.devcontainer/devcontainer.json
           cd /tmp/pub
           git init -q && git checkout -q -b "$BRANCH"
