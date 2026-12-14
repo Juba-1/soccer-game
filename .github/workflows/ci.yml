@@ -179,6 +179,11 @@ jobs:
         run: |
           BRANCH="preview/${GITHUB_REF_NAME}"
           mkdir -p /tmp/pub && cp -r shots /tmp/pub/shots && cp -r "$GAME_DIR" /tmp/pub/game
+          # Codespace على هذا الفرع يشغل اللعبة لحاله ويفتحها في المتصفح (رابط خاص بصاحب الحساب)
+          mkdir -p /tmp/pub/.devcontainer
+          printf '%s\n' '{' '  "name": "soccer-game preview",' '  "image": "mcr.microsoft.com/devcontainers/python:3",' \
+            '  "postAttachCommand": "python3 -m http.server 8080 --directory game",' \
+            '  "forwardPorts": [8080],' '  "portsAttributes": { "8080": { "label": "Game", "onAutoForward": "openBrowser" } }' '}' > /tmp/pub/.devcontainer/devcontainer.json
           cd /tmp/pub
           git init -q && git checkout -q -b "$BRANCH"
           git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
