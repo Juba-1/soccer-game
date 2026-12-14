@@ -46,6 +46,11 @@ namespace Game.Presentation.View
         private PlayerAction _lastAction;
         private Quaternion _yaw = Quaternion.identity;
         private bool _hasYaw;
+        // حيوية الحركة (عرض فقط): ميلان في اللفات، ضغط وتمدد لحظة الضربة، وارتداد لما ينضرب
+        private float _bank;          // ميلان جانبي ناعم بالدرجات
+        private float _squash;        // >0 ينضغط (هبوط، تلامس)، <0 يتمدد
+        private float _squashVel;
+        private float _lastDekeK;
 
         public Transform Root => _root;
         public bool IsValid => _anim != null;
@@ -158,12 +163,15 @@ namespace Game.Presentation.View
 
             Vector3 velocity = Vector3.Lerp(WorldSpace.Direction(prev.Velocity), WorldSpace.Direction(cur.Velocity), alpha);
             float speed = velocity.magnitude;
-            bool snapTurn = cur.Action != PlayerAction.None && cur.Action != PlayerAction.Protect;
-            if (!_hasYaw || snapTurn) { _yaw = look; _hasYaw = true; }
-            else _yaw = Quaternion.Slerp(_yaw, look, 1f - Mathf.Exp(-TurnRate * deltaTime));
+            // كم باقي على اللفة (درجات) قبل ما نحدث الاتجاه: نستخدمه للميلان داخل اللفات
+            float turnError = _hasYaw ? Mathf.DeltaAngle(_yaw.eulerAngles.y, look.eulerAngles.y) : 0f;
 
             Vector3 offset = Vector3.zero;
             Quaternion extra = Quaternion.identity;
+            float kick = 0f;   // نبضة ضغط/تمدد هالإطار
+            bool snapTurn = cur.Action != PlayerAction.None && cur.Action != PlayerAction.Protect;
+            if (!_hasYaw || snapTurn) { _yaw = look; _hasYaw = true; }
+            else _yaw = Quaternion.Slerp(_yaw, look, 1f - Mathf.Exp(-TurnRate * deltaTime));
             float flash = 0f;
             string clip;
             float time;
@@ -176,7 +184,14 @@ namespace Game.Presentation.View
                 {
                     int startup = config.TicksFor(cur.Action == PlayerAction.PassWindup ? config.Kick.GroundPassStartup : config.Kick.ShotStartup);
                     float k = Mathf.Clamp01((now - cur.ActionStartTick) / Mathf.Max(1, startup));
-                    clip = mv.Kick; time = k * mv.KickContact * 0.9f;    // يقف قبل التلامس لين الإفلات (الشحن)
+                    // تحضير: يبدأ بطيء ويتسارع (ease-in)، والجسم يميل لورا وينزل شوي كأنه يجمع قوة
+                    float ease = k * k * (3f - 2f * k);
+                    clip = mv.Kick; time = ease * mv.KickContact * 0.9f;    // يقف قبل التلامس لين الإفلات (الشحن)
+                    if (cur.Action == PlayerAction.ShotWindup)
+                    {
+                        extra = Quaternion.Euler(-7f * ease, 0f, 0f);
+                        offset.y = -0.06f * ease * _scale;
+                    }
                     break;
                 }
                 case PlayerAction.SpotlightWindup:
@@ -191,7 +206,11 @@ namespace Game.Presentation.View
                 {
                     int release = _releaseTick == int.MinValue ? cur.RecoveryEndTick - 16 : _releaseTick;
                     float k = Mathf.Clamp01((now - release) / Mathf.Max(1, cur.RecoveryEndTick - release));
-                    clip = mv.Kick; time = mv.KickContact + k * (mv.KickLength - mv.KickContact);
+                    // بعد التلامس: يمر بسرعة ثم يهدى (ease-out)، فالضربة تحس قوية
+                    float fast = 1f - (1f - k) * (1f - k);
+                    clip = mv.Kick; time = mv.KickContact + fast * (mv.KickLength - mv.KickContact);
+                    if (now - release < 1f) kick = -0.09f;                  // تمدد لحظة التلامس
+                    extra = Quaternion.Euler(9f * (1f - k), 0f, 0f);       // يندفع للأمام ويرجع
                     break;
                 }
                 case PlayerAction.Hit:
@@ -202,6 +221,10 @@ namespace Game.Presentation.View
                     clip = mv.Punch;
                     time = elapsed < startup ? elapsed / startup * mv.PunchImpact
                         : mv.PunchImpact + Mathf.Clamp01((elapsed - startup) / rest) * (mv.PunchLength - mv.PunchImpact);
+                    // اندفاع بالكتف لحظة الضربة
+                    float lunge = elapsed < startup ? -0.4f * (elapsed / startup) : Mathf.Exp(-(elapsed - startup) * 9f);
+                    extra = Quaternion.Euler(14f * lunge, 0f, 0f);
+                    if (elapsed >= startup && elapsed - startup < deltaTime + 1e-3f) kick = -0.07f;
                     break;
                 }
                 case PlayerAction.Slide:
@@ -231,6 +254,8 @@ namespace Game.Presentation.View
                     }
                     else { clip = mv.Run; time = Locomotion(speed, deltaTime); }
                     offset.y = Mathf.Sin(k * Mathf.PI) * 0.75f;
+                    if (k >= 1f && _lastDekeK < 1f) kick = 0.14f;         // ضغط لحظة الهبوط
+                    _lastDekeK = k;
                     break;
                 }
                 case PlayerAction.Protect:
@@ -251,6 +276,9 @@ namespace Game.Presentation.View
                     time = left < GetUpSeconds ? Mathf.Lerp(0f, mv.DeathFallEnd, Mathf.Clamp01(left / GetUpSeconds))
                                                : Mathf.Min(elapsed * 1.5f, mv.DeathFallEnd);
                     flash = Mathf.Clamp01(1f - elapsed / 0.12f) * 0.8f;
+                    // ارتداد: الجسم ينثني لورا بقوة أول الضربة ثم يطيح
+                    extra = Quaternion.Euler(-22f * Mathf.Exp(-elapsed * 10f), 0f, 0f);
+                    if (elapsed < deltaTime + 1e-3f) kick = 0.12f;
                     break;
                 }
                 case PlayerAction.GkDive:
@@ -283,12 +311,26 @@ namespace Game.Presentation.View
                             clip = mv.Run; time = Locomotion(speed, deltaTime);
                             // سرعة أعلى من خطوة الحركة: ميلان للأمام يبين الاندفاع (التيربو)
                             float lean = Mathf.Clamp01((speed - 8f) / 4f) * 10f;
-                            extra = Quaternion.Euler(lean, 0f, 0f);
+                            // ميلان داخل اللفة مثل العداء (أقوى مع السرعة)
+                            float bankTarget = Mathf.Clamp(-turnError * 0.3f * Mathf.Clamp01(speed / 7f), -16f, 16f);
+                            _bank = Mathf.Lerp(_bank, bankTarget, 1f - Mathf.Exp(-10f * deltaTime));
+                            extra = Quaternion.Euler(lean, 0f, _bank);
                         }
                     }
                     break;
                 }
             }
+
+            if (cur.Action != PlayerAction.None) _bank = Mathf.Lerp(_bank, 0f, 1f - Mathf.Exp(-12f * deltaTime));
+            if (cur.Action != PlayerAction.Deke) _lastDekeK = 0f;
+
+            // ضغط وتمدد: نابض مخمد (يرجع للحجم الطبيعي بسرعة مع ارتداد صغير). الحجم ثابت تقريباً
+            if (kick != 0f) _squash = kick;
+            float dt = Mathf.Min(deltaTime, 0.033f);   // النابض يثبت حتى لو الإطار طال
+            _squashVel += (-_squash * 420f - _squashVel * 26f) * dt;
+            _squash += _squashVel * dt;
+            float sq = Mathf.Clamp(_squash, -0.15f, 0.15f);
+            _root.localScale = new Vector3(1f + sq * 0.5f, 1f - sq, 1f + sq * 0.5f);
 
             _root.SetPositionAndRotation(ground + offset, _yaw * extra);
             Blend(clip, time, deltaTime);
