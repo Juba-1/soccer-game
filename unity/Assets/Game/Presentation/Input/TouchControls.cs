@@ -1,4 +1,5 @@
 using Game.Presentation.Hud;
+using Game.Presentation.Match;
 using Game.Simulation.Input;
 using UnityEngine;
 using Touchscreen = UnityEngine.InputSystem.Touchscreen;
@@ -41,7 +42,20 @@ namespace Game.Presentation.Input
         private InputButtons _held;
         private Vector2 _move;
         private bool _pauseDown, _pausePressed;
-        private static readonly Rect PauseRect = new Rect(40f, 40f, 96f, 96f);
+        private const float PauseSize = 120f;
+
+        /// <summary>زر الإيقاف فوق يسار، داخل المنطقة الآمنة (بعيد عن النتوء).</summary>
+        private Rect PauseRect
+        {
+            get
+            {
+                var safe = _ui.Safe;
+                return new Rect(safe.x + 28f, safe.y + 24f, PauseSize, PauseSize);
+            }
+        }
+
+        /// <summary>الجوال: الأزرار أقرب لبعض شوي، عشان الإبهام يوصلها كلها.</summary>
+        private static float Cluster => DeviceTier.Low ? 0.85f : 1f;
 
         /// <summary>زر الإيقاف (فوق يسار) انضغط هذا الإطار.</summary>
         public bool PausePressed => _pausePressed;
@@ -50,6 +64,21 @@ namespace Game.Presentation.Input
 
         /// <summary>يطلعها حتى بدون لمس (?touch=1 من الرابط، يمررها MatchRunner).</summary>
         public bool ForceVisible { get; set; }
+
+        /// <summary>
+        /// القائمة مفتوحة: ننسى كل اللمسات. وأي إصبع كان على الشاشة ما يصير عصا أو زر
+        /// لين يرفعه (عشان لمسة "كمّل" ما تتحول حركة أو تمريرة).
+        /// </summary>
+        public void Reset()
+        {
+            _held = InputButtons.None;
+            _move = Vector2.zero;
+            _stickTouch = -1;
+            _pausePressed = false;
+            _blockUntilRelease = true;
+        }
+
+        private bool _blockUntilRelease;
 
         /// <summary>يقرأ اللمسات مرة كل إطار عرض (قبل خطوات المحاكاة).</summary>
         public void Poll()
@@ -60,9 +89,17 @@ namespace Game.Presentation.Input
             var ts = Touchscreen.current;
             _pausePressed = false;
             if (ts == null) { _stickTouch = -1; return; }
-            float scale = Screen.height / UiPainter.RefHeight;
-            float width = Screen.width / scale;
+            float scale = _ui.Scale;
+            float width = _ui.Width;
             bool stickAlive = false;
+            if (_blockUntilRelease)
+            {
+                bool any = false;
+                foreach (var t in ts.touches) any |= t.press.isPressed;
+                if (any) return;
+                _blockUntilRelease = false;
+            }
+            var pauseRect = PauseRect;
             foreach (var t in ts.touches)
             {
                 if (!t.press.isPressed) continue;
@@ -76,12 +113,13 @@ namespace Game.Presentation.Input
                     _stickNow = p;
                     continue;
                 }
-                if (PauseRect.Contains(p)) { pauseNow = true; continue; }
+                if (pauseRect.Contains(p)) { pauseNow = true; continue; }
                 bool onButton = false;
                 foreach (var b in Buttons)
                 {
                     var c = ButtonCenter(b, width);
-                    if ((p - c).sqrMagnitude <= (b.Size * 0.62f) * (b.Size * 0.62f)) { _held |= b.Bit; onButton = true; }
+                    float reach = b.Size * Cluster * 0.62f;
+                    if ((p - c).sqrMagnitude <= reach * reach) { _held |= b.Bit; onButton = true; }
                 }
                 if (!onButton && _stickTouch < 0 && p.x < width * StickZone)
                 {
@@ -124,18 +162,19 @@ namespace Game.Presentation.Input
             }
             else
             {
-                var hint = new Vector2(260f, _ui.Height - 260f);
+                var hint = new Vector2(_ui.Safe.x + 260f, _ui.Height - 260f);
                 _ui.Circle(new Rect(hint.x - StickRadius, hint.y - StickRadius, StickRadius * 2f, StickRadius * 2f), new Color(1f, 1f, 1f, 0.07f));
                 _ui.Text(new Rect(hint.x - 150f, hint.y - 20f, 300f, 40f), "MOVE", 22, new Color(1f, 1f, 1f, 0.35f));
             }
-            _ui.Circle(PauseRect, new Color(0.03f, 0.03f, 0.06f, 0.55f));
-            _ui.Fill(new Rect(PauseRect.x + 34f, PauseRect.y + 28f, 10f, 40f), Color.white);
-            _ui.Fill(new Rect(PauseRect.x + 52f, PauseRect.y + 28f, 10f, 40f), Color.white);
+            var pr = PauseRect;
+            _ui.Circle(pr, new Color(0.03f, 0.03f, 0.06f, 0.55f));
+            _ui.Fill(new Rect(pr.x + pr.width * 0.36f, pr.y + pr.height * 0.3f, pr.width * 0.1f, pr.height * 0.4f), Color.white);
+            _ui.Fill(new Rect(pr.x + pr.width * 0.54f, pr.y + pr.height * 0.3f, pr.width * 0.1f, pr.height * 0.4f), Color.white);
             foreach (var b in Buttons)
             {
                 var c = ButtonCenter(b, w);
                 bool down = (_held & b.Bit) != 0;
-                float s = b.Size * (down ? 0.92f : 1f);
+                float s = b.Size * Cluster * (down ? 0.92f : 1f);
                 var r = new Rect(c.x - s * 0.5f, c.y - s * 0.5f, s, s);
                 _ui.Circle(r, new Color(0.03f, 0.03f, 0.06f, down ? 0.75f : 0.5f));
                 _ui.Circle(new Rect(r.x + 6f, r.y + 6f, s - 12f, s - 12f), new Color(b.Color.r, b.Color.g, b.Color.b, down ? 0.95f : 0.55f));
@@ -144,6 +183,23 @@ namespace Game.Presentation.Input
             _ui.End(old);
         }
 
-        private Vector2 ButtonCenter(Button b, float width) => new Vector2(width - b.Center.x, UiPainter.RefHeight - b.Center.y);
+        private Vector2 ButtonCenter(Button b, float width)
+        {
+            var safe = _ui.Safe;
+            float right = safe.xMax, bottom = Mathf.Min(safe.yMax, _ui.Height);
+            return new Vector2(right - b.Center.x * Cluster, bottom - b.Center.y * Cluster);
+        }
+
+        /// <summary>الجوال واقف: اللعبة بالعرض، فنطلب يلفه.</summary>
+        public void DrawRotateHint()
+        {
+            if (!(Active || DeviceTier.Low) || Screen.height <= Screen.width) return;
+            var old = _ui.Begin();
+            float w = _ui.Width, h = _ui.Height;
+            _ui.Fill(new Rect(0f, 0f, w, h), new Color(0.02f, 0.015f, 0.03f, 0.94f));
+            _ui.Text(new Rect(0f, h * 0.4f, w, 80f), "ROTATE YOUR PHONE", Mathf.RoundToInt(w * 0.075f), Color.white);
+            _ui.Text(new Rect(0f, h * 0.4f + 90f, w, 50f), "THE GAME PLAYS IN LANDSCAPE", Mathf.RoundToInt(w * 0.04f), new Color(1f, 1f, 1f, 0.6f));
+            _ui.End(old);
+        }
     }
 }

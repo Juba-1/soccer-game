@@ -24,40 +24,47 @@ namespace Game.Presentation.Match
         /// <summary>أول تشغيل: القائمة (إلا لو الرابط طلب غير كذا). يتغير لما يضغط "العب".</summary>
         public static Mode Current = LaunchOptions.Demo || LaunchOptions.Play ? Mode.Match : Mode.Menu;
 
+        // القيم محفوظة في الذاكرة (القراءة كل إطار ما تكلف شي)، والتغيير ينكتب في PlayerPrefs على طول.
+        // خيار الرابط (?arena= ?cam=) يحدد البداية بس، وبعدها اللاعب يقدر يغيرها من القائمة.
+        private static CpuLevel _difficulty = (CpuLevel)Mathf.Clamp(PlayerPrefs.GetInt(DifficultyKey, (int)CpuLevel.Normal), 0, 2);
+        private static ArenaKind _arena = LaunchOptions.ArenaOverride ?? (ArenaKind)Mathf.Clamp(PlayerPrefs.GetInt(ArenaKey, (int)ArenaKind.Fire), 0, 1);
+        private static CameraMode _camera = CameraProfile.Sanitize(LaunchOptions.CameraOverride ?? PlayerPrefs.GetInt(CameraKey, (int)CameraMode.Arena));
+        private static bool _shake = PlayerPrefs.GetFloat(ShakeKey, 1f) > 0.5f;
+        private static int _half = ValidHalf(PlayerPrefs.GetInt(HalfKey, 120));
+
         public static CpuLevel Difficulty
         {
-            get => (CpuLevel)Mathf.Clamp(PlayerPrefs.GetInt(DifficultyKey, (int)CpuLevel.Normal), 0, 2);
-            set => PlayerPrefs.SetInt(DifficultyKey, (int)value);
+            get => _difficulty;
+            set { _difficulty = value; PlayerPrefs.SetInt(DifficultyKey, (int)value); }
         }
 
         public static ArenaKind Arena
         {
-            get => LaunchOptions.ArenaOverride ?? (ArenaKind)Mathf.Clamp(PlayerPrefs.GetInt(ArenaKey, (int)ArenaKind.Fire), 0, 1);
-            set => PlayerPrefs.SetInt(ArenaKey, (int)value);
+            get => _arena;
+            set { _arena = value; PlayerPrefs.SetInt(ArenaKey, (int)value); }
         }
 
         public static CameraMode CameraView
         {
-            get => CameraProfile.Sanitize(LaunchOptions.CameraOverride ?? PlayerPrefs.GetInt(CameraKey, (int)CameraMode.Arena));
-            set => PlayerPrefs.SetInt(CameraKey, (int)value);
+            get => _camera;
+            set { _camera = value; PlayerPrefs.SetInt(CameraKey, (int)value); }
         }
 
         public static bool Shake
         {
-            get => PlayerPrefs.GetFloat(ShakeKey, 1f) > 0.5f;
-            set => PlayerPrefs.SetFloat(ShakeKey, value ? 1f : 0f);
+            get => _shake;
+            set { _shake = value; PlayerPrefs.SetFloat(ShakeKey, value ? 1f : 0f); }
         }
 
         public static int HalfSeconds
         {
-            get
-            {
-                int s = PlayerPrefs.GetInt(HalfKey, 120);
-                return System.Array.IndexOf(HalfOptions, s) >= 0 ? s : 120;
-            }
-            set => PlayerPrefs.SetInt(HalfKey, value);
+            get => _half;
+            set { _half = ValidHalf(value); PlayerPrefs.SetInt(HalfKey, _half); }
         }
 
+        private static int ValidHalf(int s) => System.Array.IndexOf(HalfOptions, s) >= 0 ? s : 120;
+
+        /// <summary>على الويب PlayerPrefs ما تنكتب على القرص (IndexedDB) إلا بـSave.</summary>
         public static void Save() => PlayerPrefs.Save();
     }
 }

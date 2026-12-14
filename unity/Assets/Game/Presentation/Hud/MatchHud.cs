@@ -14,7 +14,8 @@ namespace Game.Presentation.Hud
     /// </summary>
     public sealed class MatchHud
     {
-        private const float RefHeight = 1080f;
+        /// <summary>الجوال يرسم على مرجع أصغر فكل شي يطلع أكبر ويتقرا (UiPainter نفس الفكرة).</summary>
+        private static float RefHeight => Game.Presentation.Match.DeviceTier.Low ? 860f : 1080f;
         private const float NoticeSeconds = 1.6f;
         private static readonly Color Panel = new Color(0.04f, 0.05f, 0.09f, 0.86f);
         private static readonly Color PanelLight = new Color(1f, 1f, 1f, 0.08f);
@@ -66,7 +67,7 @@ namespace Game.Presentation.Hud
             DrawMeters(state, config, w);
             DrawBanner(state, w);
             if (_notice != null && Time.unscaledTime < _noticeUntil) DrawPillText(new Rect(w * 0.5f - 170f, 196f, 340f, 40f), _notice, 22, Color.white);
-            if (!TouchMode) Label(new Rect(24f, 1080f - 44f, 400f, 24f), "ESC  PAUSE     C  CAMERA", 15, new Color(1f, 1f, 1f, 0.55f), TextAnchor.MiddleLeft);
+            if (!TouchMode) Label(new Rect(24f, RefHeight - 44f, 400f, 24f), "ESC / P  PAUSE     C  CAMERA", 15, new Color(1f, 1f, 1f, 0.55f), TextAnchor.MiddleLeft);
             DrawResetWipe(state, w);
 
             GUI.matrix = old;
@@ -86,7 +87,7 @@ namespace Game.Presentation.Hud
             float t = (Time.unscaledTime - _wipeStart) / WipeSeconds;
             if (t < 0f || t >= 1f) return;
             float a = 0.9f * (1f - t * t);
-            Box(new Rect(0f, 0f, w, 1080f), new Color(0.02f, 0.02f, 0.04f, a));
+            Box(new Rect(0f, 0f, w, RefHeight), new Color(0.02f, 0.02f, 0.04f, a));
         }
 
         // ---------- لوحة النتيجة ----------
@@ -171,7 +172,7 @@ namespace Game.Presentation.Hud
             // يدخل بتكبير سريع ويستقر (ease-out back)
             float k = Mathf.Clamp01(t / 0.28f);
             float s = Mathf.Max(0.05f, 1f + 2.2f * Mathf.Pow(k - 1f, 3) + 1.2f * Mathf.Pow(k - 1f, 2));   // صفر يخلي المصفوفة غير قابلة للعكس
-            float h = 150f, y = 1080f * 0.36f;
+            float h = 150f, y = RefHeight * 0.36f;
             var slab = new Rect(0f, y - h * 0.5f * k, w, h * k);
             Box(slab, new Color(color.r * 0.5f, color.g * 0.5f, color.b * 0.5f, 0.75f));
             Box(new Rect(0f, slab.y, w, 4f), color);

@@ -48,21 +48,30 @@ namespace Game.Presentation.Match
         private double _accumulator;
         private double _tickDuration;
         private float _fullTimeAt = -1f;
+        private ulong _seed;
+        /// <summary>أزرار اللاعب ما تدخل المباراة لين يرفعها كلها: بعد "العب" و"كمّل" ما تطلع تمريرة بالغلط.</summary>
+        private bool _swallowButtons = true;
         /// <summary>معلومات المطور (إطارات، بصمة، الأزرار) مخفية، وتطلع بـF1.</summary>
         private bool _showDebug;
 
         private bool InMenuScreen => GameSession.Current == GameSession.Mode.Menu;
-        private bool Paused => _menu.Current == GameMenu.Page.Pause || (_menu.Current == GameMenu.Page.Controls && !InMenuScreen);
+        /// <summary>أي قائمة مفتوحة وسط مباراة (إيقاف، إعدادات، أزرار) توقف اللعب.</summary>
+        private bool Paused => !InMenuScreen && _menu.IsOpen;
 
         private void Awake()
         {
+            useGUILayout = false;   // ما نستخدم GUILayout: نوفر مرور Layout كل إطار
+#if !UNITY_WEBGL
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = Application.isMobilePlatform ? 60 : -1; // الجوال: 60 عشان البطارية والحرارة
+#endif
+            // الويب: المتصفح يحدد الإيقاع (requestAnimationFrame). تحديد فريمات يدوي هناك يسبب تقطيع.
 
             var config = MatchConfig.CreateDefault();
             config.Rules.HalfDuration = Fixed.FromInt(GameSession.HalfSeconds);
             ulong seed = DefaultSeed + (ulong)System.Environment.TickCount % 1000;
-            if (LaunchOptions.Demo) seed = DefaultSeed;   // الصور في CI نفس المباراة كل مرة
+            if (LaunchOptions.Demo) seed = DefaultSeed;
+            _seed = seed;   // الصور في CI نفس المباراة كل مرة
             _simulation = new MatchSimulation(config, seed);
             _previous = _simulation.State.Clone();
             _tickDuration = 1.0 / config.TicksPerSecond;
@@ -89,8 +98,8 @@ namespace Game.Presentation.Match
 
         private void Update()
         {
-            HandleMenu();
-            _touch.Poll();
+            if (HandleMenu()) return;   // المشهد يتحمّل من جديد
+            if (_menu.IsOpen) _touch.Reset(); else _touch.Poll();
 
             if (!Paused)
             {
@@ -100,7 +109,13 @@ namespace Game.Presentation.Match
                 {
                     // المدخلات تنقرأ لكل خطوة، فما تضيع ضغطة بين الإطارات
                     var input = _input.Read();
-                    input[HumanControllerSlot] = LocalInputReader.Combine(input[HumanControllerSlot], _touch.Read());
+                    var human = LocalInputReader.Combine(input[HumanControllerSlot], _touch.Read());
+                    if (_swallowButtons)
+                    {
+                        if (human.Buttons == InputButtons.None) _swallowButtons = false;
+                        else human.Buttons = InputButtons.None;
+                    }
+                    input[HumanControllerSlot] = human;
                     for (int c = 0; c < FrameInput.MaxControllers; c++) input[c] = CameraRelativeInput.Rotate(input[c], _camera.YawDegrees);
                     if (!_input.SecondPlayerPresent) input[CpuControllerSlot] = _cpu.Decide(_simulation.State);
                     if (_demoCpu != null) input[HumanControllerSlot] = _demoCpu.Decide(_simulation.State);
@@ -123,7 +138,8 @@ namespace Game.Presentation.Match
         }
 
         /// <summary>القوائم: فتح الإيقاف، قائمة النهاية، وتنفيذ أوامر القائمة.</summary>
-        private void HandleMenu()
+        /// <summary>يرجع true لو المشهد بيتحمّل من جديد (ما نكمل الإطار).</summary>
+        private bool HandleMenu()
         {
             bool inMatch = !InMenuScreen && !LaunchOptions.Demo;
             if (inMatch && !_menu.IsOpen)
@@ -139,7 +155,11 @@ namespace Game.Presentation.Match
             if (InMenuScreen && _simulation.State.Phase == MatchPhase.FullTime)
             {
                 if (_fullTimeAt < 0f) _fullTimeAt = Time.unscaledTime;
-                else if (Time.unscaledTime - _fullTimeAt > 4f) Reload();
+                else if (Time.unscaledTime - _fullTimeAt > 4f && _menu.Current == GameMenu.Page.Main && _menu.IdleSeconds > 4f)
+                {
+                    Reload();
+                    return true;
+                }
             }
             // الإعدادات اللي تتغير وسط المباراة تنطبق فوراً (الكاميرا والاهتزاز)
             if (_menu.IsOpen && _camera.Mode != GameSession.CameraView) _camera.SetMode(GameSession.CameraView);
@@ -151,22 +171,27 @@ namespace Game.Presentation.Match
                 case GameMenu.Command.Restart:
                     GameSession.Current = GameSession.Mode.Match;
                     Reload();
-                    break;
+                    return true;
                 case GameMenu.Command.Resume:
                     _menu.Close();
+                    _swallowButtons = true;
+                    GameSession.Save();
+                    // الصعوبة تنطبق على طول (الكمبيوتر ما عنده ذاكرة مهمة بين الخطوات)
+                    _cpu = new CpuController(_simulation.Config, CpuControllerSlot, GameSession.Difficulty, _seed);
                     break;
                 case GameMenu.Command.MainMenu:
                     GameSession.Current = GameSession.Mode.Menu;
                     Reload();
-                    break;
+                    return true;
             }
+            return false;
         }
 
         private static void Reload()
         {
             GameSession.Save();
             Time.timeScale = 1f;
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
 
         private void CycleCamera()
@@ -174,6 +199,7 @@ namespace Game.Presentation.Match
             var next = CameraProfile.Next(_camera.Mode);
             _camera.SetMode(next);
             GameSession.CameraView = next;
+            GameSession.Save();
             _hud.ShowNotice($"Camera: {GameMenu.CameraName(next)}");
         }
 
@@ -188,6 +214,7 @@ namespace Game.Presentation.Match
                 if (!_menu.IsOpen) _touch.Draw();
             }
             _menu.Draw();
+            _touch.DrawRotateHint();
             if (_showDebug) _overlay.Draw(_simulation.State, _simulation.Config.TicksPerSecond);
         }
     }

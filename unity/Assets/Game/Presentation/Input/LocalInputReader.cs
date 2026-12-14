@@ -51,7 +51,8 @@ namespace Game.Presentation.Input
         public bool PausePressed()
         {
             var kb = Keyboard.current;
-            if (kb != null && kb.escapeKey.wasPressedThisFrame) return true;
+            // P كمان: في ملء الشاشة المتصفح ياخذ Esc لنفسه
+            if (kb != null && (kb.escapeKey.wasPressedThisFrame || kb.pKey.wasPressedThisFrame)) return true;
             foreach (var pad in Gamepad.all)
                 if (pad.startButton.wasPressedThisFrame) return true;
             return false;

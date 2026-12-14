@@ -19,10 +19,9 @@ namespace Game.Presentation.Hud
     /// </summary>
     public sealed class GameMenu
     {
-        public enum Page { None, Main, Pause, FullTime, Controls }
+        public enum Page { None, Main, Pause, FullTime, Controls, Settings }
         public enum Command { None, Play, Resume, Restart, MainMenu }
 
-        private static readonly Color Ink = new Color(0.03f, 0.03f, 0.06f, 0.92f);
         private static readonly Color Ember = new Color(1f, 0.45f, 0.12f);
         private static readonly Color Muted = new Color(1f, 1f, 1f, 0.55f);
 
@@ -39,15 +38,19 @@ namespace Game.Presentation.Hud
         private readonly TeamKit[] _kits;
         private readonly List<Row> _rows = new List<Row>();
         private Page _page = Page.None;
-        private Page _back;
         private int _focus;
         private float _stickCooldown;
         private float _openedAt;
-        private string _note;
+        private float _lastInputAt;
+        private bool _armed;       // الأزرار كلها انرفعت بعد فتح الصفحة
+        private bool _stickArmed;  // العصا رجعت للوسط بعد فتح الصفحة
         private int[] _finalScore;
 
         /// <summary>تغيّر إعداد يحتاج مباراة جديدة (الملعب أو مدة الشوط).</summary>
         public bool NeedsRestart { get; private set; }
+
+        /// <summary>ثواني من آخر حركة في القائمة (عشان مباراة العرض ما تعيد نفسها واللاعب يتنقل).</summary>
+        public float IdleSeconds => Time.unscaledTime - _lastInputAt;
 
         public GameMenu(TeamKit[] kits) { _kits = kits; }
 
@@ -56,10 +59,13 @@ namespace Game.Presentation.Hud
 
         public void Open(Page page, int[] score = null)
         {
-            _back = _page;
+            if (page == Page.Main || page == Page.Pause) _parent = page;
             _page = page;
             _focus = 0;
             _openedAt = Time.unscaledTime;
+            _lastInputAt = Time.unscaledTime;
+            _armed = false;
+            _stickArmed = false;
             if (score != null) _finalScore = (int[])score.Clone();
             Build();
         }
@@ -73,25 +79,34 @@ namespace Game.Presentation.Hud
             {
                 case Page.Main:
                     Button("PLAY", Command.Play);
-                    Settings();
+                    Button("SETTINGS", Command.None, () => Open(Page.Settings));
                     Button("CONTROLS", Command.None, () => Open(Page.Controls));
                     break;
                 case Page.Pause:
                     Button("RESUME", Command.Resume);
                     Button("RESTART MATCH", Command.Restart);
-                    Settings();
+                    Button("SETTINGS", Command.None, () => Open(Page.Settings));
                     Button("CONTROLS", Command.None, () => Open(Page.Controls));
                     Button("MAIN MENU", Command.MainMenu);
+                    break;
+                case Page.Settings:
+                    Settings();
+                    Button("BACK", Command.None, GoBack);
                     break;
                 case Page.FullTime:
                     Button("REMATCH", Command.Restart);
                     Button("MAIN MENU", Command.MainMenu);
                     break;
                 case Page.Controls:
-                    Button("BACK", Command.None, () => { var back = _back == Page.Controls ? Page.Main : _back; Open(back); });
+                    Button("BACK", Command.None, GoBack);
                     break;
             }
         }
+
+        /// <summary>صفحات الإعدادات والأزرار ترجع للصفحة اللي فتحتها (الرئيسية أو الإيقاف).</summary>
+        private Page _parent = Page.Main;
+
+        private void GoBack() => Open(_parent);
 
         private void Settings()
         {
@@ -139,8 +154,19 @@ namespace Game.Presentation.Hud
         public Command Update()
         {
             if (!IsOpen || _rows.Count == 0) return Command.None;
-            if (Time.unscaledTime - _openedAt < 0.2f) return Command.None;   // ضغطة الفتح نفسها ما تختار
             var kb = Keyboard.current;
+            var pointer = Pointer.current;
+            // ضغطة الفتح نفسها ما تختار: الأزرار لازم تنرفع كلها بعد الفتح، وفي نهاية المباراة ننتظر أطول
+            // (اللي يضغط وقت الصافرة ما يعيد المباراة بالغلط)
+            if (!_armed)
+            {
+                float guard = _page == Page.FullTime ? 0.8f : 0.2f;
+                bool held = pointer != null && pointer.press.isPressed;
+                if (kb != null) held |= kb.enterKey.isPressed || kb.numpadEnterKey.isPressed || kb.spaceKey.isPressed || kb.jKey.isPressed || kb.escapeKey.isPressed;
+                foreach (var pad in Gamepad.all) held |= pad.buttonSouth.isPressed || pad.buttonEast.isPressed || pad.startButton.isPressed;
+                if (held || Time.unscaledTime - _openedAt < guard) return Command.None;
+                _armed = true;
+            }
             int move = 0, change = 0;
             bool select = false, back = false;
             if (kb != null)
@@ -149,7 +175,7 @@ namespace Game.Presentation.Hud
                 if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame) move++;
                 if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame) change--;
                 if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame) change++;
-                select |= kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.jKey.wasPressedThisFrame;
+                select |= kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.jKey.wasPressedThisFrame;
                 back |= kb.escapeKey.wasPressedThisFrame;
             }
             _stickCooldown -= Time.unscaledDeltaTime;
@@ -160,7 +186,8 @@ namespace Game.Presentation.Hud
                 if (pad.dpad.left.wasPressedThisFrame) change--;
                 if (pad.dpad.right.wasPressedThisFrame) change++;
                 Vector2 st = pad.leftStick.ReadValue();
-                if (_stickCooldown <= 0f && st.magnitude > 0.6f)
+                if (st.magnitude < 0.3f) _stickArmed = true;   // عصا ماسكها من اللعب ما تحرك القائمة
+                if (_stickArmed && _stickCooldown <= 0f && st.magnitude > 0.6f)
                 {
                     if (Mathf.Abs(st.y) > Mathf.Abs(st.x)) move += st.y > 0 ? -1 : 1; else change += st.x > 0 ? 1 : -1;
                     _stickCooldown = 0.22f;
@@ -170,7 +197,6 @@ namespace Game.Presentation.Hud
             }
 
             // الماوس واللمس: ضغطة على صف تختاره، وعلى نص الصف الأيمن تغير قيمته
-            var pointer = Pointer.current;
             if (pointer != null && pointer.press.wasPressedThisFrame)
             {
                 Vector2 p = _ui.FromScreen(pointer.position.ReadValue());
@@ -182,6 +208,7 @@ namespace Game.Presentation.Hud
                 }
             }
 
+            if (move != 0 || change != 0 || select || back) _lastInputAt = Time.unscaledTime;
             if (move != 0) _focus = Mod(_focus + move, _rows.Count);
             var row = _rows[_focus];
             if (change != 0 && row.Value != null) row.Change(change);
@@ -194,7 +221,7 @@ namespace Game.Presentation.Hud
             if (back)
             {
                 if (_page == Page.Pause) return Command.Resume;
-                if (_page == Page.Controls) Open(_back == Page.Controls ? Page.Main : _back);
+                if (_page == Page.Controls || _page == Page.Settings) GoBack();
             }
             return Command.None;
         }
@@ -211,7 +238,7 @@ namespace Game.Presentation.Hud
             _ui.Fill(new Rect(0f, 0f, x + panelW + 60f, h), new Color(0.02f, 0.015f, 0.03f, 0.72f));
             _ui.Fill(new Rect(x + panelW + 60f, 0f, 6f, h), new Color(Ember.r, Ember.g, Ember.b, 0.8f));
 
-            float y = 120f;
+            float y = h * 0.11f;
             switch (_page)
             {
                 case Page.Main:
@@ -229,48 +256,57 @@ namespace Game.Presentation.Hud
                     y += 300f;
                     break;
                 case Page.Controls:
-                    DrawControls(x, y, panelW);
-                    y = h - 200f;
+                    DrawControls(x, y, panelW, h);
+                    y = h - 170f;
+                    break;
+                case Page.Settings:
+                    _ui.Text(new Rect(x, y, panelW, 90f), "SETTINGS", 72, Color.white, TextAnchor.MiddleLeft, 4f);
+                    y += 120f;
                     break;
             }
+
+            // الصفوف تتقلص لو الشاشة قصيرة (الجوال)، بس ما تصغر عن حجم الإصبع
+            float step = Mathf.Clamp((h - 80f - y) / Mathf.Max(1, _rows.Count), 56f, 74f);
+            float rowH = step - 8f, k = step / 74f;
 
             for (int i = 0; i < _rows.Count; i++)
             {
                 var row = _rows[i];
                 bool focus = i == _focus;
-                row.Rect = new Rect(x, y, panelW, 66f);
+                row.Rect = new Rect(x, y, panelW, rowH);
                 if (focus)
                 {
                     _ui.Panel(row.Rect, new Color(1f, 1f, 1f, 0.1f));
-                    _ui.Fill(new Rect(x, y + 10f, 6f, 46f), Ember);
+                    _ui.Fill(new Rect(x, y + rowH * 0.15f, 6f, rowH * 0.7f), Ember);
                 }
-                _ui.Text(new Rect(x + 30f, y, panelW * 0.5f, 66f), row.Label, row.Value == null ? 34 : 28,
+                _ui.Text(new Rect(x + 30f, y, panelW * 0.5f, rowH), row.Label, Mathf.RoundToInt((row.Value == null ? 34 : 28) * k),
                     focus ? Color.white : new Color(1f, 1f, 1f, 0.78f), TextAnchor.MiddleLeft);
                 if (row.Value != null)
                 {
                     string v = row.Value();
-                    _ui.Text(new Rect(x + panelW * 0.45f, y, panelW * 0.5f, 66f), focus ? $"<  {v}  >" : v, 28, focus ? Ember : Muted, TextAnchor.MiddleRight);
+                    _ui.Text(new Rect(x + panelW * 0.45f, y, panelW * 0.5f, rowH), focus ? $"<  {v}  >" : v, Mathf.RoundToInt(28 * k), focus ? Ember : Muted, TextAnchor.MiddleRight);
                 }
-                y += 74f;
+                y += step;
             }
 
-            if (NeedsRestart && _page == Page.Pause)
-                _ui.Text(new Rect(x, y + 10f, panelW, 30f), "ARENA AND HALF LENGTH APPLY ON RESTART", 18, Muted, TextAnchor.MiddleLeft, 0f);
-            _ui.Text(new Rect(x, h - 70f, panelW, 30f), "UP / DOWN  SELECT     LEFT / RIGHT  CHANGE     ENTER / A  CONFIRM     ESC / START  BACK", 16, new Color(1f, 1f, 1f, 0.4f), TextAnchor.MiddleLeft, 0f);
+            if (NeedsRestart && _parent == Page.Pause && (_page == Page.Pause || _page == Page.Settings))
+                _ui.Text(new Rect(x, y + 10f, panelW, 30f), "ARENA AND HALF LENGTH START WITH THE NEXT MATCH", 18, Muted, TextAnchor.MiddleLeft, 0f);
+            if (!Game.Presentation.Match.DeviceTier.Low)
+                _ui.Text(new Rect(x, h - 70f, panelW, 30f), "UP / DOWN  SELECT     LEFT / RIGHT  CHANGE     ENTER / A  CONFIRM     ESC / START  BACK", 16, new Color(1f, 1f, 1f, 0.4f), TextAnchor.MiddleLeft, 0f);
             _ui.End(old);
         }
 
         private void DrawResult(float x, float y, float panelW)
         {
             int a = _finalScore != null ? _finalScore[0] : 0, b = _finalScore != null ? _finalScore[1] : 0;
-            string title = a == b ? "DRAW" : (a > b ? _kits[0].Short : _kits[1].Short) + " WIN";
+            string title = a == b ? "DRAW" : (a > b ? _kits[0].Short : _kits[1].Short) + " WINS";
             Color c = a == b ? Color.white : (a > b ? _kits[0].Primary : _kits[1].Primary);
             _ui.Text(new Rect(x, y, panelW, 40f), "FULL TIME", 30, Ember, TextAnchor.MiddleLeft);
             _ui.Text(new Rect(x, y + 44f, panelW, 100f), title, 92, Color.Lerp(c, Color.white, 0.25f), TextAnchor.MiddleLeft, 4f);
             _ui.Text(new Rect(x, y + 160f, panelW, 80f), $"{_kits[0].Short}  {a}  -  {b}  {_kits[1].Short}", 56, Color.white, TextAnchor.MiddleLeft, 3f);
         }
 
-        private void DrawControls(float x, float y, float panelW)
+        private void DrawControls(float x, float y, float panelW, float h)
         {
             _ui.Text(new Rect(x, y, panelW, 60f), "CONTROLS", 56, Color.white, TextAnchor.MiddleLeft, 3f);
             string[,] lines =
@@ -285,12 +321,13 @@ namespace Game.Presentation.Hud
                 { "CAMERA", "SHARE / VIEW  ·  C" },
                 { "PAUSE", "START / MENU  ·  ESC" },
             };
-            float ly = y + 90f;
+            float ly = y + 80f;
+            float lineStep = Mathf.Min(50f, (h - 190f - ly) / lines.GetLength(0));
             for (int i = 0; i < lines.GetLength(0); i++)
             {
                 _ui.Text(new Rect(x, ly, panelW * 0.5f, 40f), lines[i, 0], 22, Muted, TextAnchor.MiddleLeft, 0f);
                 _ui.Text(new Rect(x + panelW * 0.45f, ly, panelW * 0.55f, 40f), lines[i, 1], 22, Color.white, TextAnchor.MiddleRight, 0f);
-                ly += 50f;
+                ly += lineStep;
             }
         }
     }

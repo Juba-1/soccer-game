@@ -2,13 +2,13 @@ using UnityEngine;
 
 namespace Game.Presentation.View.Art
 {
+    /// <summary>عنصر الفريق: يحدد شكل مؤثراته (تسديدة، ضربة، هدف) وملعبه (docs/stadiums.md).</summary>
+    public enum TeamElement : byte { Fire = 0, Wind = 1 }
+
     /// <summary>
     /// هوية فريق في العرض: الاسم والاختصار وألوان الطقم وأشكال اللاعبين. عرض فقط، ما يأثر على اللعب.
     /// فريقين النموذج الأولي أصليين (ما فيه أي اسم أو شعار من لعبة ثانية، CLAUDE.md).
     /// </summary>
-    /// <summary>عنصر الفريق: يحدد شكل مؤثراته (تسديدة، ضربة، هدف) وملعبه (docs/stadiums.md).</summary>
-    public enum TeamElement : byte { Fire = 0, Wind = 1 }
-
     public sealed class TeamKit
     {
         public string Name;

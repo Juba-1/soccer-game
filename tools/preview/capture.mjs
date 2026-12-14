@@ -83,6 +83,7 @@ await touch.close();
     userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36',
   });
   page.on('console', (m) => fs.appendFileSync(path.join(outDir, 'console.txt'), `[mobile] ${m.type()}: ${m.text()}\n`));
+  page.on('pageerror', (e) => fs.appendFileSync(path.join(outDir, 'console.txt'), `[mobile] pageerror: ${e.message}\n`));
   await page.goto(`${base}?play=1&arena=fire`, { waitUntil: 'load', timeout: 180000 });
   await page.waitForSelector('canvas', { timeout: 180000 });
   await sleep(30000);

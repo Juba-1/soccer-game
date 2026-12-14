@@ -1,18 +1,23 @@
+using Game.Presentation.Match;
 using UnityEngine;
 
 namespace Game.Presentation.Hud
 {
     /// <summary>
     /// أدوات رسم الواجهات بـIMGUI على شاشة مرجعية 1920×1080 (تتكبر وتتصغر مع الشاشة): لوحات بحواف دائرية،
-    /// نص بخط Russo One بظل، وتدرجات. القوائم وأزرار اللمس تستخدمها. (MatchHud عنده نسخته القديمة.)
+    /// ونص بخط Russo One بظل. القوائم وأزرار اللمس تستخدمها. (MatchHud عنده نسخته القديمة.)
     /// </summary>
     public sealed class UiPainter
     {
-        public const float RefHeight = 1080f;
+        /// <summary>
+        /// ارتفاع الشاشة المرجعية. الجوال 700 بدل 1080: نفس التصميم يطلع أكبر بـ1.5 مرة،
+        /// فالأزرار والنص يكفون للإصبع على شاشة ارتفاعها ~390 بكسل.
+        /// </summary>
+        public static float RefHeight => DeviceTier.Low ? 700f : 1080f;
 
         private Font _font;
-        private Texture2D _round, _pill, _circle, _fade;
-        private GUIStyle _box, _pillBox, _circleBox, _text;
+        private Texture2D _round, _circle;
+        private GUIStyle _box, _circleBox, _text;
 
         public float Scale => Screen.height / RefHeight;
         public float Width => Screen.width / Scale;
@@ -32,34 +37,30 @@ namespace Game.Presentation.Hud
         /// <summary>نقطة شاشة (بكسل، الأصل تحت) لإحداثيات الرسم المرجعية (الأصل فوق).</summary>
         public Vector2 FromScreen(Vector2 pixels) => new Vector2(pixels.x / Scale, (Screen.height - pixels.y) / Scale);
 
+        /// <summary>المنطقة الآمنة (بعيد عن النتوء والزوايا الدائرية) بإحداثيات الرسم المرجعية.</summary>
+        public Rect Safe
+        {
+            get
+            {
+                var a = Screen.safeArea;
+                float k = Scale;
+                return new Rect(a.x / k, (Screen.height - a.yMax) / k, a.width / k, a.height / k);
+            }
+        }
+
         private void Ensure()
         {
             if (_box != null) return;
             _font = Resources.Load<Font>("Fonts/RussoOne");
             _round = Rounded(48, 16);
-            _pill = Rounded(32, 15);
             _circle = Rounded(64, 31);
-            _fade = new Texture2D(1, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-            for (int y = 0; y < 64; y++) _fade.SetPixel(0, y, new Color(1f, 1f, 1f, y / 63f));
-            _fade.Apply();
             _box = new GUIStyle { normal = { background = _round }, border = new RectOffset(16, 16, 16, 16) };
-            _pillBox = new GUIStyle { normal = { background = _pill }, border = new RectOffset(15, 15, 15, 15) };
             _circleBox = new GUIStyle { normal = { background = _circle } };
             _text = new GUIStyle { font = _font, alignment = TextAnchor.MiddleCenter, clipping = TextClipping.Overflow };
         }
 
         public void Panel(Rect r, Color c) => Draw(r, c, _box);
-        public void Pill(Rect r, Color c) => Draw(r, c, _pillBox);
         public void Circle(Rect r, Color c) => Draw(r, c, _circleBox);
-
-        /// <summary>تدرج رأسي من شفاف (فوق) للون (تحت). للخلفيات خلف القوائم.</summary>
-        public void Fade(Rect r, Color c)
-        {
-            var old = GUI.color;
-            GUI.color = c;
-            GUI.DrawTexture(r, _fade, ScaleMode.StretchToFill);
-            GUI.color = old;
-        }
 
         public void Fill(Rect r, Color c)
         {
@@ -80,15 +81,6 @@ namespace Game.Presentation.Hud
             }
             _text.normal.textColor = color;
             GUI.Label(r, text, _text);
-        }
-
-        /// <summary>ضغطة ماوس أو لمس داخل المستطيل في هذا الحدث.</summary>
-        public static bool Clicked(Rect r)
-        {
-            var e = Event.current;
-            if (e.type != EventType.MouseDown || !r.Contains(e.mousePosition)) return false;
-            e.Use();
-            return true;
         }
 
         private void Draw(Rect r, Color c, GUIStyle style)

@@ -40,23 +40,35 @@ namespace Game.Presentation.Match
             _ => (int?)null,
         };
 
+        private static System.Collections.Generic.Dictionary<string, string> _args;
+
+        /// <summary>يقرا الرابط وسطر الأوامر مرة وحدة (قراءة الرابط من المتصفح تنسخ نص كل مرة).</summary>
         private static string Get(string key)
         {
-            string url = Application.absoluteURL;
-            int q = string.IsNullOrEmpty(url) ? -1 : url.IndexOf('?');
-            if (q >= 0)
+            if (_args == null)
             {
-                foreach (var pair in url.Substring(q + 1).Split('&'))
+                _args = new System.Collections.Generic.Dictionary<string, string>();
+                string url = Application.absoluteURL;
+                if (!string.IsNullOrEmpty(url))
                 {
-                    int eq = pair.IndexOf('=');
-                    string k = eq >= 0 ? pair.Substring(0, eq) : pair;
-                    if (k == key) return eq >= 0 ? pair.Substring(eq + 1).ToLowerInvariant() : "1";
+                    int hash = url.IndexOf('#');
+                    if (hash >= 0) url = url.Substring(0, hash);
+                    int q = url.IndexOf('?');
+                    if (q >= 0)
+                        foreach (var pair in url.Substring(q + 1).Split('&'))
+                        {
+                            if (pair.Length == 0) continue;
+                            int eq = pair.IndexOf('=');
+                            string k = System.Uri.UnescapeDataString(eq >= 0 ? pair.Substring(0, eq) : pair);
+                            string v = eq >= 0 ? System.Uri.UnescapeDataString(pair.Substring(eq + 1)).ToLowerInvariant() : "1";
+                            _args[k] = v == "true" ? "1" : v;
+                        }
                 }
+                var cmd = System.Environment.GetCommandLineArgs();
+                for (int i = 0; i < cmd.Length - 1; i++)
+                    if (cmd[i].StartsWith("-") && cmd[i].Length > 1) _args[cmd[i].Substring(1)] = cmd[i + 1].ToLowerInvariant();
             }
-            var args = System.Environment.GetCommandLineArgs();
-            for (int i = 0; i < args.Length - 1; i++)
-                if (args[i] == "-" + key) return args[i + 1].ToLowerInvariant();
-            return null;
+            return _args.TryGetValue(key, out var value) ? value : null;
         }
     }
 }

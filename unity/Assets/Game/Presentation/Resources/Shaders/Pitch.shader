@@ -25,6 +25,7 @@ Shader "Game/Pitch"
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma target 3.0
             #include "UnityCG.cginc"
 
             fixed4 _GrassA, _GrassB, _LineColor, _EmberColor, _RockA, _RockB;
@@ -42,7 +43,13 @@ Shader "Game/Pitch"
                 return o;
             }
 
-            float hash(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
+            // هاش بدون sin (Dave Hoskins): sin بأرقام كبيرة يطلع أنماط مكررة على كروت جوال كثيرة
+            float hash(float2 p)
+            {
+                float3 p3 = frac(float3(p.xyx) * 0.1031);
+                p3 += dot(p3, p3.yzx + 33.33);
+                return frac((p3.x + p3.y) * p3.z);
+            }
             float noise(float2 p)
             {
                 float2 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f);
@@ -106,9 +113,19 @@ Shader "Game/Pitch"
 
                 // العشب: خطوط قص بالعرض + تموج خفيف عشان ما يبان مسطح
                 float stripe = step(0.5, frac(p.x / (_Circle.w * 2)));
-                float3 grass = lerp(_GrassA.rgb, _GrassB.rgb, stripe);
-                float n = noise(p * 1.7) * 0.6 + noise(p * 7.3) * 0.4;
-                grass *= 0.92 + n * 0.14;
+                // التفاصيل الصغيرة تختفي بعيد (لما تصير أصغر من بكسل) بدل ما تلمع وتزحف مع الكاميرا
+                float detail = saturate(1 - fwidth(p.x) * 6.0);
+                float3 grass;
+                if (_Rock > 0)
+                {
+                    grass = 0;   // ينحسب تحت (الصخر بداله)، ما نضيع وقت على العشب
+                }
+                else
+                {
+                    grass = lerp(_GrassA.rgb, _GrassB.rgb, stripe);
+                    float n = noise(p * 1.7) * 0.6 + lerp(0.5, noise(p * 7.3), detail) * 0.4;
+                    grass *= 0.92 + n * 0.14;
+                }
 
                 // كل الخطوط: مسافة أقرب خط
                 float d = abs(max(abs(p.x) - hl, abs(p.y) - hw));                   // الحدود
@@ -135,12 +152,16 @@ Shader "Game/Pitch"
                     float3 pl = plates(q);
                     float tone = hash(pl.xy);
                     float3 rock = lerp(_RockB.rgb, _RockA.rgb, tone);
-                    rock *= 0.88 + 0.22 * (noise(p * 2.3) * 0.6 + noise(p * 9.0) * 0.4);   // خشونة السطح
-                    rock *= lerp(0.94, 1.04, stripe);                                         // أثر الخطوط الطويلة
-                    float seam = 1 - smoothstep(0.02, 0.07, pl.z);
+                    rock *= 0.88 + 0.22 * (noise(p * 2.3) * 0.6 + lerp(0.5, noise(p * 9.0), detail) * 0.4);   // خشونة السطح
+                    rock *= lerp(0.985, 1.015, stripe);                                       // أثر خفيف جداً للخطوط الطويلة
+                    // الفواصل: عرضها ما يقل عن بكسل ونص، فما تلمع ولا تتقطع بعيد
+                    float fw = fwidth(pl.z) * 1.5;
+                    float seam = 1 - smoothstep(0.02, max(0.07, 0.02 + fw), pl.z);
                     rock *= 1 - seam * 0.55;                                                  // فواصل غامقة بين الألواح
-                    rock += float3(0.9, 0.3, 0.05) * seam * (1 - smoothstep(0.0, 0.012, pl.z)) * 0.35;  // جمر خفيف داخل الفواصل
-                    grass = lerp(grass, rock, _Rock);
+                    float coreW = max(0.012, fw);
+                    float core = (1 - smoothstep(0.0, coreW, pl.z)) * (0.012 / coreW);       // جمر داخل الفاصل، نفس الطاقة بعيد
+                    rock += float3(0.9, 0.3, 0.05) * seam * core * 0.35;
+                    grass = rock;
                 }
                 float3 c = lerp(grass, _LineColor.rgb * _LineGlow, lineMask * 0.92);
 

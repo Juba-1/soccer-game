@@ -1,5 +1,6 @@
 using Game.Presentation.View.Art;
 using Game.Simulation.State;
+using Game.Presentation.Match;
 using UnityEngine;
 
 namespace Game.Presentation.View.Fx
@@ -202,14 +203,14 @@ namespace Game.Presentation.View.Fx
             {
                 // الريح: حلقة هوا ثانية أوسع، وخطوط ريح حوالين الكرة
                 ParticleKit.One(_rings, ball, Mathf.Lerp(3f, 4.5f, power), 0.4f, new Color(WindBlue.r, WindBlue.g, WindBlue.b, 0.7f));
-                ParticleKit.Burst(_streaks, 8, ball, dir, 35f, speed * 0.4f, speed * 0.7f, 0.08f, 0.14f, 0.2f, 0.35f, WindBlue, 0.4f);
+                ParticleKit.Burst(_streaks, N(8), ball, dir, 35f, speed * 0.4f, speed * 0.7f, 0.08f, 0.14f, 0.2f, 0.35f, WindBlue, 0.4f);
             }
-            ParticleKit.Burst(_dust, 8, new Vector3(ball.x, 0.1f, ball.z), Vector3.up - dir * 0.5f, 60f, 1f, 3f, 0.6f, 1.1f, 0.5f, 0.9f, Fire ? Ash : Dust, 0.3f);
+            ParticleKit.Burst(_dust, N(8), new Vector3(ball.x, 0.1f, ball.z), Vector3.up - dir * 0.5f, 60f, 1f, 3f, 0.6f, 1.1f, 0.5f, 0.9f, Fire ? Ash : Dust, 0.3f);
             ParticleKit.Burst(_debris, 6, new Vector3(ball.x, 0.05f, ball.z), Vector3.up, 45f, 2f, 5f, 0.08f, 0.16f, 0.6f, 1f, Turf, 0.4f);
             if (speed > StrongShot || special)
             {
                 _post?.Flash(element == TeamElement.Fire ? new Color(1f, 0.6f, 0.3f) : new Color(0.8f, 0.92f, 1f), special ? 0.45f : 0.22f);
-                ParticleKit.Burst(_streaks, 10, ball, dir, 8f, speed * 0.6f, speed * 0.9f, 0.12f, 0.2f, 0.18f, 0.3f, Color.Lerp(team, Color.white, 0.6f), 0.6f);
+                ParticleKit.Burst(_streaks, N(10), ball, dir, 8f, speed * 0.6f, speed * 0.9f, 0.12f, 0.2f, 0.18f, 0.3f, Color.Lerp(team, Color.white, 0.6f), 0.6f);
             }
         }
 
@@ -222,7 +223,7 @@ namespace Game.Presentation.View.Fx
             if (turn > 0.2f) return;   // ما غيرت اتجاهها بقوة = مو ارتداد
             // ارتداد من جدار أو قائم أو صدة حارس: شرار صغير
             ParticleKit.One(_stars, ball, 1.3f, 0.1f, HotWhite);
-            ParticleKit.Burst(_sparks, 10, ball, vel, 60f, 3f, 8f, 0.06f, 0.12f, 0.2f, 0.4f, Fire ? FireOrange : new Color(1f, 0.95f, 0.8f));
+            ParticleKit.Burst(_sparks, N(10), ball, vel, 60f, 3f, 8f, 0.06f, 0.12f, 0.2f, 0.4f, Fire ? FireOrange : new Color(1f, 0.95f, 0.8f));
         }
 
         private void UpdateTrail(MatchState s, Vector3 ball, Vector3 vel)
@@ -259,28 +260,32 @@ namespace Game.Presentation.View.Fx
             }
         }
 
+        /// <summary>عدد الجزيئات: الجوال ياخذ النص تقريباً.</summary>
+        private static int N(int count) => DeviceTier.Low ? Mathf.Max(1, count / 2) : count;
+
         private void DetectGoal(MatchState s, Vector3 ball)
         {
             if (s.Phase != MatchPhase.GoalScored || _lastPhase == MatchPhase.GoalScored) return;
-            int scorer = s.Ball.LastKicker;
-            Color team = scorer >= 0 ? TeamColor(s.Players[scorer].Team) : Color.white;
+            // الفريق اللي سجل (حتى لو هدف عكسي): بعد الهدف، الفريق اللي انسجل عليه يبدأ
+            int scoringTeam = (s.KickoffTeam + 1) % 2;
+            Color team = TeamColor(scoringTeam);
             // انفجار: وميض، كرة نار، حلقتين، شرار بكل اتجاه، وجمر نازل
             ParticleKit.One(_stars, ball, 7f, 0.25f, HotWhite);
             ParticleKit.One(_glow, ball, 9f, 0.5f, Color.Lerp(team, HotWhite, 0.35f));
             ParticleKit.One(_rings, ball, 6f, 0.45f, Color.Lerp(team, Color.white, 0.3f));
             ParticleKit.One(_rings, ball, 10f, 0.7f, new Color(team.r, team.g, team.b, 0.6f));
-            var element = scorer >= 0 ? Element(s.Players[scorer].Team) : TeamElement.Fire;
-            ParticleKit.Burst(_sparks, 140, ball, Vector3.up, 100f, 6f, 20f, 0.1f, 0.22f, 0.6f, 1.4f, SparkColor(element), 0.5f);
+            var element = Element(scoringTeam);
+            ParticleKit.Burst(_sparks, N(140), ball, Vector3.up, 100f, 6f, 20f, 0.1f, 0.22f, 0.6f, 1.4f, SparkColor(element), 0.5f);
             if (element == TeamElement.Fire)
             {
-                ParticleKit.Burst(_fire, 90, ball, Vector3.up, 70f, 2f, 7f, 1f, 2.2f, 0.6f, 1.1f, new Color(1f, 0.55f, 0.15f), 1f);
+                ParticleKit.Burst(_fire, N(90), ball, Vector3.up, 70f, 2f, 7f, 1f, 2.2f, 0.6f, 1.1f, new Color(1f, 0.55f, 0.15f), 1f);
                 if (Fire) Geysers(ball);
             }
             else
             {
                 // عاصفة رمل: حلقة رمل تنتشر على الأرض، وريح تلف لفوق
-                ParticleKit.Burst(_dust, 70, new Vector3(ball.x, 0.4f, ball.z), Vector3.up, 88f, 8f, 16f, 1.2f, 2.4f, 0.8f, 1.4f, new Color(0.95f, 0.78f, 0.45f, 0.7f), 0.8f);
-                ParticleKit.Burst(_streaks, 50, ball, Vector3.up, 60f, 8f, 18f, 0.1f, 0.18f, 0.5f, 0.9f, WindBlue, 1f);
+                ParticleKit.Burst(_dust, N(70), new Vector3(ball.x, 0.4f, ball.z), Vector3.up, 88f, 8f, 16f, 1.2f, 2.4f, 0.8f, 1.4f, new Color(0.95f, 0.78f, 0.45f, 0.7f), 0.8f);
+                ParticleKit.Burst(_streaks, N(50), ball, Vector3.up, 60f, 8f, 18f, 0.1f, 0.18f, 0.5f, 0.9f, WindBlue, 1f);
                 ParticleKit.One(_rings, ball, 13f, 0.8f, new Color(WindBlue.r, WindBlue.g, WindBlue.b, 0.6f));
             }
             _post?.Flash(Color.Lerp(team, Color.white, 0.5f), 0.6f);
@@ -293,8 +298,8 @@ namespace Game.Presentation.View.Fx
             for (int k = -2; k <= 2; k++)
             {
                 Vector3 p = new Vector3(side * _moatX, 0f, k * 7.5f);
-                ParticleKit.Burst(_fire, 30, p, Vector3.up, 9f, 9f, 18f, 1f, 1.8f, 0.7f, 1.2f, new Color(1f, 0.5f, 0.1f), 0.6f);
-                ParticleKit.Burst(_sparks, 20, p + Vector3.up * 2f, Vector3.up, 25f, 8f, 16f, 0.08f, 0.16f, 0.8f, 1.4f, FireOrange, 0.5f);
+                ParticleKit.Burst(_fire, N(30), p, Vector3.up, 9f, 9f, 18f, 1f, 1.8f, 0.7f, 1.2f, new Color(1f, 0.5f, 0.1f), 0.6f);
+                ParticleKit.Burst(_sparks, N(20), p + Vector3.up * 2f, Vector3.up, 25f, 8f, 16f, 0.08f, 0.16f, 0.8f, 1.4f, FireOrange, 0.5f);
             }
         }
 
@@ -320,9 +325,9 @@ namespace Game.Presentation.View.Fx
                         ParticleKit.One(_stars, chest, 3.2f, 0.14f, HotWhite);
                         ParticleKit.One(_glow, chest, 3.5f, 0.22f, Color.Lerp(hitter, HotWhite, 0.4f));
                         ParticleKit.One(_rings, chest, 2.6f, 0.28f, Color.Lerp(hitter, Color.white, 0.5f));
-                        ParticleKit.Burst(_sparks, 26, chest, move.sqrMagnitude > 0.1f ? move : Vector3.up, 75f, 4f, 11f, 0.07f, 0.15f, 0.25f, 0.55f, SparkColor(Element(1 - p.Team)));
+                        ParticleKit.Burst(_sparks, N(26), chest, move.sqrMagnitude > 0.1f ? move : Vector3.up, 75f, 4f, 11f, 0.07f, 0.15f, 0.25f, 0.55f, SparkColor(Element(1 - p.Team)));
                         ParticleKit.One(_rings, chest, 3.6f, 0.35f, AccentColor(Element(1 - p.Team)));
-                        ParticleKit.Burst(_dust, 10, pos + Vector3.up * 0.2f, Vector3.up, 80f, 1f, 3f, 0.7f, 1.2f, 0.6f, 1f, Fire ? Ash : Dust, 0.5f);
+                        ParticleKit.Burst(_dust, N(10), pos + Vector3.up * 0.2f, Vector3.up, 80f, 1f, 3f, 0.7f, 1.2f, 0.6f, 1f, Fire ? Ash : Dust, 0.5f);
                         _post?.Flash(Color.white, 0.18f);
                         break;
                     case PlayerAction.Slide:
