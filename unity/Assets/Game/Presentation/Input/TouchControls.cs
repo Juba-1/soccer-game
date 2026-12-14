@@ -78,7 +78,7 @@ namespace Game.Presentation.Input
             _blockUntilRelease = true;
         }
 
-        private bool _blockUntilRelease;
+        private bool _blockUntilRelease = true;   // إصبع باقي من زر "العب" ما يصير عصا
 
         /// <summary>يقرأ اللمسات مرة كل إطار عرض (قبل خطوات المحاكاة).</summary>
         public void Poll()
@@ -100,6 +100,7 @@ namespace Game.Presentation.Input
                 _blockUntilRelease = false;
             }
             var pauseRect = PauseRect;
+            _safe = _ui.Safe;
             foreach (var t in ts.touches)
             {
                 if (!t.press.isPressed) continue;
@@ -153,6 +154,7 @@ namespace Game.Presentation.Input
             if (!Active) return;
             var old = _ui.Begin();
             float w = _ui.Width;
+            _safe = _ui.Safe;
             // العصا: قاعدة باهتة مكان البداية، ومقبض يتبع الإصبع
             if (_stickTouch >= 0)
             {
@@ -183,9 +185,11 @@ namespace Game.Presentation.Input
             _ui.End(old);
         }
 
+        private Rect _safe;
+
         private Vector2 ButtonCenter(Button b, float width)
         {
-            var safe = _ui.Safe;
+            var safe = _safe;
             float right = safe.xMax, bottom = Mathf.Min(safe.yMax, _ui.Height);
             return new Vector2(right - b.Center.x * Cluster, bottom - b.Center.y * Cluster);
         }

@@ -51,6 +51,8 @@ namespace Game.Presentation.View
         private float _squash;        // >0 ينضغط (هبوط، تلامس)، <0 يتمدد
         private float _squashVel;
         private float _lastDekeK;
+        private float _pitch;         // ميلان أمام/ورا ناعم للتحضير والضربة (ما ينط بين إطارين)
+        private float _prevElapsed;
 
         public Transform Root => _root;
         public bool IsValid => _anim != null;
@@ -184,12 +186,12 @@ namespace Game.Presentation.View
                 {
                     int startup = config.TicksFor(cur.Action == PlayerAction.PassWindup ? config.Kick.GroundPassStartup : config.Kick.ShotStartup);
                     float k = Mathf.Clamp01((now - cur.ActionStartTick) / Mathf.Max(1, startup));
-                    // تحضير: يبدأ بطيء ويتسارع (ease-in)، والجسم يميل لورا وينزل شوي كأنه يجمع قوة
+                    // تحضير: يبدأ بطيء ويهدى قبل النهاية (smoothstep)، والجسم يميل لورا وينزل شوي كأنه يجمع قوة
                     float ease = k * k * (3f - 2f * k);
                     clip = mv.Kick; time = ease * mv.KickContact * 0.9f;    // يقف قبل التلامس لين الإفلات (الشحن)
                     if (cur.Action == PlayerAction.ShotWindup)
                     {
-                        extra = Quaternion.Euler(-7f * ease, 0f, 0f);
+                        extra = Quaternion.Euler(SmoothPitch(-7f * ease, deltaTime), 0f, 0f);
                         offset.y = -0.06f * ease * _scale;
                     }
                     break;
@@ -210,7 +212,7 @@ namespace Game.Presentation.View
                     float fast = 1f - (1f - k) * (1f - k);
                     clip = mv.Kick; time = mv.KickContact + fast * (mv.KickLength - mv.KickContact);
                     if (now - release < 1f) kick = -0.09f;                  // تمدد لحظة التلامس
-                    extra = Quaternion.Euler(9f * (1f - k), 0f, 0f);       // يندفع للأمام ويرجع
+                    extra = Quaternion.Euler(SmoothPitch(9f * (1f - k), deltaTime), 0f, 0f);   // يندفع للأمام ويرجع
                     break;
                 }
                 case PlayerAction.Hit:
@@ -223,8 +225,9 @@ namespace Game.Presentation.View
                         : mv.PunchImpact + Mathf.Clamp01((elapsed - startup) / rest) * (mv.PunchLength - mv.PunchImpact);
                     // اندفاع بالكتف لحظة الضربة
                     float lunge = elapsed < startup ? -0.4f * (elapsed / startup) : Mathf.Exp(-(elapsed - startup) * 9f);
-                    extra = Quaternion.Euler(14f * lunge, 0f, 0f);
-                    if (elapsed >= startup && elapsed - startup < deltaTime + 1e-3f) kick = -0.07f;
+                    extra = Quaternion.Euler(SmoothPitch(14f * lunge, deltaTime), 0f, 0f);
+                    float prevE = _prevAction == PlayerAction.Hit ? _prevElapsed : -1f;
+                    if (prevE < startup && elapsed >= startup) kick = -0.07f;   // لحظة الضربة بالضبط
                     break;
                 }
                 case PlayerAction.Slide:
@@ -315,13 +318,19 @@ namespace Game.Presentation.View
                             float bankTarget = Mathf.Clamp(-turnError * 0.3f * Mathf.Clamp01(speed / 7f), -16f, 16f);
                             _bank = Mathf.Lerp(_bank, bankTarget, 1f - Mathf.Exp(-10f * deltaTime));
                             extra = Quaternion.Euler(lean, 0f, _bank);
+                            _banked = true;
                         }
                     }
                     break;
                 }
             }
 
-            if (cur.Action != PlayerAction.None) _bank = Mathf.Lerp(_bank, 0f, 1f - Mathf.Exp(-12f * deltaTime));
+            if (!_banked) _bank = Mathf.Lerp(_bank, 0f, 1f - Mathf.Exp(-12f * deltaTime));
+            _banked = false;
+            if (!_pitched) _pitch = Mathf.Lerp(_pitch, 0f, 1f - Mathf.Exp(-20f * deltaTime));
+            _pitched = false;
+            _prevElapsed = elapsed;
+            _prevAction = cur.Action;
             if (cur.Action != PlayerAction.Deke) _lastDekeK = 0f;
 
             // ضغط وتمدد: نابض مخمد (يرجع للحجم الطبيعي بسرعة مع ارتداد صغير). الحجم ثابت تقريباً
@@ -335,6 +344,17 @@ namespace Game.Presentation.View
             _root.SetPositionAndRotation(ground + offset, _yaw * extra);
             Blend(clip, time, deltaTime);
             SetFlash(flash);
+        }
+
+        private bool _banked, _pitched;
+        private PlayerAction _prevAction;
+
+        /// <summary>يقرب الميلان للهدف بسرعة (~40 ملي ثانية) بدل ما ينط.</summary>
+        private float SmoothPitch(float target, float deltaTime)
+        {
+            _pitch = Mathf.Lerp(_pitch, target, 1f - Mathf.Exp(-30f * deltaTime));
+            _pitched = true;
+            return _pitch;
         }
 
         /// <summary>طور حركة الجري: يتقدم بسرعة اللاعب عشان القدم ما تتزحلق (لين حد معين).</summary>

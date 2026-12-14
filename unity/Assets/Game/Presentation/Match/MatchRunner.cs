@@ -49,14 +49,22 @@ namespace Game.Presentation.Match
         private double _tickDuration;
         private float _fullTimeAt = -1f;
         private ulong _seed;
-        /// <summary>أزرار اللاعب ما تدخل المباراة لين يرفعها كلها: بعد "العب" و"كمّل" ما تطلع تمريرة بالغلط.</summary>
-        private bool _swallowButtons = true;
+        /// <summary>
+        /// بعد "العب" و"كمّل": الأزرار اللي كانت مضغوطة وقت الرجوع ما تدخل المباراة لين تنرفع، كل زر لحاله
+        /// (فما تطلع تمريرة بالغلط). زر كانت المحاكاة شايفته مضغوط قبل الإيقاف (شحن تسديدة) يكمل عادي.
+        /// </summary>
+        private InputButtons _swallowMask;
+        private bool _armSwallow = true;
+        private CpuLevel _cpuLevel;
         /// <summary>معلومات المطور (إطارات، بصمة، الأزرار) مخفية، وتطلع بـF1.</summary>
         private bool _showDebug;
 
         private bool InMenuScreen => GameSession.Current == GameSession.Mode.Menu;
         /// <summary>أي قائمة مفتوحة وسط مباراة (إيقاف، إعدادات، أزرار) توقف اللعب.</summary>
-        private bool Paused => !InMenuScreen && _menu.IsOpen;
+        private bool Paused => !InMenuScreen && ((_menu.IsOpen && _menu.Current != GameMenu.Page.FullTime) || Portrait);
+
+        /// <summary>جوال واقف: اللعبة توقف لين يلفه بالعرض.</summary>
+        private bool Portrait => (_touch.Active || DeviceTier.Low) && Screen.height > Screen.width;
 
         private void Awake()
         {
@@ -89,7 +97,8 @@ namespace Game.Presentation.Match
             _overlay = new DebugOverlay();
             _input = new LocalInputReader();
             _touch = new TouchControls { ForceVisible = LaunchOptions.ForceTouch };
-            _cpu = new CpuController(config, CpuControllerSlot, GameSession.Difficulty, seed);
+            _cpuLevel = GameSession.Difficulty;
+            _cpu = new CpuController(config, CpuControllerSlot, _cpuLevel, seed);
             if (LaunchOptions.Demo || InMenuScreen) _demoCpu = new CpuController(config, HumanControllerSlot, CpuLevel.Hard, seed + 7);
             _hud = new MatchHud(_view.Kits);
             _menu = new GameMenu(_view.Kits);
@@ -99,7 +108,7 @@ namespace Game.Presentation.Match
         private void Update()
         {
             if (HandleMenu()) return;   // المشهد يتحمّل من جديد
-            if (_menu.IsOpen) _touch.Reset(); else _touch.Poll();
+            if (_menu.IsOpen || Portrait) _touch.Reset(); else _touch.Poll();
 
             if (!Paused)
             {
@@ -110,11 +119,13 @@ namespace Game.Presentation.Match
                     // المدخلات تنقرأ لكل خطوة، فما تضيع ضغطة بين الإطارات
                     var input = _input.Read();
                     var human = LocalInputReader.Combine(input[HumanControllerSlot], _touch.Read());
-                    if (_swallowButtons)
+                    if (_armSwallow)
                     {
-                        if (human.Buttons == InputButtons.None) _swallowButtons = false;
-                        else human.Buttons = InputButtons.None;
+                        _swallowMask = human.Buttons & ~_simulation.State.HeldButtons[HumanControllerSlot];
+                        _armSwallow = false;
                     }
+                    _swallowMask &= human.Buttons;   // الزر يطلع من القناع أول ما ينرفع
+                    human.Buttons &= ~_swallowMask;
                     input[HumanControllerSlot] = human;
                     for (int c = 0; c < FrameInput.MaxControllers; c++) input[c] = CameraRelativeInput.Rotate(input[c], _camera.YawDegrees);
                     if (!_input.SecondPlayerPresent) input[CpuControllerSlot] = _cpu.Decide(_simulation.State);
@@ -174,10 +185,10 @@ namespace Game.Presentation.Match
                     return true;
                 case GameMenu.Command.Resume:
                     _menu.Close();
-                    _swallowButtons = true;
+                    _armSwallow = true;
                     GameSession.Save();
-                    // الصعوبة تنطبق على طول (الكمبيوتر ما عنده ذاكرة مهمة بين الخطوات)
-                    _cpu = new CpuController(_simulation.Config, CpuControllerSlot, GameSession.Difficulty, _seed);
+                    // الصعوبة تنطبق على طول، والكمبيوتر يكمل خطته بدون ما يرجع من الصفر
+                    if (GameSession.Difficulty != _cpuLevel) { _cpuLevel = GameSession.Difficulty; _cpu.SetLevel(_cpuLevel); }
                     break;
                 case GameMenu.Command.MainMenu:
                     GameSession.Current = GameSession.Mode.Menu;

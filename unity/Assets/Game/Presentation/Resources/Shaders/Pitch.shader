@@ -114,9 +114,10 @@ Shader "Game/Pitch"
                 // العشب: خطوط قص بالعرض + تموج خفيف عشان ما يبان مسطح
                 float stripe = step(0.5, frac(p.x / (_Circle.w * 2)));
                 // التفاصيل الصغيرة تختفي بعيد (لما تصير أصغر من بكسل) بدل ما تلمع وتزحف مع الكاميرا
-                float detail = saturate(1 - fwidth(p.x) * 6.0);
+                float fp = max(fwidth(p.x), fwidth(p.y));
+                float detail = saturate(1 - fp * 18.0);
                 float3 grass;
-                if (_Rock > 0)
+                [branch] if (_Rock > 0)
                 {
                     grass = 0;   // ينحسب تحت (الصخر بداله)، ما نضيع وقت على العشب
                 }

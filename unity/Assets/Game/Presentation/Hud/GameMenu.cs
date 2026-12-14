@@ -106,7 +106,11 @@ namespace Game.Presentation.Hud
         /// <summary>صفحات الإعدادات والأزرار ترجع للصفحة اللي فتحتها (الرئيسية أو الإيقاف).</summary>
         private Page _parent = Page.Main;
 
-        private void GoBack() => Open(_parent);
+        private void GoBack()
+        {
+            GameSession.Save();   // الويب: الإعدادات تنكتب على القرص بس مع Save
+            Open(_parent);
+        }
 
         private void Settings()
         {
@@ -176,7 +180,7 @@ namespace Game.Presentation.Hud
                 if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame) change--;
                 if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame) change++;
                 select |= kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.jKey.wasPressedThisFrame;
-                back |= kb.escapeKey.wasPressedThisFrame;
+                back |= kb.escapeKey.wasPressedThisFrame || kb.pKey.wasPressedThisFrame || kb.backspaceKey.wasPressedThisFrame;
             }
             _stickCooldown -= Time.unscaledDeltaTime;
             foreach (var pad in Gamepad.all)
@@ -319,7 +323,7 @@ namespace Game.Presentation.Hud
                 { "TURBO", "R2 / RT  ·  SHIFT" },
                 { "POWER", "L2 / LT  ·  SPACE" },
                 { "CAMERA", "SHARE / VIEW  ·  C" },
-                { "PAUSE", "START / MENU  ·  ESC" },
+                { "PAUSE", "START / MENU  ·  ESC / P" },
             };
             float ly = y + 80f;
             float lineStep = Mathf.Min(50f, (h - 190f - ly) / lines.GetLength(0));

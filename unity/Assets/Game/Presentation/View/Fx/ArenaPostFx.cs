@@ -52,7 +52,7 @@ namespace Game.Presentation.View.Fx
             if (_material == null) { Graphics.Blit(source, destination); return; }
             var t = _theme;
             // بدون HDR ما فيه ألوان فوق 1، فالعتبة تنزل عشان الحمم والنار تتوهج برضو
-            float threshold = _format == RenderTextureFormat.DefaultHDR ? t.BloomThreshold : Mathf.Min(t.BloomThreshold, 0.78f);
+            float threshold = _format == RenderTextureFormat.DefaultHDR ? t.BloomThreshold : Mathf.Min(t.BloomThreshold, 0.9f);
             _material.SetVector("_Threshold", new Vector4(threshold, 0.6f, 0f, 0f));
             _material.SetVector("_Grade", new Vector4(t.Saturation, t.Contrast, t.Exposure, t.BloomStrength));
             _material.SetVector("_Tint", new Vector4(t.ShadowTint.r, t.ShadowTint.g, t.ShadowTint.b, t.ShadowTintStrength));

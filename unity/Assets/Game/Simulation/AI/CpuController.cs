@@ -27,7 +27,7 @@ namespace Game.Simulation.AI
         private readonly MatchConfig _config;
         private readonly int _controller;
         private readonly int _team;
-        private readonly CpuLevelConfig _level;
+        private CpuLevelConfig _level;
         private DeterministicRandom _rng;
 
         private Plan _plan;
@@ -43,6 +43,9 @@ namespace Game.Simulation.AI
         private InputButtons _lastButtons;
         private int _volleyAtTick = MatchState.Never; // متى يضغط اللمسة القاتلة (توقيت إنسان بخطأ حسب المستوى)
         private PlayerInput _last;
+
+        /// <summary>يغير المستوى وسط المباراة بدون ما يضيع خطته أو شحنته (من قائمة الإيقاف).</summary>
+        public void SetLevel(CpuLevel level) => _level = _config.Ai.Cpu.Levels[(int)level];
 
         public CpuController(MatchConfig config, int controller, CpuLevel level, ulong seed)
         {
