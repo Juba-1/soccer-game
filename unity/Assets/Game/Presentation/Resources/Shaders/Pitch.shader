@@ -16,6 +16,7 @@ Shader "Game/Pitch"
         _Rock ("Volcanic rock ground instead of grass (fire arena)", Range(0, 1)) = 0
         _RockA ("Rock A", Color) = (0.16, 0.13, 0.13, 1)
         _RockB ("Rock B", Color) = (0.11, 0.09, 0.1, 1)
+        _SeamGlow ("Lava seams glow", Range(0, 3)) = 1
     }
     SubShader
     {
@@ -31,6 +32,7 @@ Shader "Game/Pitch"
             #include "UnityCG.cginc"
 
             fixed4 _GrassA, _GrassB, _LineColor, _EmberColor, _RockA, _RockB;
+            half _SeamGlow;
             float4 _Half, _Box, _Circle;
             half _Scorch, _LineGlow, _Rock;
 
@@ -88,6 +90,24 @@ Shader "Game/Pitch"
                         if (d < d1) { d2 = d1; d1 = d; id = i + g; } else if (d < d2) d2 = d;
                     }
                 return float3(id, d2 - d1);
+            }
+
+            // قطرة نار: نص دائرة تحت (نصف قطر r) وتستدق لفوق لين ارتفاع h. سالب = داخل
+            float tear(float2 u, float r, float h)
+            {
+                if (u.y < 0) return length(u) - r;
+                float w = r * pow(saturate(1 - u.y / h), 1.4);
+                return max(abs(u.x) - w, u.y - h);
+            }
+            float2 rot(float2 u, float a) { float c = cos(a), s = sin(a); return float2(c * u.x - s * u.y, s * u.x + c * u.y); }
+            // شعار النار (لهب كبير ولهبين صغار على الجنب، وفراغ داخلي): إحداثيات بنصف قطر ~1
+            float flame(float2 u)
+            {
+                float d = tear(u - float2(0, -0.15), 0.4, 1.15);
+                d = min(d, tear(rot(u - float2(-0.44, -0.3), -0.4), 0.21, 0.75));   // لهب يسار مايل لبرا
+                d = min(d, tear(rot(u - float2(0.44, -0.3), 0.4), 0.21, 0.75));     // لهب يمين
+                d = max(d, -tear(u - float2(0, -0.36), 0.16, 0.5));                  // فراغ داخلي
+                return d;
             }
 
             // مسافة لقطعة مستقيمة
@@ -149,36 +169,51 @@ Shader "Game/Pitch"
                 float aa = fwidth(d) * 1.2 + 1e-4;
                 float lineMask = 1 - smoothstep(lw - aa, lw + aa, d);
                 // ملعب النار: ألواح بازلت مكسرة بدل العشب. خطوط القص تبقى خفيفة عشان العين تحس بالحركة
+                float3 lava = 0;   // توهج الحمم (يضاف بعد الخطوط عشان الخطوط تبقى فوقه)
                 if (_Rock > 0)
                 {
-                    float2 q = p * 0.42 + float2(noise(p * 0.35), noise(p * 0.35 + 9.1)) * 0.5;
+                    // ألواح حجر بركاني بحجم ~2م (مثل صورة علي): حجر بني دافي، بين الألواح شقوق حمم مضيئة على الملعب كله
+                    float2 q = p * 0.5 + float2(noise(p * 0.45), noise(p * 0.45 + 9.1)) * 0.45;
                     float3 pl = plates(q);
                     float tone = hash(pl.xy);
                     float3 rock = lerp(_RockB.rgb, _RockA.rgb, tone);
-                    // بعض الألواح أدفى (صخر محمّر من الحرارة): تنوع يكسر الرتابة
-                    float warm = smoothstep(0.82, 0.95, hash(pl.xy + 17.3));
-                    rock = lerp(rock, float3(0.36, 0.17, 0.1), warm * 0.55);
+                    float warm = smoothstep(0.78, 0.95, hash(pl.xy + 17.3));      // ألواح محمّرة من الحرارة
+                    rock = lerp(rock, float3(0.42, 0.2, 0.11), warm * 0.5);
                 #if defined(_LOW)
-                    rock *= 0.88 + 0.22 * (noise(p * 2.3) * 0.6 + 0.2);
+                    rock *= 0.86 + 0.24 * noise(p * 2.3);
                 #else
-                    rock *= 0.88 + 0.22 * (noise(p * 2.3) * 0.6 + lerp(0.5, noise(p * 9.0), detail) * 0.4);   // خشونة السطح
+                    rock *= 0.84 + 0.2 * noise(p * 2.3) + 0.1 * lerp(0.5, noise(p * 9.0), detail);   // خشونة السطح
+                    // تشققات رفيعة داخل اللوح (حجر مكسور، مو بلاط)
+                    float fine = cracks(p * 1.7 + pl.xy * 3.1);
+                    rock *= 1 - (1 - smoothstep(0.0, 0.05 + fwidth(fine), fine)) * 0.35 * detail;
+                    // حافة اللوح مرفوعة شوي (فاتحة) قبل الشق
+                    float rim = smoothstep(0.09, 0.12, pl.z) * (1 - smoothstep(0.12, 0.22, pl.z));
+                    rock *= 1 + rim * 0.18 * detail;
                 #endif
-                    rock *= lerp(0.985, 1.015, stripe);                                       // أثر خفيف جداً للخطوط الطويلة
-                    // الفواصل: عرضها ما يقل عن بكسل ونص، فما تلمع ولا تتقطع بعيد
+                    // الشق: حافة غامقة، وفي وسطه حمم (أصفر في القلب، برتقالي، أحمر للأطراف). عرضه ما يقل عن بكسل ونص
                     float fw = fwidth(pl.z) * 1.5;
-                    float seam = 1 - smoothstep(0.02, max(0.07, 0.02 + fw), pl.z);
-                    rock *= 1 - seam * 0.55;                                                  // فواصل غامقة بين الألواح
-                    // حافة اللوح مرفوعة شوي (فاتحة) قبل الفاصل: تحس الألواح بارزة مو مرسومة
-                #if !defined(_LOW)
-                    float rim = smoothstep(0.065, 0.09, pl.z) * (1 - smoothstep(0.09, 0.17, pl.z));
-                    rock *= 1 + rim * 0.22 * detail;
-                #endif
-                    float coreW = max(0.012, fw);
-                    float core = (1 - smoothstep(0.0, coreW, pl.z)) * (0.012 / coreW);       // جمر داخل الفاصل، نفس الطاقة بعيد
-                    rock += float3(0.95, 0.32, 0.05) * seam * core * 0.6;
+                    float gap = 1 - smoothstep(0.03, max(0.09, 0.03 + fw), pl.z);
+                    rock *= 1 - gap * 0.65;
+                    float coreW = max(0.045, fw);
+                    float core = (1 - smoothstep(0.0, coreW, pl.z)) * (0.045 / coreW);
+                    float halo = 1 - smoothstep(0.0, 0.16, pl.z);
+                    // كل شق يلمع بقوة مختلفة (مو شبكة متساوية)، ونبض بطيء
+                    float vary = 0.4 + 0.6 * smoothstep(0.25, 0.75, noise(q * 0.8 + float2(3.7, 1.3)));
+                    float pulse = 0.75 + 0.25 * sin(_Time.y * 1.6 + noise(q * 0.6) * 6.28);
+                    float3 hot = lerp(float3(1.0, 0.3, 0.05), float3(1.0, 0.72, 0.22), core * core);
+                    lava = hot * (core * 1.1 + halo * halo * 0.35) * vary * pulse * _SeamGlow;
                     grass = rock;
+
+                    // شعار النار في دائرة النص (لون حمم، يلمع شوي)
+                    float2 u = p / max(_Circle.x * 0.72, 0.01);
+                    float fl = flame(u);
+                    float fa = fwidth(fl) + 1e-4;
+                    float mark = 1 - smoothstep(-fa, fa, fl);
+                    grass = lerp(grass, float3(0.95, 0.42, 0.08), mark * 0.85);
+                    lava += float3(1.0, 0.45, 0.08) * mark * 0.35 * pulse;
                 }
                 float3 c = lerp(grass, _LineColor.rgb * _LineGlow, lineMask * 0.92);
+                c += lava * (1 - lineMask);
 
                 // ظل خفيف قرب الجدران (عمق)
                 float edge = min(hl - abs(p.x), hw - abs(p.y));

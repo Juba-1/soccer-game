@@ -11,7 +11,7 @@ namespace Game.Presentation.Match
     /// </summary>
     public static class GameSession
     {
-        public enum Mode : byte { Menu = 0, Match = 1 }
+        public enum Mode : byte { Menu = 0, Match = 1, Online = 2 }
 
         private const string DifficultyKey = "settings.difficulty";
         private const string ArenaKey = "settings.arena";
@@ -22,7 +22,23 @@ namespace Game.Presentation.Match
         public static readonly int[] HalfOptions = { 60, 120, 180 };
 
         /// <summary>أول تشغيل: القائمة (إلا لو الرابط طلب غير كذا). يتغير لما يضغط "العب".</summary>
-        public static Mode Current = LaunchOptions.Demo || LaunchOptions.Play ? Mode.Match : Mode.Menu;
+        public static Mode Current = LaunchOptions.Online ? Mode.Online
+            : LaunchOptions.Demo || LaunchOptions.Play ? Mode.Match : Mode.Menu;
+
+        /// <summary>غرفة الأونلاين: اللي في الرابط، أو "play" (أول اثنين يدخلون يلعبون مع بعض).</summary>
+        public static string Room => CleanRoom(LaunchOptions.Room);
+
+        /// <summary>مدة الشوط في الأونلاين ثابتة (لازم الطرفين نفس الإعدادات بالضبط).</summary>
+        public const int OnlineHalfSeconds = 120;
+
+        private static string CleanRoom(string room)
+        {
+            if (string.IsNullOrEmpty(room)) return "play";
+            var sb = new System.Text.StringBuilder();
+            foreach (char ch in room)
+                if ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '-') { sb.Append(ch); if (sb.Length >= 24) break; }
+            return sb.Length > 0 ? sb.ToString() : "play";
+        }
 
         // القيم محفوظة في الذاكرة (القراءة كل إطار ما تكلف شي)، والتغيير ينكتب في PlayerPrefs على طول.
         // خيار الرابط (?arena= ?cam=) يحدد البداية بس، وبعدها اللاعب يقدر يغيرها من القائمة.

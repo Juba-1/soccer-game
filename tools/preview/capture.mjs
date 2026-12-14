@@ -14,7 +14,9 @@ const browser = await puppeteer.launch({
   executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
   headless: true,
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox',
-         '--autoplay-policy=no-user-gesture-required', '--window-size=1280,720'],
+         '--autoplay-policy=no-user-gesture-required', '--window-size=1280,720',
+         // صفحتين أونلاين بنفس الوقت: لا نخلي المتصفح يبطئ الصفحة اللي في الخلفية
+         '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'],
 });
 
 async function open(query) {
@@ -90,5 +92,15 @@ await touch.close();
   await page.screenshot({ path: path.join(outDir, 'mobile_landscape.png') });
   console.log('shot mobile');
   await page.close();
+}
+// أونلاين: صفحتين تدخلان نفس الغرفة عبر خادم الترحيل، وتلعبان مع بعض (السجل يبين البداية وأي عدم تزامن)
+{
+  const host = await open('online=1&room=ci&arena=fire');
+  const guest = await open('online=1&room=ci&arena=fire');
+  await sleep(20000);
+  await shoot(host, 'online_host.png');
+  await shoot(guest, 'online_guest.png');
+  await host.close();
+  await guest.close();
 }
 await browser.close();

@@ -16,24 +16,41 @@ namespace Game.Presentation.Input
         private const float StickRadius = 120f;
         private const float StickZone = 0.42f;   // نسبة عرض الشاشة من اليسار
 
+        /// <summary>
+        /// زر لمس له اسمين حسب الموقف، مثل ألعاب الكورة: نفس الزر يسوي شي ثاني لما الكرة معك ولما تدافع
+        /// (المحاكاة نفسها تفرق، الأسماء بس تتغير). كذا 5 أزرار تكفي بدل ما نملأ الشاشة.
+        /// </summary>
         private struct Button
         {
-            public string Label;
             public InputButtons Bit;
+            public string Attack, Defend;
+            public Color AttackColor, DefendColor;
             public Vector2 Center;   // من الزاوية اليمنى تحت (مرجعي)
             public float Size;
-            public Color Color;
         }
 
+        private static readonly Color Fire = new Color(1f, 0.42f, 0.2f), Green = new Color(0.3f, 0.85f, 0.45f),
+            Red = new Color(0.95f, 0.3f, 0.35f), Blue = new Color(0.4f, 0.75f, 1f), Purple = new Color(0.85f, 0.55f, 1f),
+            Gold = new Color(1f, 0.78f, 0.25f), Teal = new Color(0.3f, 0.85f, 0.85f);
+
+        // الأزرار حسب منطق المحاكاة: Shoot بدون كرة = ضربة، Deke بدون كرة = زحلقة، Pass بدون كرة = تبديل اللاعب
         private static readonly Button[] Buttons =
         {
-            new Button { Label = "SHOOT", Bit = InputButtons.Shoot, Center = new Vector2(190f, 200f), Size = 168f, Color = new Color(1f, 0.42f, 0.2f) },
-            new Button { Label = "PASS", Bit = InputButtons.Pass, Center = new Vector2(390f, 120f), Size = 138f, Color = new Color(0.3f, 0.85f, 0.45f) },
-            new Button { Label = "SLIDE", Bit = InputButtons.Deke, Center = new Vector2(170f, 410f), Size = 124f, Color = new Color(0.95f, 0.3f, 0.35f) },
-            new Button { Label = "HIT", Bit = InputButtons.Protect, Center = new Vector2(370f, 320f), Size = 124f, Color = new Color(1f, 0.82f, 0.25f) },
-            new Button { Label = "TURBO", Bit = InputButtons.Turbo, Center = new Vector2(580f, 110f), Size = 116f, Color = new Color(0.4f, 0.75f, 1f) },
-            new Button { Label = "POWER", Bit = InputButtons.Power, Center = new Vector2(120f, 600f), Size = 100f, Color = new Color(0.85f, 0.55f, 1f) },
+            new Button { Bit = InputButtons.Shoot, Attack = "SHOOT", Defend = "TACKLE", AttackColor = Fire, DefendColor = Red, Center = new Vector2(190f, 200f), Size = 168f },
+            new Button { Bit = InputButtons.Pass, Attack = "PASS", Defend = "SWITCH", AttackColor = Green, DefendColor = Teal, Center = new Vector2(390f, 120f), Size = 138f },
+            new Button { Bit = InputButtons.Deke, Attack = "JUMP", Defend = "SLIDE", AttackColor = Gold, DefendColor = Gold, Center = new Vector2(200f, 400f), Size = 124f },
+            new Button { Bit = InputButtons.Turbo, Attack = "TURBO", Defend = "TURBO", AttackColor = Blue, DefendColor = Blue, Center = new Vector2(570f, 110f), Size = 116f },
+            new Button { Bit = InputButtons.Power, Attack = "POWER", Defend = "POWER", AttackColor = Purple, DefendColor = Purple, Center = new Vector2(400f, 330f), Size = 104f },
         };
+
+        /// <summary>الكرة مع لاعبي (MatchRunner يحدثها كل إطار). تغير أسماء الأزرار وألوانها.</summary>
+        public bool HasBall
+        {
+            get => _hasBall;
+            set { if (value != _hasBall) _flipAt = Time.unscaledTime; _hasBall = value; }
+        }
+        private bool _hasBall;
+        private float _flipAt = -10f;
 
         private readonly UiPainter _ui = new UiPainter();
         private bool _seenTouch;
@@ -176,11 +193,14 @@ namespace Game.Presentation.Input
             {
                 var c = ButtonCenter(b, w);
                 bool down = (_held & b.Bit) != 0;
-                float s = b.Size * Cluster * (down ? 0.92f : 1f);
+                float flip = Mathf.Clamp01((Time.unscaledTime - _flipAt) / 0.18f);   // نبضة صغيرة لما تتغير الأزرار
+                float s = b.Size * Cluster * (down ? 0.92f : 1f) * (1f + 0.12f * Mathf.Sin(flip * Mathf.PI));
                 var r = new Rect(c.x - s * 0.5f, c.y - s * 0.5f, s, s);
                 _ui.Circle(r, new Color(0.03f, 0.03f, 0.06f, down ? 0.75f : 0.5f));
-                _ui.Circle(new Rect(r.x + 6f, r.y + 6f, s - 12f, s - 12f), new Color(b.Color.r, b.Color.g, b.Color.b, down ? 0.95f : 0.55f));
-                _ui.Text(r, b.Label, Mathf.RoundToInt(b.Size * 0.18f), Color.white);
+                Color col = _hasBall ? b.AttackColor : b.DefendColor;
+                _ui.Circle(new Rect(r.x + 6f, r.y + 6f, s - 12f, s - 12f), new Color(col.r, col.g, col.b, down ? 0.95f : 0.55f));
+                string label = _hasBall ? b.Attack : b.Defend;
+                _ui.Text(r, label, Mathf.RoundToInt(b.Size * Mathf.Min(0.18f, 1.05f / Mathf.Max(4, label.Length))), Color.white);
             }
             _ui.End(old);
         }

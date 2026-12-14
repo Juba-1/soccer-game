@@ -168,11 +168,13 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           cd tools/preview && npm install --no-audit --no-fund && cd ../..
+          cd tools/netserver && npm install --no-audit --no-fund && cd ../..
           GAME_DIR=$(dirname "$(find webgl -name index.html | head -1)")
           # الجوال: دقة رسم أخف (شاشات الجوال 3x تخلي الرسم ثقيل بدون فرق يبين)
           sed -i 's#// config.devicePixelRatio = 1;#config.devicePixelRatio = Math.min(window.devicePixelRatio, 1.5);#' "$GAME_DIR/index.html"
           grep -q "config.devicePixelRatio = Math.min" "$GAME_DIR/index.html" || echo "::warning::mobile DPR line not found in index.html"
-          python3 -m http.server 8080 --directory "$GAME_DIR" >/dev/null 2>&1 &
+          # نفس خادم الـCodespace: يعرض اللعبة ويمرر الأونلاين (الصور تجرب مباراة أونلاين بين صفحتين)
+          node tools/netserver/server.mjs "$GAME_DIR" 8080 > shots_server.log 2>&1 &
           sleep 2
           node tools/preview/capture.mjs http://localhost:8080/index.html shots
           if [ -f shots/clip.webm ]; then ffmpeg -y -loglevel error -i shots/clip.webm -vf "scale=1280:-2" -c:v libx264 -pix_fmt yuv420p -crf 23 -movflags +faststart shots/fire_arena_clip.mp4 && rm shots/clip.webm; fi
@@ -182,10 +184,14 @@ jobs:
         run: |
           BRANCH="preview/${GITHUB_REF_NAME}"
           mkdir -p /tmp/pub && cp -r shots /tmp/pub/shots && cp -r "$GAME_DIR" /tmp/pub/game
+          cp shots_server.log /tmp/pub/shots/server.log 2>/dev/null || true
+          mkdir -p /tmp/pub/server && cp tools/netserver/server.mjs tools/netserver/package.json tools/netserver/package-lock.json /tmp/pub/server/
           # Codespace على هذا الفرع يشغل اللعبة لحاله ويفتحها في المتصفح (رابط خاص بصاحب الحساب)
           mkdir -p /tmp/pub/.devcontainer
-          printf '%s\n' '{' '  "name": "soccer-game preview",' '  "image": "mcr.microsoft.com/devcontainers/python:3",' \
-            '  "postAttachCommand": "python3 -m http.server 8080 --directory game",' \
+          # الخادم يعرض اللعبة ويمرر الأونلاين بين جهازين (نفس الرابط على الجوال والكمبيوتر)
+          printf '%s\n' '{' '  "name": "soccer-game preview",' '  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",' \
+            '  "postCreateCommand": "cd server && npm ci --no-audit --no-fund",' \
+            '  "postAttachCommand": "node server/server.mjs game 8080",' \
             '  "forwardPorts": [8080],' '  "portsAttributes": { "8080": { "label": "Game", "onAutoForward": "openBrowser" } }' '}' > /tmp/pub/.devcontainer/devcontainer.json
           cd /tmp/pub
           git init -q && git checkout -q -b "$BRANCH"

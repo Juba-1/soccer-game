@@ -75,6 +75,9 @@ namespace Game.Presentation.View
         /// <summary>قوة الاهتزاز 0..1 (إعداد للاعب: اللي يدوخ من الاهتزاز يطفيه).</summary>
         public float ShakeStrength { get; set; } = 1f;
 
+        /// <summary>يد اللاعب اللي على هالجهاز (الأونلاين: 0 أو 1). الكاميرا تميل للاعبه.</summary>
+        public int LocalSlot { get; set; }
+
         public void SetMode(CameraMode mode)
         {
             if (mode == _mode) return;
@@ -91,8 +94,8 @@ namespace Game.Presentation.View
             var profile = CameraProfile.For(_mode);
             int subject = profile.FollowCarrier ? state.Ball.CarrierIndex : -1;
             Vector3 target = subject >= 0 ? view.PlayerPosition(subject) : view.BallPosition;
-            if (profile.ControlledPull > 0f && state.ControlledPlayer.Length > 0)
-                target = Vector3.Lerp(target, view.PlayerPosition(state.ControlledPlayer[0]), profile.ControlledPull);
+            if (profile.ControlledPull > 0f && LocalSlot < state.ControlledPlayer.Length)
+                target = Vector3.Lerp(target, view.PlayerPosition(state.ControlledPlayer[LocalSlot]), profile.ControlledPull);
             UpdateAttackSign(state);
             bool restart = DetectImpacts(state);
 

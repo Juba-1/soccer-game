@@ -27,6 +27,10 @@ namespace Game.Presentation.Match
         /// <summary>يجبر أزرار اللمس تطلع (للتجربة على الكمبيوتر).</summary>
         public static bool ForceTouch => Get("touch") == "1";
 
+        /// <summary>يدخل الأونلاين مباشرة (?online=1)، في الغرفة ?room=اسم (أو "play").</summary>
+        public static bool Online => Get("online") == "1";
+        public static string Room => Get("room");
+
         /// <summary>يجبر نسخة المؤثرات الخفيفة (مثل الجوال).</summary>
         public static bool Low => Get("low") == "1";
 

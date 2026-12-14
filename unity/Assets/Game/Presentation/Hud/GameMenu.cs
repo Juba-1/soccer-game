@@ -19,8 +19,12 @@ namespace Game.Presentation.Hud
     /// </summary>
     public sealed class GameMenu
     {
-        public enum Page { None, Main, Pause, FullTime, Controls, Settings }
-        public enum Command { None, Play, Resume, Restart, MainMenu }
+        public enum Page { None, Main, Pause, FullTime, Controls, Settings, Online }
+        public enum Command { None, Play, Resume, Restart, MainMenu, PlayOnline }
+
+        /// <summary>سطر الحالة في صفحة الأونلاين (ينتظر خصم، انقطع، ...).</summary>
+        public string OnlineStatus { get; set; }
+        public string OnlineRoom { get; set; }
 
         private static readonly Color Ember = new Color(1f, 0.45f, 0.12f);
         private static readonly Color Muted = new Color(1f, 1f, 1f, 0.55f);
@@ -79,6 +83,7 @@ namespace Game.Presentation.Hud
             {
                 case Page.Main:
                     Button("PLAY", Command.Play);
+                    Button("PLAY ONLINE", Command.PlayOnline);
                     Button("SETTINGS", Command.None, () => Open(Page.Settings));
                     Button("CONTROLS", Command.None, () => Open(Page.Controls));
                     break;
@@ -87,6 +92,9 @@ namespace Game.Presentation.Hud
                     Button("RESTART MATCH", Command.Restart);
                     Button("SETTINGS", Command.None, () => Open(Page.Settings));
                     Button("CONTROLS", Command.None, () => Open(Page.Controls));
+                    Button("MAIN MENU", Command.MainMenu);
+                    break;
+                case Page.Online:
                     Button("MAIN MENU", Command.MainMenu);
                     break;
                 case Page.Settings:
@@ -267,6 +275,12 @@ namespace Game.Presentation.Hud
                     _ui.Text(new Rect(x, y, panelW, 90f), "SETTINGS", 72, Color.white, TextAnchor.MiddleLeft, 4f);
                     y += 120f;
                     break;
+                case Page.Online:
+                    _ui.Text(new Rect(x, y, panelW, 40f), "ONLINE  ·  ROOM " + (OnlineRoom ?? "").ToUpperInvariant(), 26, Ember, TextAnchor.MiddleLeft);
+                    _ui.Text(new Rect(x, y + 44f, panelW, 90f), OnlineStatus ?? "", 44, Color.white, TextAnchor.MiddleLeft, 3f);
+                    _ui.Text(new Rect(x, y + 140f, panelW, 70f), "OPEN THE GAME ON A SECOND DEVICE AND PRESS PLAY ONLINE.\nBOTH OF YOU JOIN THE SAME ROOM.", 20, Muted, TextAnchor.UpperLeft, 0f);
+                    y += 240f;
+                    break;
             }
 
             // الصفوف تتقلص لو الشاشة قصيرة (الجوال)، بس ما تصغر عن حجم الإصبع
@@ -316,6 +330,7 @@ namespace Game.Presentation.Hud
             string[,] lines =
             {
                 { "MOVE", "LEFT STICK  ·  WASD  ·  TOUCH LEFT SIDE" },
+                { "TOUCH BUTTONS", "CHANGE WITH THE BALL: SHOOT / TACKLE" },
                 { "PASS / SWITCH", "A (CROSS)  ·  J" },
                 { "SHOOT (HOLD TO CHARGE)", "X (SQUARE)  ·  K" },
                 { "SLIDE · JUMP", "B (CIRCLE)  ·  L" },

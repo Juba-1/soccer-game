@@ -58,11 +58,12 @@ namespace Game.Presentation.View.Art
                 // أرض صخر بركاني (ألواح بازلت مكسرة) بدل العشب: الشخصيات تبان فاتحة عليها، والخطوط دافية تلمع، والجمر في الأطراف بس
                 pitchMat.SetFloat("_Rock", 1f);
                 if (Game.Presentation.Match.DeviceTier.Low) pitchMat.EnableKeyword("_LOW");
-                pitchMat.SetColor("_RockA", new Color(0.28f, 0.22f, 0.2f));
-                pitchMat.SetColor("_RockB", new Color(0.16f, 0.13f, 0.125f));
+                pitchMat.SetColor("_RockA", new Color(0.4f, 0.29f, 0.22f));
+                pitchMat.SetColor("_RockB", new Color(0.24f, 0.17f, 0.13f));
                 pitchMat.SetColor("_LineColor", new Color(1f, 0.9f, 0.75f));
                 pitchMat.SetFloat("_LineGlow", 1.12f);
-                pitchMat.SetFloat("_Scorch", 1f);
+                pitchMat.SetFloat("_Scorch", 0.6f);   // الشقوق الكبيرة عند الجدار أخف: الحمم صارت في كل الشقوق
+                pitchMat.SetFloat("_SeamGlow", 1.3f);
             }
             float box = BigBoxDepth * W;
             pitchMat.SetVector("_Half", new Vector4(hl, hw, box * SpotOfBox, box * ArcOfBox));
