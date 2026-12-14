@@ -10,7 +10,7 @@ const [base, outDir] = process.argv.slice(2);
 fs.mkdirSync(outDir, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const browser = await puppeteer.launch({
+const launchOptions = {
   protocolTimeout: 300000,   // نسختين من اللعبة بنفس الوقت على معالج بدون كرت شاشة تبطئ كل شي
   executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
   headless: true,
@@ -18,7 +18,8 @@ const browser = await puppeteer.launch({
          '--autoplay-policy=no-user-gesture-required', '--window-size=1280,720',
          // صفحتين أونلاين بنفس الوقت: لا نخلي المتصفح يبطئ الصفحة اللي في الخلفية
          '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'],
-});
+};
+const browser = await puppeteer.launch(launchOptions);
 
 async function open(query) {
   const page = await browser.newPage();
@@ -97,22 +98,26 @@ await touch.close();
 // أونلاين: صفحتين تدخلان نفس الغرفة عبر خادم الترحيل، والكمبيوتر يلعب في الاثنين (?bot=1).
 // صغار وبالمؤثرات الخفيفة (نسختين من Unity على معالج بس). أي خطأ هنا ما يوقف باقي المعاينة.
 try {
-  const small = async (query) => {
-    const page = await browser.newPage();
-    await page.setViewport({ width: 640, height: 360 });
+  // كل لاعب في متصفح لحاله: الصفحة اللي في الخلفية بنفس المتصفح ما ترسم (المتصفح يوقف requestAnimationFrame)
+  const launchArgs = { ...launchOptions };
+  const browserB = await puppeteer.launch(launchArgs);
+  const small = async (b, query) => {
+    const page = await b.newPage();
+    await page.setViewport({ width: 960, height: 600 });
     page.on('console', (m) => fs.appendFileSync(path.join(outDir, 'console.txt'), `[${query}] ${m.type()}: ${m.text()}\n`));
     page.on('pageerror', (e) => fs.appendFileSync(path.join(outDir, 'console.txt'), `[${query}] pageerror: ${e.message}\n`));
     await page.goto(`${base}?${query}`, { waitUntil: 'load', timeout: 180000 });
     return page;
   };
-  const host = await small('online=1&room=ci&arena=fire&bot=1&low=1&side=host');
+  const host = await small(browser, 'online=1&room=ci&arena=fire&bot=1&low=1&side=host');
   await sleep(20000);
-  const guest = await small('online=1&room=ci&arena=fire&bot=1&low=1&side=guest');
+  const guest = await small(browserB, 'online=1&room=ci&arena=fire&bot=1&low=1&side=guest');
   await sleep(60000);
   await host.screenshot({ path: path.join(outDir, 'online_host.png') });
   await guest.screenshot({ path: path.join(outDir, 'online_guest.png') });
   await host.close();
   await guest.close();
+  await browserB.close();
 } catch (e) {
   fs.appendFileSync(path.join(outDir, 'console.txt'), `[online] capture error: ${e.message}\n`);
 }

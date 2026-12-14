@@ -98,7 +98,7 @@ namespace Game.Presentation.Net
                 return;
             }
             if (Session != null && Session.DesyncFrame >= 0) { Fail("MATCH OUT OF SYNC"); return; }
-            if (Current == Phase.Playing && !PeerVerified && Time.unscaledTime - _startedAt > 6f) { Fail("YOUR OPPONENT DIDN'T ANSWER"); return; }
+            if (Current == Phase.Playing && !PeerVerified && Time.unscaledTime - _startedAt > 10f) { Fail("YOUR OPPONENT DIDN'T ANSWER"); return; }
             if (Current == Phase.Playing && Time.unscaledTime - _lastAdvanceAt > 12f) Fail("YOUR OPPONENT STOPPED RESPONDING");
         }
 
