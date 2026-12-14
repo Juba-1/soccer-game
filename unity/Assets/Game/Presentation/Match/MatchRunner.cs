@@ -205,6 +205,17 @@ namespace Game.Presentation.Match
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
 
+        /// <summary>
+        /// الجوال: لما يطلع من المتصفح أو يقفل الشاشة وسط مباراة، نفتح الإيقاف (سفاري يوقف الوقت أصلاً،
+        /// والرجوع بدون إيقاف يعني أهداف ضده ما شافها).
+        /// </summary>
+        private void OnApplicationFocus(bool focus)
+        {
+            if (focus || _menu == null || InMenuScreen || LaunchOptions.Demo || _menu.IsOpen) return;
+            if (_simulation.State.Phase == MatchPhase.FullTime) return;
+            _menu.Open(GameMenu.Page.Pause);
+        }
+
         private void CycleCamera()
         {
             var next = CameraProfile.Next(_camera.Mode);

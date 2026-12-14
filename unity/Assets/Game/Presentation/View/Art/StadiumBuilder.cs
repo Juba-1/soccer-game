@@ -57,6 +57,7 @@ namespace Game.Presentation.View.Art
             {
                 // أرض صخر بركاني (ألواح بازلت مكسرة) بدل العشب: الشخصيات تبان فاتحة عليها، والخطوط دافية تلمع، والجمر في الأطراف بس
                 pitchMat.SetFloat("_Rock", 1f);
+                if (Game.Presentation.Match.DeviceTier.Low) pitchMat.EnableKeyword("_LOW");
                 pitchMat.SetColor("_RockA", new Color(0.28f, 0.22f, 0.2f));
                 pitchMat.SetColor("_RockB", new Color(0.16f, 0.13f, 0.125f));
                 pitchMat.SetColor("_LineColor", new Color(1f, 0.9f, 0.75f));

@@ -70,6 +70,23 @@ namespace Game.Editor
             {
                 EditorApplication.Exit(1);
             }
+            if (target == BuildTarget.WebGL) LimitMobilePixelRatio(path);
+        }
+
+        /// <summary>
+        /// صفحة الويب على الجوال: نرسم بدقة أقصاها 1.5× بدل 3× (شاشات الجوال)، فرق ما يبين والرسم أخف بكثير.
+        /// القالب الافتراضي من Unity فيه السطر معلق، فنفعّله في الصفحة الناتجة.
+        /// </summary>
+        private static void LimitMobilePixelRatio(string buildPath)
+        {
+            string index = Path.Combine(buildPath, "index.html");
+            if (!File.Exists(index)) { Debug.LogWarning($"LimitMobilePixelRatio: {index} not found"); return; }
+            string html = File.ReadAllText(index);
+            const string from = "// config.devicePixelRatio = 1;";
+            const string to = "config.devicePixelRatio = Math.min(window.devicePixelRatio, 1.5);";
+            if (!html.Contains(from)) { Debug.LogWarning("LimitMobilePixelRatio: template line not found, page left as is"); return; }
+            File.WriteAllText(index, html.Replace(from, to));
+            Debug.Log("LimitMobilePixelRatio: mobile canvas capped at 1.5x");
         }
 
         /// <summary>

@@ -26,6 +26,8 @@ Shader "Game/Pitch"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 3.0
+            // _LOW: الجوال. بدون طبقة التفاصيل الدقيقة وحواف الألواح، والشقوق قرب الجدار بس (نفس الشكل، حساب أقل بكثير)
+            #pragma multi_compile_local _ _LOW
             #include "UnityCG.cginc"
 
             fixed4 _GrassA, _GrassB, _LineColor, _EmberColor, _RockA, _RockB;
@@ -156,15 +158,21 @@ Shader "Game/Pitch"
                     // بعض الألواح أدفى (صخر محمّر من الحرارة): تنوع يكسر الرتابة
                     float warm = smoothstep(0.82, 0.95, hash(pl.xy + 17.3));
                     rock = lerp(rock, float3(0.36, 0.17, 0.1), warm * 0.55);
+                #if defined(_LOW)
+                    rock *= 0.88 + 0.22 * (noise(p * 2.3) * 0.6 + 0.2);
+                #else
                     rock *= 0.88 + 0.22 * (noise(p * 2.3) * 0.6 + lerp(0.5, noise(p * 9.0), detail) * 0.4);   // خشونة السطح
+                #endif
                     rock *= lerp(0.985, 1.015, stripe);                                       // أثر خفيف جداً للخطوط الطويلة
                     // الفواصل: عرضها ما يقل عن بكسل ونص، فما تلمع ولا تتقطع بعيد
                     float fw = fwidth(pl.z) * 1.5;
                     float seam = 1 - smoothstep(0.02, max(0.07, 0.02 + fw), pl.z);
                     rock *= 1 - seam * 0.55;                                                  // فواصل غامقة بين الألواح
                     // حافة اللوح مرفوعة شوي (فاتحة) قبل الفاصل: تحس الألواح بارزة مو مرسومة
+                #if !defined(_LOW)
                     float rim = smoothstep(0.065, 0.09, pl.z) * (1 - smoothstep(0.09, 0.17, pl.z));
                     rock *= 1 + rim * 0.22 * detail;
+                #endif
                     float coreW = max(0.012, fw);
                     float core = (1 - smoothstep(0.0, coreW, pl.z)) * (0.012 / coreW);       // جمر داخل الفاصل، نفس الطاقة بعيد
                     rock += float3(0.95, 0.32, 0.05) * seam * core * 0.6;
@@ -182,7 +190,12 @@ Shader "Game/Pitch"
                     float burnt = smoothstep(0.5, 0.85, noise(p * 0.18) * 0.7 + noise(p * 0.9) * 0.3);
                     float nearEdge = 1 - smoothstep(0.3, 4.5, edge);
                     c *= lerp(1, 0.6, burnt * _Scorch * 0.5 + nearEdge * _Scorch * 0.35);
+                #if defined(_LOW)
+                    // الجوال: الشقوق تنحسب بس قرب الجدار (الوسط ما يبين فيه شي أصلاً)
+                    float k = nearEdge > 0.02 ? cracks(p * 0.3 + noise(p * 0.7) * 0.6) : 1.0;
+                #else
                     float k = cracks(p * 0.3 + noise(p * 0.7) * 0.6);
+                #endif
                     float crackLine = 1 - smoothstep(0.01, 0.035 + nearEdge * 0.05, k);
                     float pulse = 0.65 + 0.35 * sin(_Time.y * 2.1 + noise(p * 0.3) * 6.28);
                     // الشقوق قوية عند الجدار بس، وتختفي تقريباً في نص الملعب (القراءة أولاً)
