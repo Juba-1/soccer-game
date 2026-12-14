@@ -152,15 +152,21 @@ Shader "Game/Pitch"
                     float3 pl = plates(q);
                     float tone = hash(pl.xy);
                     float3 rock = lerp(_RockB.rgb, _RockA.rgb, tone);
+                    // بعض الألواح أدفى (صخر محمّر من الحرارة): تنوع يكسر الرتابة
+                    float warm = smoothstep(0.82, 0.95, hash(pl.xy + 17.3));
+                    rock = lerp(rock, float3(0.36, 0.17, 0.1), warm * 0.55);
                     rock *= 0.88 + 0.22 * (noise(p * 2.3) * 0.6 + lerp(0.5, noise(p * 9.0), detail) * 0.4);   // خشونة السطح
                     rock *= lerp(0.985, 1.015, stripe);                                       // أثر خفيف جداً للخطوط الطويلة
                     // الفواصل: عرضها ما يقل عن بكسل ونص، فما تلمع ولا تتقطع بعيد
                     float fw = fwidth(pl.z) * 1.5;
                     float seam = 1 - smoothstep(0.02, max(0.07, 0.02 + fw), pl.z);
                     rock *= 1 - seam * 0.55;                                                  // فواصل غامقة بين الألواح
+                    // حافة اللوح مرفوعة شوي (فاتحة) قبل الفاصل: تحس الألواح بارزة مو مرسومة
+                    float rim = smoothstep(0.065, 0.09, pl.z) * (1 - smoothstep(0.09, 0.17, pl.z));
+                    rock *= 1 + rim * 0.22 * detail;
                     float coreW = max(0.012, fw);
                     float core = (1 - smoothstep(0.0, coreW, pl.z)) * (0.012 / coreW);       // جمر داخل الفاصل، نفس الطاقة بعيد
-                    rock += float3(0.9, 0.3, 0.05) * seam * core * 0.35;
+                    rock += float3(0.95, 0.32, 0.05) * seam * core * 0.6;
                     grass = rock;
                 }
                 float3 c = lerp(grass, _LineColor.rgb * _LineGlow, lineMask * 0.92);
