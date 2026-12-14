@@ -9,8 +9,10 @@ using Game.Simulation.AI;
 using Game.Simulation.Config;
 using Game.Simulation.Input;
 using Game.Simulation.State;
+using Game.Simulation.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 namespace Game.Presentation.Match
 {
@@ -24,13 +26,10 @@ namespace Game.Presentation.Match
         /// <summary>حماية من "دوامة الموت": لو الجهاز علّق، ما نحاول نلحق أكثر من هذا في إطار واحد.</summary>
         private const int MaxTicksPerFrame = 8;
         private const ulong DefaultSeed = 1;
-        /// <summary>مفتاح جديد مع كاميرا الأركيد (D-059)، عشان الاختيار القديم المحفوظ ما يغطي الافتراضي الجديد.</summary>
-        private const string CameraModePref = "camera.mode.v2";
-        private const string CameraShakePref = "camera.shake";
-        /// <summary>مستوى الكمبيوتر الافتراضي لين تجي قائمة الإعدادات.</summary>
-        private const CpuLevel DefaultCpuLevel = CpuLevel.Normal;
         private const int CpuControllerSlot = 1;
         private const int HumanControllerSlot = 0;
+        /// <summary>بعد صافرة النهاية: ثانيتين للشعار والاحتفال، بعدها تطلع قائمة النهاية.</summary>
+        private const float FullTimeMenuDelay = 2f;
 
         private MatchSimulation _simulation;
         private MatchState _previous;
@@ -38,84 +37,157 @@ namespace Game.Presentation.Match
         private CameraRig _camera;
         private DebugOverlay _overlay;
         private LocalInputReader _input;
+        private TouchControls _touch;
         private CpuController _cpu;
-        /// <summary>وضع العرض (?demo=1): الكمبيوتر يلعب الجهتين. للصور والمقاطع في CI، وللعرض على الشاشات.</summary>
+        /// <summary>الكمبيوتر يلعب الجهتين: خلف القائمة الرئيسية، أو بـ?demo=1 للصور في CI.</summary>
         private CpuController _demoCpu;
         private MatchHud _hud;
+        private GameMenu _menu;
         private VfxDirector _vfx;
         private OffscreenMarkers _markers;
         private double _accumulator;
         private double _tickDuration;
+        private float _fullTimeAt = -1f;
         /// <summary>معلومات المطور (إطارات، بصمة، الأزرار) مخفية، وتطلع بـF1.</summary>
         private bool _showDebug;
+
+        private bool InMenuScreen => GameSession.Current == GameSession.Mode.Menu;
+        private bool Paused => _menu.Current == GameMenu.Page.Pause || (_menu.Current == GameMenu.Page.Controls && !InMenuScreen);
 
         private void Awake()
         {
             QualitySettings.vSyncCount = 0;
-            Application.targetFrameRate = -1; // بدون سقف
+            Application.targetFrameRate = Application.isMobilePlatform ? 60 : -1; // الجوال: 60 عشان البطارية والحرارة
 
             var config = MatchConfig.CreateDefault();
-            _simulation = new MatchSimulation(config, DefaultSeed);
+            config.Rules.HalfDuration = Fixed.FromInt(GameSession.HalfSeconds);
+            ulong seed = DefaultSeed + (ulong)System.Environment.TickCount % 1000;
+            if (LaunchOptions.Demo) seed = DefaultSeed;   // الصور في CI نفس المباراة كل مرة
+            _simulation = new MatchSimulation(config, seed);
             _previous = _simulation.State.Clone();
             _tickDuration = 1.0 / config.TicksPerSecond;
 
-            var theme = ArenaTheme.For(LaunchOptions.Arena);
+            var theme = ArenaTheme.For(GameSession.Arena);
             _view = new MatchView(config, _simulation.State, theme);
             var cam = Camera.main;
             var post = cam.gameObject.AddComponent<ArenaPostFx>();
             post.SetTheme(theme);
-            int storedMode = LaunchOptions.CameraOverride ?? PlayerPrefs.GetInt(CameraModePref, (int)CameraMode.Arena);
-            _camera = new CameraRig(cam, config, CameraProfile.Sanitize(storedMode));
+            _camera = new CameraRig(cam, config, GameSession.CameraView);
+            _camera.ShakeStrength = GameSession.Shake ? 1f : 0f;
             cam.backgroundColor = theme.Background;
             _vfx = new VfxDirector(_view.Root, _view, _view.Kits, theme, post, config.Pitch.HalfLength.ToFloat());
             _markers = new OffscreenMarkers(_view.Kits);
-            if (LaunchOptions.Demo) _demoCpu = new CpuController(config, HumanControllerSlot, DefaultCpuLevel, DefaultSeed + 7);
-            _camera.ShakeStrength = Mathf.Clamp01(PlayerPrefs.GetFloat(CameraShakePref, 1f)); // قائمة الإعدادات تكتبه لاحقاً
             _overlay = new DebugOverlay();
             _input = new LocalInputReader();
-            _cpu = new CpuController(config, CpuControllerSlot, DefaultCpuLevel, DefaultSeed);
+            _touch = new TouchControls { ForceVisible = LaunchOptions.ForceTouch };
+            _cpu = new CpuController(config, CpuControllerSlot, GameSession.Difficulty, seed);
+            if (LaunchOptions.Demo || InMenuScreen) _demoCpu = new CpuController(config, HumanControllerSlot, CpuLevel.Hard, seed + 7);
             _hud = new MatchHud(_view.Kits);
+            _menu = new GameMenu(_view.Kits);
+            if (InMenuScreen) _menu.Open(GameMenu.Page.Main);
         }
 
         private void Update()
         {
-            _accumulator += Time.unscaledDeltaTime;
-            int ticks = 0;
-            while (_accumulator >= _tickDuration && ticks < MaxTicksPerFrame)
+            HandleMenu();
+            _touch.Poll();
+
+            if (!Paused)
             {
-                // المدخلات تنقرأ لكل خطوة، فما تضيع ضغطة بين الإطارات
-                var input = _input.Read();
-                for (int c = 0; c < FrameInput.MaxControllers; c++) input[c] = CameraRelativeInput.Rotate(input[c], _camera.YawDegrees);
-                if (!_input.SecondPlayerPresent) input[CpuControllerSlot] = _cpu.Decide(_simulation.State);
-                if (_demoCpu != null) input[HumanControllerSlot] = _demoCpu.Decide(_simulation.State);
-                _previous.CopyFrom(_simulation.State);
-                _simulation.Step(input);
-                _accumulator -= _tickDuration;
-                ticks++;
+                _accumulator += Time.unscaledDeltaTime;
+                int ticks = 0;
+                while (_accumulator >= _tickDuration && ticks < MaxTicksPerFrame)
+                {
+                    // المدخلات تنقرأ لكل خطوة، فما تضيع ضغطة بين الإطارات
+                    var input = _input.Read();
+                    input[HumanControllerSlot] = LocalInputReader.Combine(input[HumanControllerSlot], _touch.Read());
+                    for (int c = 0; c < FrameInput.MaxControllers; c++) input[c] = CameraRelativeInput.Rotate(input[c], _camera.YawDegrees);
+                    if (!_input.SecondPlayerPresent) input[CpuControllerSlot] = _cpu.Decide(_simulation.State);
+                    if (_demoCpu != null) input[HumanControllerSlot] = _demoCpu.Decide(_simulation.State);
+                    _previous.CopyFrom(_simulation.State);
+                    _simulation.Step(input);
+                    _accumulator -= _tickDuration;
+                    ticks++;
+                }
+                if (ticks == MaxTicksPerFrame) _accumulator = 0;
             }
-            if (ticks == MaxTicksPerFrame) _accumulator = 0;
+            Time.timeScale = Paused ? 0f : 1f;   // الجزيئات تتجمد مع الإيقاف
 
             float alpha = (float)(_accumulator / _tickDuration);
-            _view.Render(_previous, _simulation.State, alpha, Time.unscaledDeltaTime);
-            _vfx.Update(_simulation.State, Time.unscaledDeltaTime);
-            if (_input.CameraCyclePressed()) CycleCamera();
+            _view.Render(_previous, _simulation.State, alpha, Paused ? 0f : Time.unscaledDeltaTime);
+            if (!Paused) _vfx.Update(_simulation.State, Time.unscaledDeltaTime);
+            if (!_menu.IsOpen && _input.CameraCyclePressed()) CycleCamera();
             if (Keyboard.current != null && Keyboard.current.f1Key.wasPressedThisFrame) _showDebug = !_showDebug;
-            _camera.Update(_simulation.State, _view, Time.unscaledDeltaTime);
+            _camera.Update(_simulation.State, _view, Paused ? 0f : Time.unscaledDeltaTime);
             _overlay.CountFrame(Time.unscaledDeltaTime);
+        }
+
+        /// <summary>القوائم: فتح الإيقاف، قائمة النهاية، وتنفيذ أوامر القائمة.</summary>
+        private void HandleMenu()
+        {
+            bool inMatch = !InMenuScreen && !LaunchOptions.Demo;
+            if (inMatch && !_menu.IsOpen)
+            {
+                if (_input.PausePressed() || _touch.PausePressed) _menu.Open(GameMenu.Page.Pause);
+                if (_simulation.State.Phase == MatchPhase.FullTime)
+                {
+                    if (_fullTimeAt < 0f) _fullTimeAt = Time.unscaledTime;
+                    else if (Time.unscaledTime - _fullTimeAt > FullTimeMenuDelay) _menu.Open(GameMenu.Page.FullTime, _simulation.State.Score);
+                }
+            }
+            // خلف القائمة الرئيسية: مباراة العرض تبدأ من جديد لما تخلص
+            if (InMenuScreen && _simulation.State.Phase == MatchPhase.FullTime)
+            {
+                if (_fullTimeAt < 0f) _fullTimeAt = Time.unscaledTime;
+                else if (Time.unscaledTime - _fullTimeAt > 4f) Reload();
+            }
+            // الإعدادات اللي تتغير وسط المباراة تنطبق فوراً (الكاميرا والاهتزاز)
+            if (_menu.IsOpen && _camera.Mode != GameSession.CameraView) _camera.SetMode(GameSession.CameraView);
+            _camera.ShakeStrength = GameSession.Shake ? 1f : 0f;
+
+            switch (_menu.Update())
+            {
+                case GameMenu.Command.Play:
+                case GameMenu.Command.Restart:
+                    GameSession.Current = GameSession.Mode.Match;
+                    Reload();
+                    break;
+                case GameMenu.Command.Resume:
+                    _menu.Close();
+                    break;
+                case GameMenu.Command.MainMenu:
+                    GameSession.Current = GameSession.Mode.Menu;
+                    Reload();
+                    break;
+            }
+        }
+
+        private static void Reload()
+        {
+            GameSession.Save();
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
         private void CycleCamera()
         {
             var next = CameraProfile.Next(_camera.Mode);
             _camera.SetMode(next);
-            PlayerPrefs.SetInt(CameraModePref, (int)next);
-            _hud.ShowNotice($"Camera: {CameraProfile.For(next).Name}");
+            GameSession.CameraView = next;
+            _hud.ShowNotice($"Camera: {GameMenu.CameraName(next)}");
         }
 
         private void OnGUI()
         {
-            _markers.Draw(Camera.main, _simulation.State, _view);
-            _hud.Draw(_simulation.State, _simulation.Config, !_input.SecondPlayerPresent);
+            bool menuScreen = InMenuScreen && !LaunchOptions.Demo;
+            if (!menuScreen)
+            {
+                _markers.Draw(Camera.main, _simulation.State, _view);
+                _hud.TouchMode = _touch.Active;
+                _hud.Draw(_simulation.State, _simulation.Config, !_input.SecondPlayerPresent);
+                if (!_menu.IsOpen) _touch.Draw();
+            }
+            _menu.Draw();
             if (_showDebug) _overlay.Draw(_simulation.State, _simulation.Config.TicksPerSecond);
         }
     }

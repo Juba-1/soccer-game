@@ -187,7 +187,7 @@ namespace Game.Presentation.View.Art
             main.gravityModifier = -0.15f;
             var emission = ps.emission;
             emission.enabled = true;
-            emission.rateOverTime = 14f;
+            emission.rateOverTime = Game.Presentation.Match.DeviceTier.Scale(14f, 0.5f);
             var shape = ps.shape;
             shape.enabled = true;
             shape.shapeType = ParticleSystemShapeType.Sphere;
@@ -204,7 +204,7 @@ namespace Game.Presentation.View.Art
         /// <summary>جمر يطير فوق الملعب كله ببطء (جو، مو تشويش: صغير وخفيف).</summary>
         private void BuildEmbers(float hl, float hw)
         {
-            var ps = ParticleKit.Create(_root, "Embers", ParticleKit.MakeMaterial(ParticleShape.Soft, true, 2.6f, 0.4f), 600);
+            var ps = ParticleKit.Create(_root, "Embers", ParticleKit.MakeMaterial(ParticleShape.Soft, true, 2.6f, 0.4f), Game.Presentation.Match.DeviceTier.Low ? 220 : 600);
             ps.transform.position = new Vector3(0f, 1f, 0f);
             var main = ps.main;
             main.startLifetime = new ParticleSystem.MinMaxCurve(5f, 9f);
@@ -215,7 +215,7 @@ namespace Game.Presentation.View.Art
             main.prewarm = true;
             var emission = ps.emission;
             emission.enabled = true;
-            emission.rateOverTime = 70f;
+            emission.rateOverTime = Game.Presentation.Match.DeviceTier.Scale(70f);
             var shape = ps.shape;
             shape.enabled = true;
             shape.shapeType = ParticleSystemShapeType.Box;

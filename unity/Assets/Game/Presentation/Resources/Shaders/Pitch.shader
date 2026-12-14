@@ -13,6 +13,9 @@ Shader "Game/Pitch"
         _Scorch ("Scorch (fire arena): burnt patches + ember cracks near the edges", Range(0, 1)) = 0
         _EmberColor ("Ember cracks", Color) = (1, 0.35, 0.05, 1)
         _LineGlow ("Line emission", Range(1, 4)) = 1
+        _Rock ("Volcanic rock ground instead of grass (fire arena)", Range(0, 1)) = 0
+        _RockA ("Rock A", Color) = (0.16, 0.13, 0.13, 1)
+        _RockB ("Rock B", Color) = (0.11, 0.09, 0.1, 1)
     }
     SubShader
     {
@@ -24,9 +27,9 @@ Shader "Game/Pitch"
             #pragma fragment frag
             #include "UnityCG.cginc"
 
-            fixed4 _GrassA, _GrassB, _LineColor, _EmberColor;
+            fixed4 _GrassA, _GrassB, _LineColor, _EmberColor, _RockA, _RockB;
             float4 _Half, _Box, _Circle;
-            half _Scorch, _LineGlow;
+            half _Scorch, _LineGlow, _Rock;
 
             struct appdata { float4 vertex : POSITION; };
             struct v2f { float4 pos : SV_POSITION; float3 w : TEXCOORD0; };
@@ -60,6 +63,22 @@ Shader "Game/Pitch"
                         if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d;
                     }
                 return d2 - d1;
+            }
+
+            // ألواح صخر (Voronoi): xy = هوية اللوح (لونه)، z = المسافة لحافته
+            float3 plates(float2 p)
+            {
+                float2 i = floor(p), f = frac(p);
+                float d1 = 8, d2 = 8; float2 id = 0;
+                for (int y = -1; y <= 1; y++)
+                    for (int x = -1; x <= 1; x++)
+                    {
+                        float2 g = float2(x, y);
+                        float2 o = float2(hash(i + g), hash(i + g + 17.3)) * 0.85 + 0.075;
+                        float d = length(g + o - f);
+                        if (d < d1) { d2 = d1; d1 = d; id = i + g; } else if (d < d2) d2 = d;
+                    }
+                return float3(id, d2 - d1);
             }
 
             // مسافة لقطعة مستقيمة
@@ -109,6 +128,20 @@ Shader "Game/Pitch"
                 }
                 float aa = fwidth(d) * 1.2 + 1e-4;
                 float lineMask = 1 - smoothstep(lw - aa, lw + aa, d);
+                // ملعب النار: ألواح بازلت مكسرة بدل العشب. خطوط القص تبقى خفيفة عشان العين تحس بالحركة
+                if (_Rock > 0)
+                {
+                    float2 q = p * 0.42 + float2(noise(p * 0.35), noise(p * 0.35 + 9.1)) * 0.5;
+                    float3 pl = plates(q);
+                    float tone = hash(pl.xy);
+                    float3 rock = lerp(_RockB.rgb, _RockA.rgb, tone);
+                    rock *= 0.88 + 0.22 * (noise(p * 2.3) * 0.6 + noise(p * 9.0) * 0.4);   // خشونة السطح
+                    rock *= lerp(0.94, 1.04, stripe);                                         // أثر الخطوط الطويلة
+                    float seam = 1 - smoothstep(0.02, 0.07, pl.z);
+                    rock *= 1 - seam * 0.55;                                                  // فواصل غامقة بين الألواح
+                    rock += float3(0.9, 0.3, 0.05) * seam * (1 - smoothstep(0.0, 0.012, pl.z)) * 0.35;  // جمر خفيف داخل الفواصل
+                    grass = lerp(grass, rock, _Rock);
+                }
                 float3 c = lerp(grass, _LineColor.rgb * _LineGlow, lineMask * 0.92);
 
                 // ظل خفيف قرب الجدران (عمق)

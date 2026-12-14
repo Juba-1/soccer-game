@@ -169,6 +169,9 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           cd tools/preview && npm install --no-audit --no-fund && cd ../..
           GAME_DIR=$(dirname "$(find webgl -name index.html | head -1)")
+          # الجوال: دقة رسم أخف (شاشات الجوال 3x تخلي الرسم ثقيل بدون فرق يبين)
+          sed -i 's#// config.devicePixelRatio = 1;#config.devicePixelRatio = Math.min(window.devicePixelRatio, 1.5);#' "$GAME_DIR/index.html"
+          grep -q "config.devicePixelRatio = Math.min" "$GAME_DIR/index.html" || echo "::warning::mobile DPR line not found in index.html"
           python3 -m http.server 8080 --directory "$GAME_DIR" >/dev/null 2>&1 &
           sleep 2
           node tools/preview/capture.mjs http://localhost:8080/index.html shots

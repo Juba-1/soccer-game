@@ -6,9 +6,13 @@ namespace Game.Presentation.View.Art
     /// هوية فريق في العرض: الاسم والاختصار وألوان الطقم وأشكال اللاعبين. عرض فقط، ما يأثر على اللعب.
     /// فريقين النموذج الأولي أصليين (ما فيه أي اسم أو شعار من لعبة ثانية، CLAUDE.md).
     /// </summary>
+    /// <summary>عنصر الفريق: يحدد شكل مؤثراته (تسديدة، ضربة، هدف) وملعبه (docs/stadiums.md).</summary>
+    public enum TeamElement : byte { Fire = 0, Wind = 1 }
+
     public sealed class TeamKit
     {
         public string Name;
+        public TeamElement Element;
         public string Short;
         public Color Primary;
         public Color Secondary;
@@ -52,7 +56,7 @@ namespace Game.Presentation.View.Art
         /// <summary>الصقور: أزرق ملكي، شورت أبيض. الحارس: فيروزي.</summary>
         public static readonly TeamKit Falcons = new TeamKit
         {
-            Name = "DESERT FALCONS", Short = "FAL",
+            Name = "DESERT FALCONS", Short = "FAL", Element = TeamElement.Wind,
             Primary = C(0x1E5BD8), Secondary = Color.white,
             Shirt = C(0x1E5BD8), Shorts = C(0xF4F6FA), Socks = C(0x1E5BD8), Trim = C(0xF4F6FA), Boots = C(0x15161A),
             KeeperShirt = C(0x16C2B0), KeeperShorts = C(0x10313A), KeeperSocks = C(0x16C2B0),
@@ -72,7 +76,7 @@ namespace Game.Presentation.View.Art
         /// <summary>البراكين: أحمر ناري، شورت أسود. الحارس: أصفر.</summary>
         public static readonly TeamKit Volcanoes = new TeamKit
         {
-            Name = "RED VOLCANOES", Short = "VOL",
+            Name = "RED VOLCANOES", Short = "VOL", Element = TeamElement.Fire,
             Primary = C(0xE0321E), Secondary = C(0x16161C),
             Shirt = C(0xE0321E), Shorts = C(0x16161C), Socks = C(0xE0321E), Trim = C(0xFFB21A), Boots = C(0xF1F1F1),
             KeeperShirt = C(0xFFC21A), KeeperShorts = C(0x16161C), KeeperSocks = C(0xFFC21A),

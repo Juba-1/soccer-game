@@ -56,9 +56,12 @@ namespace Game.Presentation.View.Fx
             _material.SetVector("_Flash", new Vector4(_flashColor.r, _flashColor.g, _flashColor.b, _flash * 0.55f));
 
             // سلسلة التوهج: استخلاص الساطع بنص الدقة، تصغير لين 5 مستويات، ثم تكبير وجمع
-            int w = source.width / 2, h = source.height / 2;
+            // الجوال: يبدأ بربع الدقة و3 مستويات بس (نفس الشكل تقريباً، أخف بكثير)
+            bool low = Game.Presentation.Match.DeviceTier.Low;
+            int div = low ? 4 : 2, maxLevels = low ? 3 : Iterations;
+            int w = source.width / div, h = source.height / div;
             int levels = 0;
-            for (int i = 0; i < Iterations; i++)
+            for (int i = 0; i < maxLevels; i++)
             {
                 if (w < 4 || h < 4) break;
                 _chain[i] = RenderTexture.GetTemporary(w, h, 0, _format);

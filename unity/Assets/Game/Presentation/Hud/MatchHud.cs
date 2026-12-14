@@ -35,6 +35,12 @@ namespace Game.Presentation.Hud
         private float _noticeUntil;
         private float _bannerStart;
         private string _lastBanner;
+        private MatchPhase _lastPhase;
+        private float _wipeStart = -10f;
+        private const float WipeSeconds = 0.45f;
+
+        /// <summary>أزرار اللمس ظاهرة: نخفي تلميحات الكيبورد.</summary>
+        public bool TouchMode { get; set; }
 
         public MatchHud(TeamKit[] kits) { _kits = kits; }
 
@@ -60,9 +66,27 @@ namespace Game.Presentation.Hud
             DrawMeters(state, config, w);
             DrawBanner(state, w);
             if (_notice != null && Time.unscaledTime < _noticeUntil) DrawPillText(new Rect(w * 0.5f - 170f, 196f, 340f, 40f), _notice, 22, Color.white);
-            Label(new Rect(24f, 1080f - 44f, 400f, 24f), "F1  CONTROLS     C  CAMERA", 15, new Color(1f, 1f, 1f, 0.55f), TextAnchor.MiddleLeft);
+            if (!TouchMode) Label(new Rect(24f, 1080f - 44f, 400f, 24f), "ESC  PAUSE     C  CAMERA", 15, new Color(1f, 1f, 1f, 0.55f), TextAnchor.MiddleLeft);
+            DrawResetWipe(state, w);
 
             GUI.matrix = old;
+        }
+
+        /// <summary>
+        /// إعادة نظيفة: لحظة رجوع اللاعبين لمراكزهم بعد الهدف أو بين الأشواط، الشاشة تغمق وترجع بسرعة
+        /// فما يبين القفز. عرض فقط (وقت حقيقي)، ما يلمس المحاكاة.
+        /// </summary>
+        private void DrawResetWipe(MatchState state, float w)
+        {
+            if (Event.current.type == EventType.Repaint)
+            {
+                if (state.Phase == MatchPhase.Kickoff && _lastPhase != MatchPhase.Kickoff && state.Tick > 1) _wipeStart = Time.unscaledTime;
+                _lastPhase = state.Phase;
+            }
+            float t = (Time.unscaledTime - _wipeStart) / WipeSeconds;
+            if (t < 0f || t >= 1f) return;
+            float a = 0.9f * (1f - t * t);
+            Box(new Rect(0f, 0f, w, 1080f), new Color(0.02f, 0.02f, 0.04f, a));
         }
 
         // ---------- لوحة النتيجة ----------

@@ -55,9 +55,10 @@ namespace Game.Presentation.View.Art
             var pitchMat = ArtMaterials.Create(ArtMaterials.Pitch, Color.white);
             if (fire)
             {
-                // عشب بركاني غامق (الشخصيات تبان فاتحة عليه)، خطوط دافية تلمع، وجمر في الأطراف بس
-                pitchMat.SetColor("_GrassA", new Color(0.15f, 0.33f, 0.13f));
-                pitchMat.SetColor("_GrassB", new Color(0.12f, 0.28f, 0.11f));
+                // أرض صخر بركاني (ألواح بازلت مكسرة) بدل العشب: الشخصيات تبان فاتحة عليها، والخطوط دافية تلمع، والجمر في الأطراف بس
+                pitchMat.SetFloat("_Rock", 1f);
+                pitchMat.SetColor("_RockA", new Color(0.2f, 0.16f, 0.15f));
+                pitchMat.SetColor("_RockB", new Color(0.12f, 0.1f, 0.1f));
                 pitchMat.SetColor("_LineColor", new Color(1f, 0.9f, 0.75f));
                 pitchMat.SetFloat("_LineGlow", 1.12f);
                 pitchMat.SetFloat("_Scorch", 1f);

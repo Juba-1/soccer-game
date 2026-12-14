@@ -5,15 +5,30 @@ using UnityEngine;
 namespace Game.Presentation.Match
 {
     /// <summary>
-    /// خيارات التشغيل من رابط نسخة الويب (?arena=fire&amp;demo=1&amp;cam=arena) أو من سطر الأوامر (-arena fire).
-    /// لين تجي قائمة الإعدادات: تختار الملعب والكاميرا، ووضع العرض (الكمبيوتر يلعب الجهتين) للصور في CI.
+    /// خيارات التشغيل من رابط نسخة الويب (?arena=fire&amp;demo=1&amp;cam=arena&amp;play=1&amp;touch=1) أو من سطر الأوامر (-arena fire).
+    /// تتجاوز إعدادات القائمة (GameSession). للصور في CI وللتجربة السريعة.
     /// </summary>
     public static class LaunchOptions
     {
-        /// <summary>الملعب. الافتراضي في النموذج: ملعب النار (أول ملعب بطابع فريق، D-060).</summary>
-        public static ArenaKind Arena => Get("arena") == "classic" ? ArenaKind.Classic : ArenaKind.Fire;
+        /// <summary>ملعب محدد من الرابط يتجاوز الإعدادات، أو null.</summary>
+        public static ArenaKind? ArenaOverride => Get("arena") switch
+        {
+            "classic" => ArenaKind.Classic,
+            "fire" => ArenaKind.Fire,
+            _ => (ArenaKind?)null,
+        };
 
+        /// <summary>وضع العرض: الكمبيوتر يلعب الجهتين، بدون قائمة (للصور في CI).</summary>
         public static bool Demo => Get("demo") == "1";
+
+        /// <summary>يدخل المباراة مباشرة بدون القائمة.</summary>
+        public static bool Play => Get("play") == "1";
+
+        /// <summary>يجبر أزرار اللمس تطلع (للتجربة على الكمبيوتر).</summary>
+        public static bool ForceTouch => Get("touch") == "1";
+
+        /// <summary>يجبر نسخة المؤثرات الخفيفة (مثل الجوال).</summary>
+        public static bool Low => Get("low") == "1";
 
         /// <summary>وضع كاميرا محدد يتجاوز المحفوظ، أو null.</summary>
         public static int? CameraOverride => Get("cam") switch
