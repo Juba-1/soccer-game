@@ -1,33 +1,5 @@
-# Unity
-unity/[Ll]ibrary/
-unity/[Tt]emp/
-unity/[Oo]bj/
-unity/[Bb]uild/
-unity/[Bb]uilds/
-unity/[Ll]ogs/
-unity/[Uu]ser[Ss]ettings/
-unity/[Mm]emoryCaptures/
-unity/[Rr]ecordings/
-unity/*.csproj
-unity/*.sln
-unity/*.slnx
-unity/.vs/
-unity/.vscode/
-unity/.idea/
-unity/*.pidb
-unity/*.booproj
-unity/*.svd
-unity/*.pdb
-unity/*.mdb
-unity/*.opendb
-unity/*.VC.db
-unity/crashlytics-build.properties
-# Research by-products (regenerable from videos)
-research/frames/**
-!research/frames/.gitkeep
-# OS
-.DS_Store
-Thumbs.db
-# Python
-__pycache__/
-*.pyc
+/source-copy/
+/trial-editmode/
+/artifacts/
+/build/
+/CodeCoverage/

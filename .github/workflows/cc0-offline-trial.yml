@@ -1,10 +1,119 @@
-name: Disabled offline trial staging
-on:
-  workflow_dispatch:
-permissions: {}
+name: Round 3 CC0 offline trial
+'on':
+  push:
+    branches:
+    - lab-public/cc0-offline-a9a657c2
+permissions:
+  contents: read
+concurrency:
+  group: lab-public-cc0-offline-sealed
+  cancel-in-progress: false
+env:
+  SOURCE_ARCHIVE_SHA: 702011f703f3ae5d4c5574d6318ae200d31f6813d91a2e6b10e48ce501b29335
+  SOURCE_ARCHIVE_BYTES: '10010921'
+  SOURCE_PART_COUNT: '20'
+  SOURCE_RECEIPT_SHA: a3e114ace661c733ef3e24be934808ac1a16ea307b45a405c8c7cae664df0ab3
+  VALIDATOR_SHA: 9383d1660bd7c15a27312d28638cd4279ba21dbffa1a15d442cdad10f9858303
+  EXPECTED_BEFORE: fe8ea21922b3f517cd300807625ccdcb8008fd30
+  GIT_LFS_SKIP_SMUDGE: '1'
 jobs:
-  disabled:
-    if: ${{ false }}
+  build-cc0:
+    name: CC0 WebGL build
+    if: ${{ github.repository_id == '1477553143' && github.repository == 'Juba-1/soccer-game' && github.event.repository.private == false && github.event.before == 'fe8ea21922b3f517cd300807625ccdcb8008fd30' && !github.event.created && !github.event.forced && github.run_attempt == '1' }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
-      - run: exit 1
+    - name: Verify exact first isolated push while repository is public
+      env:
+        PRIVATE: ${{ github.event.repository.private }}
+        RUNNER_KIND: ${{ runner.environment }}
+        PUSH_BEFORE: ${{ github.event.before }}
+      shell: bash
+      run: |-
+        set -euo pipefail
+        [[ "$GITHUB_REF" == "refs/heads/lab-public/cc0-offline-a9a657c2" && "$GITHUB_EVENT_NAME" == push ]]
+        [[ "$GITHUB_REPOSITORY_ID" == 1477553143 && "$GITHUB_RUN_ATTEMPT" == 1 && "$PRIVATE" == false && "$RUNNER_KIND" == github-hosted ]]
+        [[ "$PUSH_BEFORE" == "$EXPECTED_BEFORE" ]]
+        curl -fsS --max-time 15 --proto '=https' https://api.github.com/repos/Juba-1/soccer-game | python3 -c 'import json,sys; p=json.load(sys.stdin); assert p["id"]==1477553143 and p["private"] is False and p["visibility"]=="public", "Repository no longer publicly eligible"'
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.sha }}
+        fetch-depth: 2
+        lfs: false
+        submodules: false
+        persist-credentials: false
+    - name: Validate sanitized compressed input and isolate Unity imports
+      env:
+        RUNNER_KIND: ${{ runner.environment }}
+      shell: bash
+      run: |-
+        set -euo pipefail
+        printf '%s  ci/verify_build.py\n' "$VALIDATOR_SHA" | sha256sum --check --strict
+        python3 -B ci/verify_build.py unpack "$SOURCE_ARCHIVE_SHA" "$SOURCE_PART_COUNT" "$SOURCE_ARCHIVE_BYTES"
+        [[ "$RUNNER_KIND" == github-hosted && "$RUNNER_OS" == Linux && "$GITHUB_ACTIONS" == true ]]
+        if [ "$(df --output=avail -k . | tail -1)" -lt 21000000 ]; then
+          sudo rm -rf -- /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+        fi
+        df -h .
+        test ! -e trial-editmode
+        test ! -e build
+        mkdir trial-editmode
+        cp -a source-copy/unity trial-editmode/unity
+    - name: Check already-authorized Unity configuration without printing it
+      env:
+        UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      shell: bash
+      run: |-
+        set +x
+        set -eu
+        [[ -n "$UNITY_LICENSE" && -n "$UNITY_EMAIL" && -n "$UNITY_PASSWORD" ]] || { echo 'Approved Unity configuration unavailable.'; exit 1; }
+    - uses: game-ci/unity-test-runner@bc6f9fd0366fedf9f18b938c5e7a8e9d9714269a
+      env:
+        UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      with:
+        projectPath: trial-editmode/unity
+        unityVersion: 6000.7.0f1
+        testMode: editmode
+        coverageEnabled: false
+        cliVersion: v0.1.65
+        customImage: unityci/editor@sha256:33625c3bc551e4d5c65ef4c6f449ffb839fb1a6da8c8557e1a136abbf521191e
+        githubToken: ''
+        customParameters: -testFilter "Game[.]Tests[.]Animation[.](Cc0OfflineVariantTests[.]AllEightActualMatchSlotsHaveVisibleSkinsAndCorrectImportedAssets|MatchRosterV2Tests[.]RealResourcesAreOnMatchSlots_AndTheirLegsAndHipsActuallyMove)"
+    - name: Require six specific passing Unity cases
+      shell: bash
+      run: |-
+        set -euo pipefail
+        python3 -B ci/verify_build.py tests artifacts/editmode-results.xml
+        curl -fsS --max-time 15 --proto '=https' https://api.github.com/repos/Juba-1/soccer-game | python3 -c 'import json,sys; p=json.load(sys.stdin); assert p["id"]==1477553143 and p["private"] is False and p["visibility"]=="public", "Repository no longer publicly eligible"'
+    - uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+      env:
+        UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      with:
+        projectPath: source-copy/unity
+        unityVersion: 6000.7.0f1
+        targetPlatform: WebGL
+        cliVersion: v0.1.65
+        customImage: unityci/editor@sha256:33625c3bc551e4d5c65ef4c6f449ffb839fb1a6da8c8557e1a136abbf521191e
+        buildMethod: Game.Editor.BuildScript.Build
+        buildName: round3-cc0-offline-trial
+    - name: Validate actual Unity player and cap bytes before private upload
+      shell: bash
+      run: |-
+        set -euo pipefail
+        curl -fsS --max-time 15 --proto '=https' https://api.github.com/repos/Juba-1/soccer-game | python3 -c 'import json,sys; p=json.load(sys.stdin); assert p["id"]==1477553143 and p["private"] is False and p["visibility"]=="public", "Repository no longer publicly eligible"'
+        python3 -B ci/verify_build.py package "$RUNNER_TEMP/round3-cc0-offline-trial.zip" artifacts/editmode-results.xml "$SOURCE_ARCHIVE_SHA" "$GITHUB_SHA"
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: round3-cc0-offline-trial
+        path: ${{ runner.temp }}/round3-cc0-offline-trial.zip
+        if-no-files-found: error
+        retention-days: 1
+        overwrite: false
+        include-hidden-files: false
+        compression-level: 0
