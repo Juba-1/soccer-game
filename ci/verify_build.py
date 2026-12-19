@@ -52,7 +52,7 @@ def git_at(root,*argv):
 import os, tarfile, tempfile
 
 BRANCH = "lab-public/cc0-offline-a9a657c2"
-STUB = "fe8ea21922b3f517cd300807625ccdcb8008fd30"
+STUB = "50e04b09f8009c37ee8c6d666ea1c1cff20fa7b5"
 WORKFLOW_NAME = ".github/workflows/cc0-offline-trial.yml"
 CHUNK = 512 * 1024
 ALLOW_REMOTE = {".gitignore", WORKFLOW_NAME, "ci/verify_build.py"}

@@ -13,13 +13,13 @@ env:
   SOURCE_ARCHIVE_BYTES: '10010921'
   SOURCE_PART_COUNT: '20'
   SOURCE_RECEIPT_SHA: a3e114ace661c733ef3e24be934808ac1a16ea307b45a405c8c7cae664df0ab3
-  VALIDATOR_SHA: 9383d1660bd7c15a27312d28638cd4279ba21dbffa1a15d442cdad10f9858303
-  EXPECTED_BEFORE: fe8ea21922b3f517cd300807625ccdcb8008fd30
+  VALIDATOR_SHA: 1541fb2f7efe09c5c13826a0d36fc97b7bfe41334d0dadd6d47d8b5ab1027cb0
+  EXPECTED_BEFORE: 50e04b09f8009c37ee8c6d666ea1c1cff20fa7b5
   GIT_LFS_SKIP_SMUDGE: '1'
 jobs:
   build-cc0:
     name: CC0 WebGL build
-    if: ${{ github.repository_id == '1477553143' && github.repository == 'Juba-1/soccer-game' && github.event.repository.private == false && github.event.before == 'fe8ea21922b3f517cd300807625ccdcb8008fd30' && !github.event.created && !github.event.forced && github.run_attempt == '1' }}
+    if: ${{ github.repository_id == '1477553143' && github.repository == 'Juba-1/soccer-game' && github.event.repository.private == false && github.event.before == '50e04b09f8009c37ee8c6d666ea1c1cff20fa7b5' && !github.event.created && !github.event.forced && github.run_attempt == '1' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -78,7 +78,6 @@ jobs:
         projectPath: trial-editmode/unity
         unityVersion: 6000.7.0f1
         testMode: editmode
-        coverageEnabled: false
         cliVersion: v0.1.65
         customImage: unityci/editor@sha256:33625c3bc551e4d5c65ef4c6f449ffb839fb1a6da8c8557e1a136abbf521191e
         githubToken: ''
