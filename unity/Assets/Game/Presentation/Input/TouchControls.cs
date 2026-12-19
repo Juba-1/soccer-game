@@ -13,12 +13,12 @@ namespace Game.Presentation.Input
     /// </summary>
     public sealed class TouchControls
     {
-        private const float StickRadius = 120f;
+        private const float StickRadius = 103f;
         private const float StickZone = 0.42f;   // نسبة عرض الشاشة من اليسار
 
         /// <summary>
         /// زر لمس له اسمين حسب الموقف، مثل ألعاب الكورة: نفس الزر يسوي شي ثاني لما الكرة معك ولما تدافع
-        /// (المحاكاة نفسها تفرق، الأسماء بس تتغير). كذا 5 أزرار تكفي بدل ما نملأ الشاشة.
+        /// المحاكاة نفسها تفرق بين الحالتين. كل زر يرسل نفس الأمر الموجود في يد اللعب.
         /// </summary>
         private struct Button
         {
@@ -36,11 +36,12 @@ namespace Game.Presentation.Input
         // الأزرار حسب منطق المحاكاة: Shoot بدون كرة = ضربة، Deke بدون كرة = زحلقة، Pass بدون كرة = تبديل اللاعب
         private static readonly Button[] Buttons =
         {
-            new Button { Bit = InputButtons.Shoot, Attack = "SHOOT", Defend = "TACKLE", AttackColor = Fire, DefendColor = Red, Center = new Vector2(190f, 200f), Size = 168f },
-            new Button { Bit = InputButtons.Pass, Attack = "PASS", Defend = "SWITCH", AttackColor = Green, DefendColor = Teal, Center = new Vector2(390f, 120f), Size = 138f },
-            new Button { Bit = InputButtons.Deke, Attack = "JUMP", Defend = "SLIDE", AttackColor = Gold, DefendColor = new Color(1f, 0.55f, 0.15f), Center = new Vector2(200f, 400f), Size = 124f },
-            new Button { Bit = InputButtons.Turbo, Attack = "TURBO", Defend = "TURBO", AttackColor = Blue, DefendColor = Blue, Center = new Vector2(570f, 110f), Size = 116f },
-            new Button { Bit = InputButtons.Power, Attack = "POWER", Defend = "POWER", AttackColor = Purple, DefendColor = Purple, Center = new Vector2(400f, 330f), Size = 104f },
+            new Button { Bit = InputButtons.Shoot, Attack = "SHOOT", Defend = "HIT", AttackColor = Fire, DefendColor = Red, Center = new Vector2(140f, 162f), Size = 164f },
+            new Button { Bit = InputButtons.Pass, Attack = "PASS", Defend = "SWITCH", AttackColor = Green, DefendColor = Teal, Center = new Vector2(317f, 111f), Size = 146f },
+            new Button { Bit = InputButtons.Deke, Attack = "JUMP", Defend = "SLIDE", AttackColor = Gold, DefendColor = new Color(1f, 0.55f, 0.15f), Center = new Vector2(135f, 350f), Size = 132f },
+            new Button { Bit = InputButtons.Protect, Attack = "GUARD", Defend = "DODGE", AttackColor = Teal, DefendColor = Gold, Center = new Vector2(306f, 294f), Size = 128f },
+            new Button { Bit = InputButtons.Turbo, Attack = "TURBO", Defend = "TURBO", AttackColor = Blue, DefendColor = Blue, Center = new Vector2(493f, 115f), Size = 136f },
+            new Button { Bit = InputButtons.Power, Attack = "POWER", Defend = "POWER", AttackColor = Purple, DefendColor = Purple, Center = new Vector2(474f, 285f), Size = 124f },
         };
 
         /// <summary>الكرة مع لاعبي (MatchRunner يحدثها كل إطار). تغير أسماء الأزرار وألوانها.</summary>
@@ -56,10 +57,12 @@ namespace Game.Presentation.Input
         private bool _seenTouch;
         private int _stickTouch = -1;
         private Vector2 _stickOrigin, _stickNow;
-        private InputButtons _held;
+        private InputButtons _held, _pending;
         private Vector2 _move;
-        private bool _pauseDown, _pausePressed;
-        private const float PauseSize = 120f;
+        private bool _pauseDown, _pausePressed, _cameraDown;
+        public bool CameraPressed { get; private set; }
+        private const float PauseSize = 98f;
+        private Rect CameraRect => new Rect(_ui.Safe.xMax - PauseSize - 28f, _ui.Safe.y + 24f, PauseSize, PauseSize);
 
         /// <summary>زر الإيقاف فوق يسار، داخل المنطقة الآمنة (بعيد عن النتوء).</summary>
         private Rect PauseRect
@@ -72,7 +75,7 @@ namespace Game.Presentation.Input
         }
 
         /// <summary>الجوال: الأزرار أقرب لبعض شوي، عشان الإبهام يوصلها كلها.</summary>
-        private static float Cluster => DeviceTier.Low ? 0.85f : 1f;
+        private static float Cluster => DeviceTier.Low ? 0.9f : 1f;
 
         /// <summary>زر الإيقاف (فوق يسار) انضغط هذا الإطار.</summary>
         public bool PausePressed => _pausePressed;
@@ -88,10 +91,10 @@ namespace Game.Presentation.Input
         /// </summary>
         public void Reset()
         {
-            _held = InputButtons.None;
+            _held = _pending = InputButtons.None;
             _move = Vector2.zero;
             _stickTouch = -1;
-            _pausePressed = false;
+            _pauseDown = _pausePressed = _cameraDown = CameraPressed = false;
             _blockUntilRelease = true;
         }
 
@@ -102,10 +105,10 @@ namespace Game.Presentation.Input
         {
             _held = InputButtons.None;
             _move = Vector2.zero;
-            bool pauseNow = false;
+            bool pauseNow = false, cameraNow = false;
             var ts = Touchscreen.current;
-            _pausePressed = false;
-            if (ts == null) { _stickTouch = -1; return; }
+            _pausePressed = CameraPressed = false;
+            if (ts == null) { Reset(); _blockUntilRelease = false; return; }
             float scale = _ui.Scale;
             float width = _ui.Width;
             bool stickAlive = false;
@@ -117,10 +120,11 @@ namespace Game.Presentation.Input
                 _blockUntilRelease = false;
             }
             var pauseRect = PauseRect;
+            var cameraRect = CameraRect;
             _safe = _ui.Safe;
             foreach (var t in ts.touches)
             {
-                if (!t.press.isPressed) continue;
+                if (!t.press.isPressed && !t.press.wasPressedThisFrame) continue;
                 _seenTouch = true;
                 int id = t.touchId.ReadValue();
                 Vector2 px = t.position.ReadValue();
@@ -131,15 +135,27 @@ namespace Game.Presentation.Input
                     _stickNow = p;
                     continue;
                 }
+                if (cameraRect.Contains(p)) { cameraNow = true; continue; }
                 if (pauseRect.Contains(p)) { pauseNow = true; continue; }
-                bool onButton = false;
+                // Only the nearest target can claim this finger. Independent fingers can combine actions.
+                InputButtons nearest = InputButtons.None;
+                float best = float.PositiveInfinity;
                 foreach (var b in Buttons)
                 {
                     var c = ButtonCenter(b, width);
                     float reach = b.Size * Cluster * 0.62f;
-                    if ((p - c).sqrMagnitude <= reach * reach) { _held |= b.Bit; onButton = true; }
+                    float distance = (p - c).sqrMagnitude;
+                    if (distance > reach * reach || distance >= best) continue;
+                    nearest = b.Bit;
+                    best = distance;
                 }
-                if (!onButton && _stickTouch < 0 && p.x < width * StickZone)
+                if (nearest != InputButtons.None)
+                {
+                    _held |= nearest;
+                    if (t.press.wasPressedThisFrame) _pending |= nearest;
+                    continue;
+                }
+                if (_stickTouch < 0 && p.x < width * StickZone)
                 {
                     _stickTouch = id;
                     _stickOrigin = p;
@@ -150,6 +166,8 @@ namespace Game.Presentation.Input
             if (!stickAlive) _stickTouch = -1;
             _pausePressed = pauseNow && !_pauseDown && Active;
             _pauseDown = pauseNow;
+            CameraPressed = cameraNow && !_cameraDown && Active;
+            _cameraDown = cameraNow;
             if (_stickTouch >= 0)
             {
                 Vector2 d = (_stickNow - _stickOrigin) / StickRadius;
@@ -163,7 +181,10 @@ namespace Game.Presentation.Input
             if (!Active) return PlayerInput.Neutral;
             sbyte x = (sbyte)Mathf.RoundToInt(_move.x * PlayerInput.AxisMax);
             sbyte y = (sbyte)Mathf.RoundToInt(_move.y * PlayerInput.AxisMax);
-            return new PlayerInput(x, y, 0, 0, _held);
+            // Preserve taps on a display frame that had no simulation tick.
+            var buttons = _held | _pending;
+            _pending = InputButtons.None;
+            return new PlayerInput(x, y, 0, 0, buttons);
         }
 
         public void Draw()
@@ -173,15 +194,15 @@ namespace Game.Presentation.Input
             float w = _ui.Width;
             _safe = _ui.Safe;
             // العصا: قاعدة باهتة مكان البداية، ومقبض يتبع الإصبع
-            if (_stickTouch >= 0)
+            if (!GameSession.Spectating && _stickTouch >= 0)
             {
                 _ui.Circle(new Rect(_stickOrigin.x - StickRadius, _stickOrigin.y - StickRadius, StickRadius * 2f, StickRadius * 2f), new Color(1f, 1f, 1f, 0.12f));
                 Vector2 knob = _stickOrigin + Vector2.ClampMagnitude(_stickNow - _stickOrigin, StickRadius);
                 _ui.Circle(new Rect(knob.x - 54f, knob.y - 54f, 108f, 108f), new Color(1f, 1f, 1f, 0.45f));
             }
-            else
+            else if (!GameSession.Spectating)
             {
-                var hint = new Vector2(_ui.Safe.x + 260f, _ui.Height - 260f);
+                var hint = new Vector2(_ui.Safe.x + 224f, _ui.Safe.yMax - 178f);
                 _ui.Circle(new Rect(hint.x - StickRadius, hint.y - StickRadius, StickRadius * 2f, StickRadius * 2f), new Color(1f, 1f, 1f, 0.07f));
                 _ui.Text(new Rect(hint.x - 150f, hint.y - 20f, 300f, 40f), "MOVE", 22, new Color(1f, 1f, 1f, 0.35f));
             }
@@ -189,6 +210,10 @@ namespace Game.Presentation.Input
             _ui.Circle(pr, new Color(0.03f, 0.03f, 0.06f, 0.55f));
             _ui.Fill(new Rect(pr.x + pr.width * 0.36f, pr.y + pr.height * 0.3f, pr.width * 0.1f, pr.height * 0.4f), Color.white);
             _ui.Fill(new Rect(pr.x + pr.width * 0.54f, pr.y + pr.height * 0.3f, pr.width * 0.1f, pr.height * 0.4f), Color.white);
+            var cr = CameraRect;
+            _ui.Circle(cr, new Color(.03f, .03f, .06f, _cameraDown ? .86f : .55f));
+            _ui.Text(cr, "CAM", 22, Color.white);
+            if (GameSession.Spectating) { _ui.End(old); return; }
             foreach (var b in Buttons)
             {
                 var c = ButtonCenter(b, w);
@@ -196,11 +221,12 @@ namespace Game.Presentation.Input
                 float flip = Mathf.Clamp01((Time.unscaledTime - _flipAt) / 0.18f);   // نبضة صغيرة لما تتغير الأزرار
                 float s = b.Size * Cluster * (down ? 0.92f : 1f) * (1f + 0.12f * Mathf.Sin(flip * Mathf.PI));
                 var r = new Rect(c.x - s * 0.5f, c.y - s * 0.5f, s, s);
-                _ui.Circle(r, new Color(0.03f, 0.03f, 0.06f, down ? 0.75f : 0.5f));
+                _ui.Circle(r, new Color(0.03f, 0.03f, 0.06f, down ? 0.88f : 0.67f));
                 Color col = _hasBall ? b.AttackColor : b.DefendColor;
-                _ui.Circle(new Rect(r.x + 6f, r.y + 6f, s - 12f, s - 12f), new Color(col.r, col.g, col.b, down ? 0.95f : 0.55f));
+                _ui.Circle(new Rect(r.x + 4f, r.y + 4f, s - 8f, s - 8f), new Color(col.r, col.g, col.b, down ? 1f : 0.76f));
+                _ui.Circle(new Rect(r.x + 9f, r.y + 9f, s - 18f, s - 18f), new Color(.025f, .04f, .095f, down ? .16f : .63f));
                 string label = _hasBall ? b.Attack : b.Defend;
-                _ui.Text(r, label, Mathf.RoundToInt(b.Size * Mathf.Min(0.18f, 1.05f / Mathf.Max(4, label.Length))), Color.white);
+                _ui.Text(r, label, Mathf.RoundToInt(b.Size * Mathf.Min(.18f, 1f / Mathf.Max(4, label.Length))), Color.white);
             }
             _ui.End(old);
         }

@@ -332,9 +332,10 @@ namespace Game.Presentation.Hud
         private void DrawMain(float w, float h)
         {
             BroadcastArt.Scrim(w, h);
+            bool mobile = DeviceTier.Low;
             float k = Mathf.Min(h / 1080f, w / 1650f);
             float x = Mathf.Max(_ui.Safe.x + 24f, w * .052f);
-            float y = (h - 914f*k)*.5f;
+            float y = mobile ? Mathf.Max(_ui.Safe.y + 5, h * .035f) : (h - 914f*k)*.5f;
             float width = 595f*k;
             Color ink = BroadcastArt.Ink;
             var gold = BroadcastArt.Citrus;
@@ -361,8 +362,8 @@ namespace Game.Presentation.Hud
                 _ui.Text(new Rect(cx+73*k,crestY,220*k,64*k), _kits[i].Name, Mathf.RoundToInt(21*k), Color.white, TextAnchor.MiddleLeft, 0);
             }
             _ui.Text(new Rect(x+252*k,crestY,68*k,64*k), "VS", Mathf.RoundToInt(20*k), Muted, TextAnchor.MiddleCenter, 0);
-            float firstY = y + 438*k;
-            float step = Mathf.Min(95f, 429f / _rows.Count)*k;
+            float firstY = y + (mobile ? 405 : 438)*k;
+            float step = mobile ? Mathf.Min(86f, (_ui.Safe.yMax - firstY - 9f) / _rows.Count) : Mathf.Min(95f, 429f / _rows.Count)*k;
             for (int i=0; i<_rows.Count; i++)
             {
                 var row = _rows[i];
@@ -377,7 +378,7 @@ namespace Game.Presentation.Hud
                 }
                 else BroadcastArt.Tab(row.Rect,new Color(.14f,.17f,.25f,.65f));
                 Color text = active ? ink : Color.white;
-                _ui.Text(new Rect(rx+44*k,row.Rect.y,width*.75f,row.Rect.height),row.Label,Mathf.RoundToInt((active?37:30)*k), text, TextAnchor.MiddleLeft,0);
+                _ui.Text(new Rect(rx+44*k,row.Rect.y,width*.75f,row.Rect.height),row.Label,Mathf.RoundToInt((active?37:30)*k*(mobile ? 1.15f : 1f)), text, TextAnchor.MiddleLeft,0);
                 if (active) _ui.Text(new Rect(row.Rect.xMax-105*k,row.Rect.y,70*k,row.Rect.height),">>",Mathf.RoundToInt(32*k),ink,TextAnchor.MiddleRight,0);
             }
             if (!DeviceTier.Low)
@@ -399,10 +400,21 @@ namespace Game.Presentation.Hud
         private void DrawControls(float x, float y, float panelW, float h)
         {
             _ui.Text(new Rect(x, y, panelW, 60f), "CONTROLS", 56, Color.white, TextAnchor.MiddleLeft, 3f);
-            string[,] lines =
+            string[,] lines = DeviceTier.Low || LaunchOptions.ForceTouch ? new string[,]
+            {
+                { "MOVE", "DRAG ON THE LEFT" },
+                { "SHOOT / HIT", "HOLD TO CHARGE, RELEASE TO SHOOT" },
+                { "PASS / SWITCH", "PASS OR CHANGE PLAYER" },
+                { "JUMP / SLIDE", "BEAT A SLIDE OR SLIDE TACKLE" },
+                { "GUARD / DODGE", "PROTECT THE BALL OR EVADE" },
+                { "TURBO / POWER", "HOLD FOR SPEED / USE POWER" },
+                { "POWER LOB", "HOLD TURBO + TAP PASS WHEN READY" },
+                { "FINISH", "TAP SHOOT INSIDE THE RING" },
+                { "PAUSE / CAM", "TOP LEFT / TOP RIGHT" }
+            } : new string[,]
             {
                 { "MOVE", "LEFT STICK  ·  WASD  ·  TOUCH LEFT SIDE" },
-                { "TOUCH BUTTONS", "CHANGE WITH THE BALL: SHOOT / TACKLE" },
+                { "TOUCH BUTTONS", "CHANGE WITH THE BALL: SHOOT / HIT" },
                 { "PASS / SWITCH", "A (CROSS)  ·  J" },
                 { "SHOOT / HIT", "X (SQUARE)  ·  K   (HOLD TO CHARGE)" },
                 { "SLIDE · JUMP", "B (CIRCLE)  ·  L" },

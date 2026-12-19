@@ -176,8 +176,9 @@ namespace Game.Presentation.Match
 
         private void Update()
         {
-            if (HandleMenu()) return;   // المشهد يتحمّل من جديد
             if (_menu.IsOpen || Portrait) _touch.Reset(); else _touch.Poll();
+            if (!Portrait && HandleMenu()) return;   // المشهد يتحمّل من جديد
+            if (_menu.IsOpen) _touch.Reset();
             bool onlineLive = IsOnline && UpdateOnline();
             var st = State;
             // "معي الكرة": أحملها، أو جاية لي (تسديدة أو تمريرة على طول)، فالأزرار تكون أزرار هجوم
@@ -230,7 +231,7 @@ namespace Game.Presentation.Match
             _view.Render(_previous, State, alpha, Paused ? 0f : Time.unscaledDeltaTime);
             _audio?.Update(State, Paused || (IsOnline && !onlineLive), Time.unscaledDeltaTime);
             if (!Paused) _vfx.Update(State, Time.unscaledDeltaTime);
-            if (!_menu.IsOpen && _input.CameraCyclePressed()) CycleCamera();
+            if (!_menu.IsOpen && (_input.CameraCyclePressed() || _touch.CameraPressed)) CycleCamera();
             if (Keyboard.current != null && Keyboard.current.f1Key.wasPressedThisFrame) _showDebug = !_showDebug;
             _camera.Update(State, _view, Paused ? 0f : Time.unscaledDeltaTime);
             if (InMenuScreen) _camera.FrameAttractMode(_view);
@@ -353,6 +354,7 @@ namespace Game.Presentation.Match
         /// </summary>
         private void OnApplicationFocus(bool focus)
         {
+            if (!focus) _touch?.Reset();
             if (focus || _menu == null || InMenuScreen || IsOnline || LaunchOptions.Demo || _menu.IsOpen) return;
             if (State.Phase == MatchPhase.FullTime) return;
             _menu.Open(GameMenu.Page.Pause);

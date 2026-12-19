@@ -93,9 +93,22 @@ namespace Game.Editor
             string html = File.ReadAllText(index);
             const string from = "// config.devicePixelRatio = 1;";
             const string to = "config.devicePixelRatio = Math.min(window.devicePixelRatio, 1.5);";
-            if (!html.Contains(from)) { Debug.LogWarning("LimitMobilePixelRatio: template line not found, page left as is"); return; }
-            File.WriteAllText(index, html.Replace(from, to));
-            Debug.Log("LimitMobilePixelRatio: mobile canvas capped at 1.5x");
+            if (html.Contains(from)) html = html.Replace(from, to);
+            else Debug.LogWarning("LimitMobilePixelRatio: template line not found.");
+            // Keep native scroll, text selection and callout gestures off the play surface.
+            // Use the visible viewport after the address bar moves or the phone rotates.
+            const string gameStyle = @"<style>
+html,body{overscroll-behavior:none;background:#090d19}
+#unity-canvas{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;outline:0}
+@media (pointer:coarse){
+  body{overflow:hidden;margin:0}
+  #unity-container,#unity-canvas{position:fixed!important;inset:0!important;transform:none!important;width:100%!important;height:100%!important;height:100dvh!important}
+  #unity-footer{display:none}
+}
+</style>";
+            html = html.Replace("</head>", gameStyle + "</head>");
+            File.WriteAllText(index, html);
+            Debug.Log("Mobile viewport and touch surface configured.");
         }
 
         /// <summary>
