@@ -7,6 +7,8 @@ namespace Game.Presentation.View.Art
     public sealed class MoveSet
     {
         public string Idle, Run, Kick, Punch, Death, Wave, Disappointed, Dodge, Hold;
+        // اختيارات إضافية إذا كانت موجودة في ملف الشخصية، مع بقاء حركة الجري كبديل.
+        public string Walk, StrafeLeft, StrafeRight, Backpedal;
         /// <summary>حركة خاصة للزحلقة (فاضي = الركلة مايلة بالكود).</summary>
         public string Slide;
         /// <summary>حركة خاصة للمراوغة فوق المدافع (فاضي = الجري مع قفزة بالكود).</summary>
@@ -29,6 +31,7 @@ namespace Game.Presentation.View.Art
         {
             Idle = "Idle", Run = "Run", Kick = "Kick_Right", Punch = "Punch_Right", Death = "Death",
             Wave = "Wave", Disappointed = "Idle_Neutral", Dodge = "Run_Right", Hold = "Idle_Gun",
+            Walk = "Walk", StrafeLeft = "Run_Left", StrafeRight = "Run_Right", Backpedal = "Run_Back",
             IdleCycle = 1.66f, RunCycle = 0.8f, CelebrateCycle = 1.66f, RunFootSpeed = 3.03f,
             KickContact = 0.583f, KickLength = 0.917f, PunchImpact = 0.583f, PunchLength = 0.833f, DeathFallEnd = 0.75f,
         };

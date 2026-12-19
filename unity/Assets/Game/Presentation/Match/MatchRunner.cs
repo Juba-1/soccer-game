@@ -45,6 +45,7 @@ namespace Game.Presentation.Match
         private MatchHud _hud;
         private GameMenu _menu;
         private VfxDirector _vfx;
+        private MatchAudio _audio;
         private OffscreenMarkers _markers;
         private double _accumulator;
         private double _tickDuration;
@@ -86,7 +87,7 @@ namespace Game.Presentation.Match
             useGUILayout = false;   // ما نستخدم GUILayout: نوفر مرور Layout كل إطار
 #if !UNITY_WEBGL
             QualitySettings.vSyncCount = 0;
-            Application.targetFrameRate = Application.isMobilePlatform ? 60 : -1; // الجوال: 60 عشان البطارية والحرارة
+            Application.targetFrameRate = Application.isMobilePlatform ? 60 : 144;
 #endif
             // الويب: المتصفح يحدد الإيقاع (requestAnimationFrame). تحديد فريمات يدوي هناك يسبب تقطيع.
 
@@ -108,14 +109,15 @@ namespace Game.Presentation.Match
             _camera = new CameraRig(cam, config, GameSession.CameraView);
             _camera.ShakeStrength = GameSession.Shake ? 1f : 0f;
             cam.backgroundColor = theme.Background;
-            _vfx = new VfxDirector(_view.Root, _view, _view.Kits, theme, post, config.Pitch.HalfLength.ToFloat());
+            _vfx = new VfxDirector(_view.Root, _view, _view.Kits, theme, post, config.Pitch.HalfLength.ToFloat(), config);
+            if (!InMenuScreen) _audio = new MatchAudio(cam, _view.Root, State.Players.Length, config.Pitch.HalfLength.ToFloat());
             _markers = new OffscreenMarkers(_view.Kits);
             _overlay = new DebugOverlay();
             _input = new LocalInputReader();
             _touch = new TouchControls { ForceVisible = LaunchOptions.ForceTouch };
             _cpuLevel = GameSession.Difficulty;
             _cpu = new CpuController(config, CpuControllerSlot, _cpuLevel, seed);
-            if (LaunchOptions.Demo || InMenuScreen) _demoCpu = new CpuController(config, HumanControllerSlot, CpuLevel.Hard, seed + 7);
+            if (LaunchOptions.Demo || GameSession.Spectating || InMenuScreen) _demoCpu = new CpuController(config, HumanControllerSlot, CpuLevel.Hard, seed + 7);
             _hud = new MatchHud(_view.Kits);
             _menu = new GameMenu(_view.Kits);
             if (InMenuScreen) _menu.Open(GameMenu.Page.Main);
@@ -130,7 +132,11 @@ namespace Game.Presentation.Match
             }
         }
 
-        private void OnDestroy() => _online?.Dispose();
+        private void OnDestroy()
+        {
+            _online?.Dispose();
+            _audio?.Dispose();
+        }
 
         /// <summary>الأونلاين: يقرأ الشبكة، ويحدث صفحة الحالة. يرجع true لو اللعب شغال.</summary>
         private bool UpdateOnline()
@@ -202,7 +208,7 @@ namespace Game.Presentation.Match
                     human.Buttons &= ~_swallowMask;
                     input[HumanControllerSlot] = human;
                     for (int c = 0; c < FrameInput.MaxControllers; c++) input[c] = CameraRelativeInput.Rotate(input[c], _camera.YawDegrees);
-                    if (!_input.SecondPlayerPresent) input[CpuControllerSlot] = _cpu.Decide(State);
+                    if (!_input.SecondPlayerPresent || _demoCpu != null) input[CpuControllerSlot] = _cpu.Decide(State);
                     if (_demoCpu != null) input[HumanControllerSlot] = _demoCpu.Decide(State);
                     _previous.CopyFrom(State);
                     _simulation.Step(input);
@@ -214,11 +220,20 @@ namespace Game.Presentation.Match
             Time.timeScale = Paused ? 0f : 1f;   // الجزيئات تتجمد مع الإيقاف
 
             float alpha = Mathf.Clamp01((float)(_accumulator / _tickDuration));
+            if (InMenuScreen && _menu.IdleSeconds < 12f)
+            {
+                _view.PresentLineup(Camera.main, Time.unscaledDeltaTime);
+                _overlay.CountFrame(Time.unscaledDeltaTime);
+                return;
+            }
+            _view.EndLineup();
             _view.Render(_previous, State, alpha, Paused ? 0f : Time.unscaledDeltaTime);
+            _audio?.Update(State, Paused || (IsOnline && !onlineLive), Time.unscaledDeltaTime);
             if (!Paused) _vfx.Update(State, Time.unscaledDeltaTime);
             if (!_menu.IsOpen && _input.CameraCyclePressed()) CycleCamera();
             if (Keyboard.current != null && Keyboard.current.f1Key.wasPressedThisFrame) _showDebug = !_showDebug;
             _camera.Update(State, _view, Paused ? 0f : Time.unscaledDeltaTime);
+            if (InMenuScreen) _camera.FrameAttractMode(_view);
             _overlay.CountFrame(Time.unscaledDeltaTime);
         }
 
@@ -286,9 +301,16 @@ namespace Game.Presentation.Match
             if (_menu.IsOpen && _camera.Mode != GameSession.CameraView) _camera.SetMode(GameSession.CameraView);
             _camera.ShakeStrength = GameSession.Shake ? 1f : 0f;
 
-            switch (_menu.Update())
+            var command = _menu.Update();
+            switch (command)
             {
+                case GameMenu.Command.Quit:
+                    GameSession.Save();
+                    Application.Quit();
+                    return true;
+                case GameMenu.Command.Watch:
                 case GameMenu.Command.Play:
+                    GameSession.Spectating = command == GameMenu.Command.Watch;
                     GameSession.Current = GameSession.Mode.Match;
                     Reload();
                     return true;
@@ -298,6 +320,7 @@ namespace Game.Presentation.Match
                     Reload();
                     return true;
                 case GameMenu.Command.PlayOnline:
+                    GameSession.Spectating = false;
                     GameSession.Current = GameSession.Mode.Online;
                     Reload();
                     return true;
@@ -309,6 +332,7 @@ namespace Game.Presentation.Match
                     if (GameSession.Difficulty != _cpuLevel) { _cpuLevel = GameSession.Difficulty; _cpu.SetLevel(_cpuLevel); }
                     break;
                 case GameMenu.Command.MainMenu:
+                    GameSession.Spectating = false;
                     GameSession.Current = GameSession.Mode.Menu;
                     Reload();
                     return true;
@@ -348,7 +372,8 @@ namespace Game.Presentation.Match
             bool menuScreen = InMenuScreen && !LaunchOptions.Demo;
             if (!menuScreen)
             {
-                _markers.Draw(Camera.main, State, _view);
+                if (State.Phase == MatchPhase.Playing || State.Phase == MatchPhase.Kickoff)
+                    _markers.Draw(Camera.main, State, _view);
                 _hud.TouchMode = _touch.Active;
                 _hud.Draw(State, Config, !IsOnline && !_input.SecondPlayerPresent);
                 if (!_menu.IsOpen) _touch.Draw();

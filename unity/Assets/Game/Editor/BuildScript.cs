@@ -47,6 +47,15 @@ namespace Game.Editor
             UseInputSystemPackage();
 
             var target = EditorUserBuildSettings.activeBuildTarget;
+            if (target == BuildTarget.StandaloneWindows64)
+            {
+                // Isolate this edition's local preferences from older builds.
+                PlayerSettings.productName = "Volcano Arena";
+                PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+                PlayerSettings.defaultScreenWidth = 1280;
+                PlayerSettings.defaultScreenHeight = 720;
+                PlayerSettings.resizableWindow = true;
+            }
             string path = GetArg("-customBuildPath") ?? Path.Combine("Builds", target.ToString(), "Game");
 
             if (target == BuildTarget.WebGL)

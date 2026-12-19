@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using UnityEditor;
+using UnityEngine;
 
 namespace Game.Editor
 {
@@ -11,7 +13,55 @@ namespace Game.Editor
     {
         private const string Folder = "/Resources/Characters/";
 
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 4;
+
+        // Keep the kit print in the bind pose. UV3 follows skinned vertices through every
+        // clip, including keeper dives. Only the modular player's clothes use this channel.
+        private void OnPostprocessModel(GameObject root)
+        {
+            if (!assetPath.EndsWith(Folder + "Footballer.fbx", System.StringComparison.OrdinalIgnoreCase)) return;
+            foreach (var part in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var mesh = part.sharedMesh;
+                if (mesh == null) continue;
+                var toBody = root.transform.worldToLocalMatrix * part.transform.localToWorldMatrix;
+                if (part.name.StartsWith("Head_", System.StringComparison.Ordinal))
+                {
+                    ShapeHead(part.name, mesh, toBody);
+                    continue;
+                }
+                if (part.name != "Shirt" && part.name != "KeeperShirt" && part.name != "Shorts") continue;
+                var rest = new List<Vector3>(mesh.vertexCount);
+                foreach (var point in mesh.vertices) rest.Add(toBody.MultiplyPoint3x4(point));
+                mesh.SetUVs(2, rest);
+            }
+        }
+
+        // Keep the neck and skin weights untouched. All coincident points (including
+        // eyebrows, beard and earrings) move together, so no submesh seams can open.
+        private static void ShapeHead(string style, Mesh mesh, Matrix4x4 toBody)
+        {
+            var vertices = mesh.vertices;
+            var fromBody = toBody.inverse;
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                var p = toBody.MultiplyPoint3x4(vertices[i]);
+                if (p.y <= 1.54f) continue;
+                float face = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.54f, 1.65f, p.y));
+                float crown = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.735f, 1.88f, p.y));
+                float width = style == "Head_Beard" ? 0.17f - 0.07f * crown
+                            : style == "Head_Mohawk" ? 0.085f : 0.11f;
+                p.x *= 1f + width * face;
+                p.z += (p.z - 0.047f) * (0.075f * face);
+                p.y += (p.y - 1.54f) * 0.065f * face;
+                if (style == "Head_Mohawk") p.z -= 0.046f * crown;
+                if (style == "Head_Neat") p.x += 0.023f * crown;
+                if (style == "Head_Casual") p.z -= 0.031f * crown;
+                vertices[i] = fromBody.MultiplyPoint3x4(p);
+            }
+            mesh.vertices = vertices;
+            mesh.RecalculateBounds();
+        }
 
         private void OnPreprocessModel()
         {

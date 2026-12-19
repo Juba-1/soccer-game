@@ -21,6 +21,10 @@ namespace Game.Presentation.View.Art
         /// <summary>اللاعب i (حسب ترتيبه في الفريق): رأسه ولون بشرته وشعره.</summary>
         public Look[] Looks;
 
+        // أرقام قصيرة وواضحة على ظهر القميص من كاميرا المباراة. الرقم ١ للحارس.
+        private static readonly int[] SquadNumbers = { 7, 8, 4, 9, 6, 2, 3, 5 };
+        public int NumberFor(int slot) => SquadNumbers[slot % SquadNumbers.Length];
+
         public struct Look
         {
             public string Head;
@@ -57,16 +61,16 @@ namespace Game.Presentation.View.Art
         public static readonly TeamKit Falcons = new TeamKit
         {
             Name = "DESERT FALCONS", Short = "FAL", Element = TeamElement.Wind,
-            Primary = C(0x1E5BD8), Secondary = Color.white,
-            Shirt = C(0x1E5BD8), Shorts = C(0xF4F6FA), Socks = C(0x1E5BD8), Trim = C(0xF4F6FA), Boots = C(0x15161A),
-            KeeperShirt = C(0x16C2B0), KeeperShorts = C(0x10313A), KeeperSocks = C(0x16C2B0),
+            Primary = C(0x1979FC), Secondary = C(0xEDFBFF),
+            Shirt = C(0x1979FC), Shorts = C(0xE3F3FF), Socks = C(0x1650BF), Trim = C(0xA1F7FF), Boots = C(0x102440),
+            KeeperShirt = C(0x19E5AE), KeeperShorts = C(0x10313A), KeeperSocks = C(0x16C2A2),
             Looks = new[]
             {
                 // اللاعب الأول: شخصية علي الخاصة بهيكلها وحركاتها (Tripo3D، ASSETS.md، D-057).
                 // نسبة الرأس من tools/art/build_hero.py، والأصفر المرسوم (43°) يصير أزرق الفريق
                 Look.Custom("Characters/HeroP1", "Characters/HeroP1_Color", 0.833f, 43.5f / 360f, MoveSet.Hero),
-                new Look("Head_Neat", SkinTan, HairBlack),
-                new Look("Head_Beard", SkinBrown, HairBlack),
+                new Look("Head_Neat", SkinTan, C(0x243152)),
+                new Look("Head_Beard", SkinBrown, C(0xDAE5F3)),
                 new Look("Head_Casual", SkinLight, HairBrown),
                 new Look("Head_Hoodie", SkinDark, HairBlack),
                 new Look("Head_Beach", SkinTan, HairBrown),
@@ -77,9 +81,9 @@ namespace Game.Presentation.View.Art
         public static readonly TeamKit Volcanoes = new TeamKit
         {
             Name = "RED VOLCANOES", Short = "VOL", Element = TeamElement.Fire,
-            Primary = C(0xE0321E), Secondary = C(0x16161C),
-            Shirt = C(0xE0321E), Shorts = C(0x16161C), Socks = C(0xE0321E), Trim = C(0xFFB21A), Boots = C(0xF1F1F1),
-            KeeperShirt = C(0xFFC21A), KeeperShorts = C(0x16161C), KeeperSocks = C(0xFFC21A),
+            Primary = C(0xFA343D), Secondary = C(0x24182D),
+            Shirt = C(0xFA343D), Shorts = C(0x24182D), Socks = C(0xDF243E), Trim = C(0xFFC858), Boots = C(0xFFF0CB),
+            KeeperShirt = C(0xFFCF23), KeeperShorts = C(0x362139), KeeperSocks = C(0xFFBF1D),
             Looks = new[]
             {
                 new Look("Head_Casual", SkinBrown, HairBlack),

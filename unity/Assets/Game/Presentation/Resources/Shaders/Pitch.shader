@@ -7,6 +7,8 @@ Shader "Game/Pitch"
         _GrassA ("Grass A", Color) = (0.16, 0.47, 0.2, 1)
         _GrassB ("Grass B", Color) = (0.13, 0.41, 0.17, 1)
         _LineColor ("Lines", Color) = (0.95, 0.97, 0.95, 1)
+        _Home ("Home goal", Color) = (0.09, 0.46, 1, 1)
+        _Away ("Away goal", Color) = (1, 0.18, 0.2, 1)
         _Half ("Half length, half width, penalty spot distance, arc radius", Vector) = (30, 18, 5.5, 4.6)
         _Box ("Big box depth, half width; small box depth, half width", Vector) = (8.3, 8.2, 2.9, 4.6)
         _Circle ("Center circle radius, unused, line width, stripe width", Vector) = (4.9, 0, 0.14, 4)
@@ -32,6 +34,7 @@ Shader "Game/Pitch"
             #include "UnityCG.cginc"
 
             fixed4 _GrassA, _GrassB, _LineColor, _EmberColor, _RockA, _RockB;
+            fixed4 _Home, _Away;
             half _SeamGlow;
             float4 _Half, _Box, _Circle;
             half _Scorch, _LineGlow, _Rock;
@@ -166,7 +169,7 @@ Shader "Game/Pitch"
                     float outside = s * (p.x - s * (hl - _Box.x)) * -1;
                     d = min(d, outside > 0 ? arc : 1e3);
                 }
-                float aa = fwidth(d) * 1.2 + 1e-4;
+                float aa = max(0.001, min(fwidth(d), fp * 1.45) * 0.62);
                 float lineMask = 1 - smoothstep(lw - aa, lw + aa, d);
                 // ملعب النار: ألواح بازلت مكسرة بدل العشب. خطوط القص تبقى خفيفة عشان العين تحس بالحركة
                 float3 lava = 0;   // توهج الحمم (يضاف بعد الخطوط عشان الخطوط تبقى فوقه)
@@ -178,7 +181,13 @@ Shader "Game/Pitch"
                     float tone = hash(pl.xy);
                     float3 rock = lerp(_RockB.rgb, _RockA.rgb, tone);
                     float warm = smoothstep(0.78, 0.95, hash(pl.xy + 17.3));      // ألواح محمّرة من الحرارة
-                    rock = lerp(rock, float3(0.42, 0.2, 0.11), warm * 0.5);
+                    rock = lerp(rock, float3(0.44, 0.215, 0.14), warm * 0.34);
+                    // Broad pools of stadium light give motion cues without extra texture lookups.
+                    float2 uvPitch = p / _Half.xy;
+                    rock *= 1.10 - 0.155 * dot(uvPitch, uvPitch);
+                    float goalArea = max(hl - _Box.x - abs(p.x), abs(p.y) - _Box.y);
+                    float3 team = lerp(_Home.rgb, _Away.rgb, step(0, p.x));
+                    rock = lerp(rock, team, 0.135 * (1 - smoothstep(-0.08, 0.08, goalArea)));
                 #if defined(_LOW)
                     rock *= 0.86 + 0.24 * noise(p * 2.3);
                 #else
@@ -206,7 +215,7 @@ Shader "Game/Pitch"
                     float3 hot = lerp(float3(1.0, 0.3, 0.05), float3(1.0, 0.72, 0.22), core * core);
                     // وسط الملعب الحمم أهدى شوي (الكرة والقمصان البرتقالية تبان)، وتقوى قرب الجدار
                     float wallDist = min(_Half.x - abs(p.x), _Half.y - abs(p.y));
-                    float calm = lerp(1.0, 0.62, smoothstep(2.0, 9.0, wallDist));
+                    float calm = lerp(1.0, 0.31, smoothstep(0.35, 6.2, wallDist));
                     lava = hot * (core * 1.1 + halo * halo * 0.35) * vary * pulse * calm * _SeamGlow;
                     grass = rock;
 
@@ -215,11 +224,26 @@ Shader "Game/Pitch"
                     float fl = flame(u);
                     float fa = fwidth(fl) + 1e-4;
                     float mark = 1 - smoothstep(-fa, fa, fl);
-                    grass = lerp(grass, float3(0.95, 0.42, 0.08), mark * 0.85);
-                    lava += float3(1.0, 0.45, 0.08) * mark * 0.35 * pulse;
+                    // Inlaid bronze medallion. Stepped concentric cuts keep the centre
+                    // circle readable when the camera is pulled back.
+                    float radius = length(p);
+                    float ring = radius - _Circle.x + 0.36;
+                    float bevel = 1 - smoothstep(0.025, 0.05 + aa, abs(ring));
+                    float inset = 1 - smoothstep(-0.08, 0.09, ring);
+                    float darkEdge = 1 - smoothstep(0.008, 0.045 + fa, abs(fl));
+                    float2 octant = abs(p);
+                    float tickDist = min(min(octant.x, octant.y), abs(octant.x - octant.y) * 0.7071);
+                    float tab = 1 - smoothstep(0.06, 0.085 + aa, max(tickDist * 0.4, abs(ring)));
+                    grass = lerp(grass, float3(0.115, 0.098, 0.145), 0.47 * inset);
+                    grass = lerp(grass, float3(0.74, 0.46, 0.225), 0.7 * max(bevel, tab));
+                    grass *= 1.0 - 0.56 * darkEdge;
+                    float3 bronze = lerp(float3(0.54, 0.185, 0.105), float3(0.94, 0.61, 0.235), saturate(0.42 + u.y * 0.65 - u.x * 0.29));
+                    grass = lerp(grass, bronze, mark * 0.88);
+                    lava = lava * (1 - inset * 0.66) * (1 - mark) + float3(0.12, 0.049, 0.01) * mark * pulse;
                 }
-                float3 c = lerp(grass, _LineColor.rgb * _LineGlow, lineMask * 0.92);
-                c += lava * (1 - lineMask);
+                // A dark inlay separates the paint from any crack running beneath it.
+                float groove = 1 - smoothstep(lw + 0.025 - aa, lw + 0.055 + aa, d);
+                float3 c = (grass + lava) * (1 - 0.45 * groove * _Rock);
 
                 // ظل خفيف قرب الجدران (عمق)
                 float edge = min(hl - abs(p.x), hw - abs(p.y));
@@ -231,18 +255,16 @@ Shader "Game/Pitch"
                     float burnt = smoothstep(0.5, 0.85, noise(p * 0.18) * 0.7 + noise(p * 0.9) * 0.3);
                     float nearEdge = 1 - smoothstep(0.3, 4.5, edge);
                     c *= lerp(1, 0.6, burnt * _Scorch * 0.5 + nearEdge * _Scorch * 0.35);
-                #if defined(_LOW)
-                    // الجوال: الشقوق تنحسب بس قرب الجدار (الوسط ما يبين فيه شي أصلاً)
-                    float k = nearEdge > 0.02 ? cracks(p * 0.3 + noise(p * 0.7) * 0.6) : 1.0;
-                #else
-                    float k = cracks(p * 0.3 + noise(p * 0.7) * 0.6);
-                #endif
+                    float k = 1.0;
+                    [branch] if (nearEdge > 0.02)
+                        k = cracks(p * 0.3 + noise(p * 0.7) * 0.6);
                     float crackLine = 1 - smoothstep(0.01, 0.035 + nearEdge * 0.05, k);
                     float pulse = 0.65 + 0.35 * sin(_Time.y * 2.1 + noise(p * 0.3) * 6.28);
                     // الشقوق قوية عند الجدار بس، وتختفي تقريباً في نص الملعب (القراءة أولاً)
                     float amount = (nearEdge * 1.1 + burnt * nearEdge * 0.4 + 0.05 * burnt) * (1 - lineMask);
                     c += _EmberColor.rgb * crackLine * saturate(amount) * _Scorch * pulse * 1.5;
                 }
+                c = lerp(c, _LineColor.rgb * _LineGlow, lineMask * 0.94);
                 return fixed4(c, 1);
             }
             ENDCG

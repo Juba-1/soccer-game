@@ -65,17 +65,17 @@ namespace Game.Presentation.View.Art
         public static readonly ArenaTheme Fire = new ArenaTheme
         {
             Kind = ArenaKind.Fire, Name = "Volcano",
-            LightDirection = new Vector3(-0.3f, 1f, -0.45f), LightColor = new Color(1.08f, 0.88f, 0.72f),
-            AmbientSky = new Color(0.42f, 0.27f, 0.32f), AmbientGround = new Color(0.45f, 0.18f, 0.08f),
-            RimColor = new Color(1f, 0.5f, 0.16f), RimStrength = 1.05f,
-            FogColor = new Color(0.16f, 0.05f, 0.03f), FogStrength = 0.55f,
-            UnderGlow = new Color(1f, 0.42f, 0.12f), UnderGlowStrength = 0.38f,
-            SkyTop = new Color(0.05f, 0.015f, 0.02f), SkyHorizon = new Color(0.32f, 0.07f, 0.03f),
+            LightDirection = new Vector3(-0.3f, 1f, -0.45f), LightColor = new Color(1.07f, 0.99f, 0.93f),
+            AmbientSky = new Color(0.48f, 0.53f, 0.70f), AmbientGround = new Color(0.47f, 0.25f, 0.24f),
+            RimColor = new Color(1f, 0.63f, 0.27f), RimStrength = 0.79f,
+            FogColor = new Color(0.21f, 0.095f, 0.15f), FogStrength = 0.65f,
+            UnderGlow = new Color(1f, 0.42f, 0.12f), UnderGlowStrength = 0.31f,
+            SkyTop = new Color(0.075f, 0.048f, 0.15f), SkyHorizon = new Color(0.39f, 0.09f, 0.065f),
             SkyGlow = new Color(0.9f, 0.28f, 0.05f), SkySmoke = 0.85f,
             Background = new Color(0.12f, 0.03f, 0.02f),
-            BloomThreshold = 1.05f, BloomStrength = 0.5f,
-            Saturation = 1.28f, Contrast = 1.12f, Exposure = 1.04f,
-            ShadowTint = new Color(0.75f, 0.35f, 0.45f), ShadowTintStrength = 0.22f, Vignette = 0.4f,
+            BloomThreshold = 1.09f, BloomStrength = 0.37f,
+            Saturation = 1.14f, Contrast = 1.075f, Exposure = 1.035f,
+            ShadowTint = new Color(0.58f, 0.52f, 0.81f), ShadowTintStrength = 0.17f, Vignette = 0.31f,
         };
 
         public static ArenaTheme For(ArenaKind kind) => kind == ArenaKind.Fire ? Fire : Classic;

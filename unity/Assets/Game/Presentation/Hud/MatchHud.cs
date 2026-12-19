@@ -73,8 +73,11 @@ namespace Game.Presentation.Hud
             GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1f));
             float w = Screen.width / scale;
 
-            DrawControllerTags(state, scale, secondIsCpu);
-            DrawChargeBars(state, config, scale);
+            if (state.Phase == MatchPhase.Playing || state.Phase == MatchPhase.Kickoff)
+            {
+                DrawControllerTags(state, scale, secondIsCpu);
+                DrawChargeBars(state, config, scale);
+            }
             DrawScoreboard(state, config, w);
             DrawMeters(state, config, w);
             DrawBanner(state, w);
@@ -105,32 +108,28 @@ namespace Game.Presentation.Hud
         // ---------- لوحة النتيجة ----------
         private void DrawScoreboard(MatchState state, MatchConfig config, float w)
         {
-            const float top = 18f, h = 64f, teamW = 210f, scoreW = 70f, clockW = 150f;
-            float total = teamW * 2f + scoreW * 2f + clockW;
-            float x = w * 0.5f - total * 0.5f;
-            Box(new Rect(x - 6f, top - 6f, total + 12f, h + 12f), Panel);
-
-            for (int team = 0; team < 2; team++)
+            const float y = 18f, height = 67f;
+            float mid = w * .5f;
+            BroadcastArt.Tab(new Rect(mid-373f,y-5f,746f,height+12f), BroadcastArt.Ink);
+            for (int team=0; team<2; team++)
             {
+                bool home = team == 0;
                 var kit = _kits[team];
-                bool left = team == 0;
-                float tx = left ? x : x + total - teamW;
-                float sx = left ? x + teamW : x + total - teamW - scoreW;
-                // شريط لون الفريق + الاسم
-                Box(new Rect(left ? tx : tx + teamW - 10f, top, 10f, h), kit.Primary);
-                Label(new Rect(tx + (left ? 18f : 0f), top + 4f, teamW - 18f, 34f), kit.Short, 34, Color.white, left ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight);
-                Label(new Rect(tx + (left ? 18f : 0f), top + 38f, teamW - 18f, 20f), kit.Name, 13, new Color(1f, 1f, 1f, 0.6f), left ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight);
-                // النتيجة على خلفية لون الفريق
-                Box(new Rect(sx, top, scoreW, h), Color.Lerp(kit.Primary, Color.black, 0.15f));
-                Label(new Rect(sx, top, scoreW, h), state.Score[team].ToString(), 44, Color.white, TextAnchor.MiddleCenter);
+                float start = mid + (home ? -348f : 72f);
+                float score = start + (home ? 194f : 0f);
+                float logo = start + (home ? 6f : 205f);
+                float name = start + (home ? 70f : 75f);
+                Color highlight = home ? BroadcastArt.Ice : BroadcastArt.Flare;
+                BroadcastArt.Tab(new Rect(start,y,270f,height), Color.Lerp(BroadcastArt.Ink,kit.Primary,.29f));
+                BroadcastArt.Crest(new Rect(logo, y+3f, 60f,60f),team,highlight);
+                Label(new Rect(name,y,125f,height),kit.Short,38,Color.white,TextAnchor.MiddleCenter);
+                BroadcastArt.Tab(new Rect(score,y,76f,height), kit.Primary);
+                Label(new Rect(score,y-1f,76f,height),state.Score[team].ToString(),46,Color.white,TextAnchor.MiddleCenter);
             }
-
-            int remaining = Mathf.Max(0, MatchFlowSystem.PeriodLengthTicks(state, config) - state.PeriodClockTicks);
-            int seconds = Mathf.CeilToInt(remaining / (float)config.TicksPerSecond);
-            float cx = x + teamW + scoreW;
-            Box(new Rect(cx, top, clockW, h), PanelLight);
-            Label(new Rect(cx, top + 2f, clockW, 40f), $"{seconds / 60}:{seconds % 60:00}", 36, Color.white, TextAnchor.MiddleCenter);
-            Label(new Rect(cx, top + 40f, clockW, 20f), PeriodName(state), 13, Gold, TextAnchor.MiddleCenter);
+            int remaining = Mathf.Max(0,MatchFlowSystem.PeriodLengthTicks(state,config)-state.PeriodClockTicks);
+            int seconds = Mathf.CeilToInt(remaining/(float)config.TicksPerSecond);
+            Label(new Rect(mid-72f,y+1,144f,41f),$"{seconds / 60}:{seconds % 60:00}",35,seconds<=10 ? BroadcastArt.Flare : Color.white,TextAnchor.MiddleCenter);
+            Label(new Rect(mid-80f,y+40,160f,21f),PeriodName(state),14,Gold,TextAnchor.MiddleCenter);
         }
 
         private static string PeriodName(MatchState state)
@@ -143,58 +142,69 @@ namespace Game.Presentation.Hud
         // ---------- عدادات القوة ----------
         private void DrawMeters(MatchState state, MatchConfig config, float w)
         {
-            const float barW = 300f, barH = 16f, top = 100f;
-            float max = config.Scoring.MeterMax.ToFloat();
-            for (int team = 0; team < state.Meter.Length && team < 2; team++)
+            const float bw = 266f, top = 92f;
+            for (int team = 0; team < 2; team++)
             {
-                var kit = _kits[team];
-                float x = team == 0 ? w * 0.5f - 24f - barW : w * 0.5f + 24f;
-                float fill = Mathf.Clamp01(state.Meter[team].ToFloat() / max);
-                Box(new Rect(x - 4f, top - 4f, barW + 8f, barH + 8f), Panel, _pillBox);
+                float x = w * .5f + (team == 0 ? -344f : 78f);
+                float fill = Mathf.Clamp01(state.Meter[team].ToFloat()/config.Scoring.MeterMax.ToFloat());
                 bool ready = KillerKickSystem.IsReady(state, config, team);
-                Color c = ready ? Color.Lerp(Gold, Color.white, Mathf.PingPong(Time.unscaledTime * 3f, 1f) * 0.5f) : kit.Primary;
-                float fx = team == 0 ? x + barW * (1f - fill) : x;
-                if (fill > 0.01f) Box(new Rect(fx, top, Mathf.Max(barH, barW * fill), barH), c, _pillBox);
-                // علامة نص العداد (الضربة القاتلة تصرف نصه)
-                Box(new Rect(x + barW * 0.5f - 1f, top - 2f, 2f, barH + 4f), new Color(1f, 1f, 1f, 0.5f));
-
-                float lx = team == 0 ? x : x;
-                if (ready && (Time.unscaledTime * 2.5f) % 1f < 0.7f)
-                    DrawPillText(new Rect(lx + barW * 0.5f - 120f, top + 26f, 240f, 30f), "KILLER KICK READY", 17, KillerColor);
-
+                Color tint = ready ? Gold : team == 0 ? BroadcastArt.Ice : BroadcastArt.Flare;
+                BroadcastArt.Tab(new Rect(x-4,top-3,bw+8,17),BroadcastArt.Ink);
+                for (int j=0;j<8;j++)
+                {
+                    float at = x + (team==0 ? 7-j : j)*(bw/8f);
+                    float segment = Mathf.Clamp01(fill*8 - j);
+                    BroadcastArt.Tab(new Rect(at,top,31,10),new Color(.23f,.26f,.34f));
+                    if (segment > .01f) BroadcastArt.Tab(new Rect(at+(team==0 ? (1-segment)*31 : 0),top,31*segment,10),tint);
+                }
+                if (state.Phase != MatchPhase.Playing) continue;
                 int age = state.Tick - state.LastAwardTick[team];
-                if (state.LastAwardTick[team] != MatchState.Never && age >= 0 && age < config.TicksPerSecond * 2)
+                bool lift = state.Specials.KillerActive && state.Specials.KillerTeam == team;
+                if (lift || ready)
+                {
+                    string prompt = lift ? (KillerKickSystem.InTimingWindow(state,config) ? "SHOOT NOW!" : "REACH THE RING") : "READY   /   TURBO + PASS";
+                    DrawPillText(new Rect(x-1,top+18,bw,31),prompt,18,lift ? KillerColor : Gold);
+                }
+                else if (state.LastAwardTick[team] != MatchState.Never && age>=0 && age<config.TicksPerSecond*1.55f)
                 {
                     int kind = state.LastAwardKind[team];
                     string name = kind >= 0 && kind < AwardNames.Length ? AwardNames[kind] : "";
-                    string text = $"+{state.LastAwardPoints[team]} {name}  x{state.LastAwardMultiplier[team]}";
-                    float pop = Mathf.Clamp01(age / 8f);
-                    DrawPillText(new Rect(lx + barW * 0.5f - 110f, top + (ready ? 60f : 26f) - (1f - pop) * 8f, 220f, 28f), text, 16, Color.white);
+                    string text = $"+{state.LastAwardPoints[team]}   {name}   x{state.LastAwardMultiplier[team]}";
+                    float pop = Mathf.Clamp01(age/8f);
+                    DrawPillText(new Rect(x+12, top+18f-6f*(1-pop), bw-24,30),text,17,Color.Lerp(tint,Color.white,.62f));
                 }
             }
         }
 
-        // ---------- الشعارات ----------
         private void DrawBanner(MatchState state, float w)
         {
             string text = BannerText(state, out Color color, out string sub);
-            if (text != _lastBanner) { _lastBanner = text; _bannerStart = Time.unscaledTime; }
+            if (text != _lastBanner) { _lastBanner = text; _bannerStart = Time.time; }
             if (text == null) return;
-            float t = Time.unscaledTime - _bannerStart;
-            // يدخل بتكبير سريع ويستقر (ease-out back)
-            float k = Mathf.Clamp01(t / 0.28f);
-            float s = Mathf.Max(0.05f, 1f + 2.2f * Mathf.Pow(k - 1f, 3) + 1.2f * Mathf.Pow(k - 1f, 2));   // صفر يخلي المصفوفة غير قابلة للعكس
-            float h = 150f, y = RefHeight * 0.36f;
-            var slab = new Rect(0f, y - h * 0.5f * k, w, h * k);
-            Box(slab, new Color(color.r * 0.5f, color.g * 0.5f, color.b * 0.5f, 0.75f));
-            Box(new Rect(0f, slab.y, w, 4f), color);
-            Box(new Rect(0f, slab.yMax - 4f, w, 4f), color);
-            var old = GUI.matrix;
-            Vector2 pivot = new Vector2(w * 0.5f, y);
-            GUIUtility.ScaleAroundPivot(new Vector2(s, s), pivot * old.m00);
-            Label(new Rect(0f, y - 62f, w, 100f), text, 92, Color.white, TextAnchor.MiddleCenter, true);
-            GUI.matrix = old;
-            if (sub != null && k >= 1f) Label(new Rect(0f, y + 36f, w, 30f), sub, 22, Color.white, TextAnchor.MiddleCenter);
+            float t = Mathf.Max(0, Time.time - _bannerStart);
+            float k = Mathf.SmoothStep(0f,1f,Mathf.Clamp01(t/.18f));
+            bool goal = state.Phase == MatchPhase.GoalScored;
+            bool big = goal || state.Phase == MatchPhase.FullTime;
+            // Cover neither an airborne strike nor the face of the celebrating player.
+            float y = big ? RefHeight*.82f : 192f;
+            float ww = big ? 532f : 432f;
+            float h = big ? 116f : 61f;
+            float x = w*.5f - ww*.5f - (1-k)*106f;
+            if (k < .02f) return;
+            var old = GUI.color;
+            BroadcastArt.Tab(new Rect(x-10,y-h*.5f+7,ww,h),new Color(color.r,color.g,color.b,k));
+            BroadcastArt.Tab(new Rect(x,y-h*.5f,ww,h),new Color(.025f,.034f,.075f,.96f*k));
+            Color ink = Color.Lerp(color, Color.white, .48f);
+            ink.a = k;
+            if (goal)
+            {
+                int team = 1-state.KickoffTeam;
+                BroadcastArt.Crest(new Rect(x+42,y-40,80,80),team,ink);
+                BroadcastArt.Crest(new Rect(x+ww-122,y-40,80,80),team,ink);
+            }
+            Label(new Rect(x,y-(big?57:31),ww,big?81:62), text, big?65:31, new Color(1,1,1,k),TextAnchor.MiddleCenter,true);
+            if (big && sub != null) Label(new Rect(x,y+20,ww,28),sub,20,ink,TextAnchor.MiddleCenter);
+            GUI.color = old;
         }
 
         private string BannerText(MatchState state, out Color color, out string sub)
@@ -235,7 +245,8 @@ namespace Game.Presentation.Hud
                 Vector3 sp = cam.WorldToScreenPoint(new Vector3(p.Position.X.ToFloat(), 2.95f, p.Position.Y.ToFloat()));
                 if (sp.z <= 0f) continue;
                 float x = sp.x / scale, y = (Screen.height - sp.y) / scale;
-                string tag = c == 1 && secondIsCpu ? "CPU" : ControllerTags[c];
+                string tag = Game.Presentation.Match.GameSession.Spectating || Game.Presentation.Match.LaunchOptions.Demo
+                    ? _kits[c].Short : c == 1 && secondIsCpu ? "CPU" : ControllerTags[c];
                 var col = ControllerColors[c];
                 DrawPillText(new Rect(x - 26f, y - 34f, 52f, 26f), tag, 16, col);
                 // سهم صغير تحت العلامة

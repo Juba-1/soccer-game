@@ -35,6 +35,7 @@ namespace Game.Presentation.View
         private readonly Camera _camera;
         private readonly float _halfLength;
         private readonly float _halfWidth;
+        private readonly float _tickRate;
 
         private CameraMode _mode;
         private bool _initialized;
@@ -62,6 +63,7 @@ namespace Game.Presentation.View
             _camera = camera;
             _halfLength = config.Pitch.HalfLength.ToFloat();
             _halfWidth = config.Pitch.HalfWidth.ToFloat();
+            _tickRate = config.TicksPerSecond;
             _mode = mode;
             _camera.clearFlags = CameraClearFlags.SolidColor;
             _camera.backgroundColor = new Color(0.07f, 0.08f, 0.12f);
@@ -117,6 +119,13 @@ namespace Game.Presentation.View
             float visibleHalf = distance * tanHalfH;
             // FarBias: نرفع التركيز شوي لبعيد عشان شريط النتيجة فوق ما يغطي الكرة
             Vector2 focusGoal = new Vector2(target.x + profile.LeadFraction * 2f * visibleHalf * _attackSign, target.z + profile.FarBias);
+            // Lead a fast cross-field pass rather than chasing it with the ordinary dribbling camera.
+            if (_mode == CameraMode.Arena && !state.Ball.IsCarried && state.Phase == MatchPhase.Playing)
+            {
+                Vector3 velocity = WorldSpace.Direction(state.Ball.Velocity);
+                focusGoal += Vector2.ClampMagnitude(new Vector2(velocity.x, velocity.z) * .135f, 4.7f);
+                zoomGoal += .105f * Mathf.InverseLerp(15f, 35f, velocity.magnitude);
+            }
             // أول إطار، أو بداية جديدة من الوسط (اللاعبين انتقلوا لمواقعهم فجأة): قطع مباشر بدل ما تطير الكاميرا عبر الملعب
             if (!_initialized || restart)
             {
@@ -152,6 +161,8 @@ namespace Game.Presentation.View
             _lastPosition = position;
             _lastRotation = rotation;
 
+            if (state.Phase == MatchPhase.GoalScored && (_mode == CameraMode.Arena || _mode == CameraMode.Cinematic))
+                CelebrationShot(state, view, ref position, ref rotation, ref fov);
             ApplyShake(ref position, ref rotation, deltaTime);
             _camera.transform.SetPositionAndRotation(position, rotation);
             _camera.fieldOfView = fov;
@@ -179,7 +190,46 @@ namespace Game.Presentation.View
             float maxX = Mathf.Max(0f, _halfLength + LengthMargin - visibleHalf);
             // الأوضاع القريبة: تقدر توصل لين يبان الجدار (ونص الخندق ورا) عشان الكرة عند الخط ما تختفي تحت الواجهة فوق
             float maxZ = profile.FitFullWidth ? 0f : Mathf.Max(0f, _halfWidth + WidthMargin * 1.5f - visibleDepth * 0.5f);
-            _focus = new Vector2(Mathf.Clamp(_focus.x, -maxX, maxX), Mathf.Clamp(_focus.y, -maxZ, maxZ));
+            // The foreground occupies more pixels than the far touchline. Reserve only a
+            // narrow strip for the front row so the camera still shows passing options.
+            float near = profile.FitFullWidth ? 0f : Mathf.Max(0f, _halfWidth + 1.55f - visibleDepth * .5f);
+            _focus = new Vector2(Mathf.Clamp(_focus.x, -maxX, maxX), Mathf.Clamp(_focus.y, -near, maxZ));
+        }
+
+        // Keep the finish in view first, then cut to the scorer. Avoid the goal and perimeter walls.
+        private void CelebrationShot(MatchState state, MatchView view, ref Vector3 position, ref Quaternion rotation, ref float fov)
+        {
+            float elapsed = (state.Tick - state.PhaseStartTick) / _tickRate;
+            if (elapsed < .47f) return;
+            int team = 1 - state.KickoffTeam;
+            int scorer = state.Ball.LastKicker;
+            if (scorer < 0 || state.Players[scorer].Team != team) scorer = state.ControlledPlayer[team];
+            Vector3 feet = view.PlayerPosition(scorer);
+            if (feet.z < -_halfWidth + 5.8f || Mathf.Abs(feet.x) > _halfLength - 1.8f) return;
+            float t = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.47f, 2.45f, elapsed));
+            float side = feet.x >= 0f ? -1f : 1f;
+            var target = feet + Vector3.up * 1.26f;
+            // Choose a clear view once, using the frozen post-goal formation, so the dolly never flips mid-shot.
+            for (int i = 0; i < state.Players.Length; i++)
+            {
+                if (i == scorer) continue;
+                Vector3 d = WorldSpace.ToWorld(state.Players[i].Position - state.Players[scorer].Position);
+                if (d.z > -.25f || d.z < -5.6f || Mathf.Abs(d.x + d.z * side * .24f) > .94f) continue;
+                side = -Mathf.Sign(d.x) * 1.7f;
+                break;
+            }
+            position = feet + new Vector3(side * Mathf.Lerp(1.65f, .82f, t), 1.12f + .25f * t, -5.45f + .44f * t);
+            rotation = Quaternion.LookRotation(target - position);
+            fov = 34f;
+        }
+
+        public void FrameAttractMode(MatchView view)
+        {
+            var tr = _camera.transform;
+            Vector3 point = _camera.WorldToViewportPoint(view.BallPosition);
+            if (point.z <= 0f) return;
+            float extent = point.z * Mathf.Tan(_camera.fieldOfView * .5f * Mathf.Deg2Rad) * _camera.aspect;
+            tr.position -= tr.right * (2f * extent * Mathf.Clamp(.69f - point.x, -.28f, .36f));
         }
 
         /// <summary>اتجاه هجوم الفريق اللي معه الكرة (أو آخر من لعبها). للسبق والزاوية القطرية.</summary>

@@ -7,6 +7,7 @@ using Game.Simulation.AI;
 using UnityEngine;
 using Gamepad = UnityEngine.InputSystem.Gamepad;
 using Keyboard = UnityEngine.InputSystem.Keyboard;
+using Mouse = UnityEngine.InputSystem.Mouse;
 using Pointer = UnityEngine.InputSystem.Pointer;
 
 namespace Game.Presentation.Hud
@@ -20,7 +21,7 @@ namespace Game.Presentation.Hud
     public sealed class GameMenu
     {
         public enum Page { None, Main, Pause, FullTime, Controls, Settings, Online }
-        public enum Command { None, Play, Resume, Restart, MainMenu, PlayOnline }
+        public enum Command { None, Play, Resume, Restart, MainMenu, PlayOnline, Watch, Quit }
 
         /// <summary>سطر الحالة في صفحة الأونلاين (ينتظر خصم، انقطع، ...).</summary>
         public string OnlineStatus { get; set; }
@@ -86,10 +87,16 @@ namespace Game.Presentation.Hud
             switch (_page)
             {
                 case Page.Main:
-                    Button("PLAY", Command.Play);
+                    Button("KICK OFF", Command.Play);
+#if UNITY_WEBGL && !UNITY_EDITOR
                     Button("PLAY ONLINE", Command.PlayOnline);
+#endif
+                    Button("WATCH MATCH", Command.Watch);
                     Button("SETTINGS", Command.None, () => Open(Page.Settings));
                     Button("CONTROLS", Command.None, () => Open(Page.Controls));
+#if UNITY_STANDALONE && !UNITY_EDITOR
+                    Button("EXIT GAME", Command.Quit);
+#endif
                     break;
                 case Page.Pause:
                     Button("RESUME", Command.Resume);
@@ -141,6 +148,7 @@ namespace Game.Presentation.Hud
             Option("CAMERA", () => CameraName(GameSession.CameraView),
                 d => { var m = GameSession.CameraView; for (int k = 0; k < Mod(d, 4); k++) m = CameraProfile.Next(m); GameSession.CameraView = m; });
             Option("SCREEN SHAKE", () => GameSession.Shake ? "ON" : "OFF", d => GameSession.Shake = !GameSession.Shake);
+            Option("MATCH AUDIO", () => GameSession.Sound ? "ON" : "OFF", d => GameSession.Sound = !GameSession.Sound);
         }
 
         /// <summary>ثلاث مستويات بس في القائمة (سهل، متوسط، صعب). Expert يبقى للتجارب (botmatch).</summary>
@@ -214,13 +222,15 @@ namespace Game.Presentation.Hud
             }
 
             // الماوس واللمس: ضغطة على صف تختاره، وعلى نص الصف الأيمن تغير قيمته
-            if (pointer != null && pointer.press.wasPressedThisFrame)
+            bool pressed = pointer != null && pointer.press.wasPressedThisFrame;
+            if (pressed || (pointer is Mouse && pointer.delta.ReadValue().sqrMagnitude > 0f))
             {
                 Vector2 p = _ui.FromScreen(pointer.position.ReadValue());
                 for (int i = 0; i < _rows.Count; i++)
                 {
                     if (!_rows[i].Rect.Contains(p)) continue;
                     _focus = i;
+                    if (!pressed) break;
                     if (_rows[i].Value != null) change = p.x > _rows[i].Rect.center.x ? 1 : -1; else select = true;
                 }
             }
@@ -248,6 +258,12 @@ namespace Game.Presentation.Hud
             if (!IsOpen) return;
             var old = _ui.Begin();
             float w = _ui.Width, h = _ui.Height;
+            if (_page == Page.Main)
+            {
+                DrawMain(w, h);
+                _ui.End(old);
+                return;
+            }
 
             // ستارة: تغميق من اليسار، والملعب يبان وراها حي
             _ui.Fill(new Rect(0f, 0f, w, h), new Color(0f, 0f, 0f, _page == Page.Main ? 0.25f : 0.45f));
@@ -258,12 +274,6 @@ namespace Game.Presentation.Hud
             float y = h * 0.11f;
             switch (_page)
             {
-                case Page.Main:
-                    _ui.Text(new Rect(x, y, panelW, 40f), "ARCADE SOCCER  ·  PROTOTYPE", 26, Ember, TextAnchor.MiddleLeft);
-                    _ui.Text(new Rect(x, y + 44f, panelW, 90f), _kits[0].Short + "  VS  " + _kits[1].Short, 84, Color.white, TextAnchor.MiddleLeft, 4f);
-                    _ui.Text(new Rect(x, y + 136f, panelW, 34f), _kits[0].Name + "  ·  " + _kits[1].Name, 22, Muted, TextAnchor.MiddleLeft);
-                    y += 230f;
-                    break;
                 case Page.Pause:
                     _ui.Text(new Rect(x, y, panelW, 90f), "PAUSED", 80, Color.white, TextAnchor.MiddleLeft, 4f);
                     y += 130f;
@@ -289,7 +299,7 @@ namespace Game.Presentation.Hud
             }
 
             // الصفوف تتقلص لو الشاشة قصيرة (الجوال)، بس ما تصغر عن حجم الإصبع
-            float step = Mathf.Clamp((h - 80f - y) / Mathf.Max(1, _rows.Count), 56f, 74f);
+            float step = Mathf.Clamp((h - 88f - y) / Mathf.Max(1, _rows.Count), 50f, 74f);
             float rowH = step - 8f, k = step / 74f;
 
             for (int i = 0; i < _rows.Count; i++)
@@ -319,6 +329,63 @@ namespace Game.Presentation.Hud
             _ui.End(old);
         }
 
+        private void DrawMain(float w, float h)
+        {
+            BroadcastArt.Scrim(w, h);
+            float k = Mathf.Min(h / 1080f, w / 1650f);
+            float x = Mathf.Max(_ui.Safe.x + 24f, w * .052f);
+            float y = (h - 914f*k)*.5f;
+            float width = 595f*k;
+            Color ink = BroadcastArt.Ink;
+            var gold = BroadcastArt.Citrus;
+            bool fire = GameSession.Arena == ArenaKind.Fire;
+
+            // Tie the wordmark and selection to the slanted edge of the score bug.
+            for (int j=0; j<3; j++)
+                BroadcastArt.Tab(new Rect(x + j*16*k, y+8*k, 10*k, 21*k), j==0 ? gold : j==1 ? Ember : BroadcastArt.Flare);
+            _ui.Text(new Rect(x+63*k,y,width,36*k), "ARCADE SOCCER     /     3 v 3", Mathf.RoundToInt(23*k), Color.white, TextAnchor.MiddleLeft, 0);
+            var old = GUI.matrix;
+            var italic = Matrix4x4.identity;
+            italic.m01 = -.115f;
+            italic.m03 = (y+245*k)*.115f;
+            GUI.matrix = old * italic;
+            _ui.Text(new Rect(x-4*k, y+58*k,width,120*k), fire ? "VOLCANO" : "CLASSIC", Mathf.RoundToInt(119*k), Color.white, TextAnchor.MiddleLeft, 4*k);
+            _ui.Text(new Rect(x-4*k, y+165*k,width,120*k), "ARENA", Mathf.RoundToInt(119*k), fire ? gold : BroadcastArt.Ice, TextAnchor.MiddleLeft, 4*k);
+            GUI.matrix = old;
+            float crestY = y+318*k;
+            for (int i=0; i<2; i++)
+            {
+                float cx = x+(i==0 ? 0 : 334)*k;
+                Color color = i==0 ? BroadcastArt.Ice : BroadcastArt.Flare;
+                BroadcastArt.Crest(new Rect(cx,crestY,64*k,64*k), i, color);
+                _ui.Text(new Rect(cx+73*k,crestY,220*k,64*k), _kits[i].Name, Mathf.RoundToInt(21*k), Color.white, TextAnchor.MiddleLeft, 0);
+            }
+            _ui.Text(new Rect(x+252*k,crestY,68*k,64*k), "VS", Mathf.RoundToInt(20*k), Muted, TextAnchor.MiddleCenter, 0);
+            float firstY = y + 438*k;
+            float step = Mathf.Min(95f, 429f / _rows.Count)*k;
+            for (int i=0; i<_rows.Count; i++)
+            {
+                var row = _rows[i];
+                bool active = i==_focus;
+                float entry = GameSession.Shake ? 1f - Mathf.SmoothStep(0f,1f,Mathf.Clamp01((Time.unscaledTime-_openedAt-i*.032f)/.24f)) : 0f;
+                float rx=x-42*k*entry + (active ? 13*k : 0);
+                row.Rect = new Rect(rx, firstY+step*i, width, step-10*k);
+                if (active)
+                {
+                    BroadcastArt.Tab(new Rect(rx-7*k,row.Rect.y+6*k,width,row.Rect.height), fire ? new Color(.96f,.25f,.074f) : new Color(.09f,.35f,.96f));
+                    BroadcastArt.Tab(row.Rect, fire ? gold : BroadcastArt.Ice);
+                }
+                else BroadcastArt.Tab(row.Rect,new Color(.14f,.17f,.25f,.65f));
+                Color text = active ? ink : Color.white;
+                _ui.Text(new Rect(rx+44*k,row.Rect.y,width*.75f,row.Rect.height),row.Label,Mathf.RoundToInt((active?37:30)*k), text, TextAnchor.MiddleLeft,0);
+                if (active) _ui.Text(new Rect(row.Rect.xMax-105*k,row.Rect.y,70*k,row.Rect.height),">>",Mathf.RoundToInt(32*k),ink,TextAnchor.MiddleRight,0);
+            }
+            if (!DeviceTier.Low)
+                _ui.Text(new Rect(x,y+890*k,width,32*k),"W / S   SELECT          ENTER   CONFIRM",Mathf.RoundToInt(18*k), new Color(.78f,.83f,.93f,.8f), TextAnchor.MiddleLeft,0);
+            if (IdleSeconds >= 12f)
+                _ui.Text(new Rect(w-width-54*k,h-73*k,width,40*k),"LIVE   /   CPU MATCH",Mathf.RoundToInt(20*k),Color.white, TextAnchor.MiddleRight);
+        }
+
         private void DrawResult(float x, float y, float panelW)
         {
             int a = _finalScore != null ? _finalScore[0] : 0, b = _finalScore != null ? _finalScore[1] : 0;
@@ -337,9 +404,10 @@ namespace Game.Presentation.Hud
                 { "MOVE", "LEFT STICK  ·  WASD  ·  TOUCH LEFT SIDE" },
                 { "TOUCH BUTTONS", "CHANGE WITH THE BALL: SHOOT / TACKLE" },
                 { "PASS / SWITCH", "A (CROSS)  ·  J" },
-                { "SHOOT (HOLD TO CHARGE)", "X (SQUARE)  ·  K" },
+                { "SHOOT / HIT", "X (SQUARE)  ·  K   (HOLD TO CHARGE)" },
                 { "SLIDE · JUMP", "B (CIRCLE)  ·  L" },
-                { "HIT · SPIN", "Y (TRIANGLE)  ·  I" },
+                { "SPIN / DODGE", "Y (TRIANGLE)  ·  I" },
+                { "POWER LOB / FINISH", "TURBO + PASS, THEN SHOOT IN CIRCLE" },
                 { "TURBO", "R2 / RT  ·  SHIFT" },
                 { "POWER", "L2 / LT  ·  SPACE" },
                 { "CAMERA", "SHARE / VIEW  ·  C" },
@@ -350,7 +418,7 @@ namespace Game.Presentation.Hud
             for (int i = 0; i < lines.GetLength(0); i++)
             {
                 _ui.Text(new Rect(x, ly, panelW * 0.5f, 40f), lines[i, 0], 22, Muted, TextAnchor.MiddleLeft, 0f);
-                _ui.Text(new Rect(x + panelW * 0.45f, ly, panelW * 0.55f, 40f), lines[i, 1], 22, Color.white, TextAnchor.MiddleRight, 0f);
+                _ui.Text(new Rect(x + panelW * 0.34f, ly, panelW * 0.66f, 40f), lines[i, 1], 20, Color.white, TextAnchor.MiddleRight, 0f);
                 ly += lineStep;
             }
         }

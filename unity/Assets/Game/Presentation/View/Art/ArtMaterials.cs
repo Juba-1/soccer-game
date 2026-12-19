@@ -23,6 +23,22 @@ namespace Game.Presentation.View.Art
 
         private static readonly Dictionary<string, Shader> Shaders = new Dictionary<string, Shader>();
         private static readonly Dictionary<(string, Color), Material> Shared = new Dictionary<(string, Color), Material>();
+        private static readonly Dictionary<(TeamKit, int, Color), Material> Uniforms = new Dictionary<(TeamKit, int, Color), Material>();
+
+        // القميص والجوارب يقرآن إحداثيات ثابتة من استيراد المجسم. الأرقام فقط تختلف بين لاعبي الفريق.
+        public static Material Athlete(TeamKit kit, bool keeper, string part, Color color)
+        {
+            int garment = part.StartsWith("Shirt", System.StringComparison.Ordinal) ? (keeper ? 2 : 1)
+                        : part.StartsWith("Socks", System.StringComparison.Ordinal) ? 3 : 0;
+            if (garment == 0) return Get(Toon, color);
+            var key = (kit, garment, color);
+            if (Uniforms.TryGetValue(key, out var material)) return material;
+            material = Create(Toon, color);
+            material.SetFloat("_Garment", kit.Element == TeamElement.Wind ? garment : -garment);
+            material.SetColor("_Trim", keeper ? kit.KeeperShorts : kit.Trim);
+            Uniforms[key] = material;
+            return material;
+        }
 
         public static Shader Find(string name)
         {
@@ -36,7 +52,8 @@ namespace Game.Presentation.View.Art
         /// <summary>مادة جديدة خاصة (لما تتغير قيمها وقت التشغيل).</summary>
         public static Material Create(string shader, Color color)
         {
-            var m = new Material(Find(shader)) { color = color };
+            var m = new Material(Find(shader));
+            if (m.HasProperty("_Color")) m.color = color;
             return m;
         }
 

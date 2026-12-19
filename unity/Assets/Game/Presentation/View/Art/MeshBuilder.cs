@@ -53,6 +53,71 @@ namespace Game.Presentation.View.Art
             _t.AddRange(new[] { s, s + 1, s + 2, s, s + 2, s + 3, s, s + 2, s + 1, s, s + 3, s + 2 });
         }
 
+        // Five shared vertices per ring. Like the seats, supporters are emitted once
+        // into the single crowd mesh. No individual transforms or live skeletons.
+        private static readonly Vector2[] FanRing =
+        {
+            new Vector2(0f, 1f), new Vector2(0.95f, 0.31f), new Vector2(0.59f, -0.81f),
+            new Vector2(-0.59f, -0.81f), new Vector2(-0.95f, 0.31f)
+        };
+
+        public void AddSupporter(Vector3 seat, Vector3 front, float height, float width, float phase,
+                                 Color jersey, Color skin, Color hair, Color scarf, bool raised)
+        {
+            var right = Vector3.Cross(Vector3.up, front);
+            var motion = new Vector2(phase, 1f);
+            Vector3 At(float x, float y, float z) => seat + right * x + Vector3.up * y + front * z;
+
+            void Ring(float y, float rx, float rz, float lean, float slope, Color color, bool connect)
+            {
+                int start = _v.Count;
+                for (int j = 0; j < FanRing.Length; j++)
+                {
+                    var u = FanRing[j];
+                    _v.Add(At(u.x * rx, y, lean + u.y * rz));
+                    _n.Add((right * u.x + front * u.y + Vector3.up * slope).normalized);
+                    _c.Add(color);
+                    _uv.Add(motion);
+                    if (!connect) continue;
+                    int a = start + j, b = start + (j + 1) % FanRing.Length;
+                    int lower = a - FanRing.Length, next = b - FanRing.Length;
+                    _t.Add(lower); _t.Add(next); _t.Add(a);
+                    _t.Add(a); _t.Add(next); _t.Add(b);
+                }
+            }
+
+            // Seated torso, sloping shoulders, jaw, temples and a cap of hair.
+            Ring(-0.035f, width * 0.76f, 0.15f, 0f, -0.2f, jersey * 0.43f, false);
+            Ring(height - 0.12f, width, 0.155f, 0.035f, 0.14f, jersey, true);
+            Ring(height, 0.092f, 0.09f, 0.05f, 0.85f, jersey * 1.08f, true);
+            Ring(height + 0.038f, 0.092f, 0.108f, 0.072f, -0.35f, skin * 0.72f, true);
+            Ring(height + 0.16f, 0.128f, 0.133f, 0.06f, 0.1f, skin, true);
+            Ring(height + 0.18f, 0.135f, 0.137f, 0.048f, 0.16f, hair, true);
+            Ring(height + 0.246f + phase * 0.04f, 0.084f, 0.09f, 0.035f, 1.35f, hair * 1.25f, true);
+            int top = _v.Count - FanRing.Length;
+            for (int j = 1; j < FanRing.Length - 1; j++)
+            {
+                _t.Add(top); _t.Add(top + j); _t.Add(top + j + 1);
+            }
+
+            if (!raised) return;
+            // Soft bend in the scarf. Its ends and arms share the upper body's bob.
+            void Strip(Vector3 a, Vector3 b, Vector3 offset, Color tint)
+            {
+                int start = _v.Count;
+                AddQuad(a, b, b + offset, a + offset, tint);
+                for (int i = start; i < start + 4; i++) _uv[i] = motion;
+            }
+            float lift = height + 0.4f + phase * 0.08f;
+            for (int sign = -1; sign <= 1; sign += 2)
+            {
+                var hand = At(sign * 0.292f, lift, 0.093f);
+                Strip(At(sign * width * 0.69f, height - 0.13f, 0.097f), hand, right * (sign * 0.065f), skin);
+                Strip(At(0, lift - 0.053f, 0.115f), hand, Vector3.up * 0.109f, scarf);
+                Strip(hand, hand + right * (sign * 0.067f), Vector3.up * 0.109f, jersey);
+            }
+        }
+
         public Mesh Build(string name)
         {
             var mesh = new Mesh { name = name, indexFormat = _v.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };

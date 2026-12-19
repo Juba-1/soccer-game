@@ -17,6 +17,7 @@ namespace Game.Presentation.Match
         private const string ArenaKey = "settings.arena";
         private const string CameraKey = "camera.mode.v2";
         private const string ShakeKey = "camera.shake";
+        private const string SoundKey = "match.sound";
         private const string HalfKey = "settings.half.seconds";
 
         public static readonly int[] HalfOptions = { 60, 120, 180 };
@@ -46,6 +47,14 @@ namespace Game.Presentation.Match
         private static ArenaKind _arena = LaunchOptions.ArenaOverride ?? (ArenaKind)Mathf.Clamp(PlayerPrefs.GetInt(ArenaKey, (int)ArenaKind.Fire), 0, 1);
         private static CameraMode _camera = CameraProfile.Sanitize(LaunchOptions.CameraOverride ?? PlayerPrefs.GetInt(CameraKey, (int)CameraMode.Arena));
         private static bool _shake = PlayerPrefs.GetFloat(ShakeKey, 1f) > 0.5f;
+        private static bool _sound = PlayerPrefs.GetInt(SoundKey, 1) != 0;
+        public static bool Sound
+        {
+            get => _sound;
+            set { _sound = value; PlayerPrefs.SetInt(SoundKey, value ? 1 : 0); }
+        }
+
+        public static bool Spectating { get; set; }
         private static int _half = ValidHalf(PlayerPrefs.GetInt(HalfKey, 120));
 
         public static CpuLevel Difficulty

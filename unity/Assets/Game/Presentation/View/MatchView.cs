@@ -22,7 +22,7 @@ namespace Game.Presentation.View
 
         private static readonly Color[] ControllerColors = { new Color(1f, 0.92f, 0.25f), new Color(0.35f, 0.95f, 1f) };
         private static readonly Color KillerColor = new Color(0.3f, 1f, 0.4f);
-        private static readonly Color ShadowColor = new Color(0f, 0.02f, 0f, 0.5f);
+        private static readonly Color ShadowColor = new Color(0.012f, 0.008f, 0.04f, 0.78f);
 
         private readonly Transform _root;
         private readonly MatchConfig _config;
@@ -45,6 +45,8 @@ namespace Game.Presentation.View
         private readonly Transform _killerBeam;
         private readonly Material _crowd;
         private float _cheer;
+        private readonly MatchState _lineup;
+        private bool _showingLineup;
 
         public TeamKit[] Kits => _kits;
         public Transform Root => _root;
@@ -52,6 +54,7 @@ namespace Game.Presentation.View
         public MatchView(MatchConfig config, MatchState initial, ArenaTheme theme)
         {
             _config = config;
+            _lineup = initial.Clone();
             _root = new GameObject("MatchView").transform;
             theme.ApplyLighting();
             var stadium = new StadiumBuilder(_root);
@@ -77,7 +80,8 @@ namespace Game.Presentation.View
                     // احتياط لو الشخصية ما انحملت: كبسولة بلون الفريق، عشان اللعبة تبقى تشتغل
                     _fallbacks[i] = shapes.Create(PrototypeShapes.Kind.Cylinder, $"Fallback{i}", _root, new Vector3(0.8f, PlayerHeight, 0.8f), kit.Shirt);
                 }
-                _shadows[i] = Disc($"Shadow{i}", 1.5f, shadowMat);
+                _shadows[i] = Disc($"Shadow{i}", 1.95f, shadowMat);
+                _shadows[i].localScale = new Vector3(1.13f, 1f, .78f);
                 _powerAuras[i] = Disc($"PowerAura{i}", 2.4f, Radial(new Color(1f, 0.85f, 0.25f, 0.9f), 0f, 0.72f));
                 _powerAuras[i].gameObject.SetActive(false);
             }
@@ -159,6 +163,9 @@ namespace Game.Presentation.View
 
             for (int c = 0; c < _controlMarkers.Length; c++)
             {
+                bool show = current.Phase != MatchPhase.GoalScored && current.Phase != MatchPhase.FullTime;
+                if (_controlMarkers[c].gameObject.activeSelf != show) _controlMarkers[c].gameObject.SetActive(show);
+                if (!show) continue;
                 int idx = current.ControlledPlayer[c];
                 Vector3 under = PlayerPosition(idx);
                 _controlMarkers[c].position = new Vector3(under.x, 0.018f + c * 0.002f, under.z);
@@ -168,6 +175,65 @@ namespace Game.Presentation.View
             float target = current.Phase == MatchPhase.GoalScored ? 1f : 0.12f;
             _cheer = Mathf.MoveTowards(_cheer, target, deltaTime * (target > _cheer ? 4f : 0.5f));
             if (_crowd != null) _crowd.SetFloat("_Cheer", _cheer);
+        }
+
+        // Photograph the actual starters on the pitch. The live simulation continues untouched in the background.
+        public void PresentLineup(Camera cam, float dt)
+        {
+            int left = MatchState.PlayerIndex(_config, 0, 1);
+            int right = MatchState.PlayerIndex(_config, 1, 2);
+            if (!_showingLineup)
+            {
+                _showingLineup = true;
+                for (int i = 0; i < _avatars.Length; i++)
+                {
+                    bool show = i == left || i == right;
+                    (_fallbacks[i] ?? _avatars[i].Root).gameObject.SetActive(show);
+                    _shadows[i].gameObject.SetActive(show);
+                    _powerAuras[i].gameObject.SetActive(false);
+                }
+                foreach (var ring in _controlMarkers) ring.gameObject.SetActive(false);
+                _spotlight.gameObject.SetActive(false);
+                _spotBeam.gameObject.SetActive(false);
+                _killerCircle.gameObject.SetActive(false);
+                _killerBeam.gameObject.SetActive(false);
+                _ballMaterial.SetColor("_Glow", Color.clear);
+            }
+            float t = Time.unscaledTime;
+            _lineup.Tick = Mathf.FloorToInt(t * _config.TicksPerSecond);
+            float turn = Mathf.Sin(.68f*t);
+            PoseRival(left, new Vector3(-.77f, 0f, -.05f), 153f + turn*4f, dt);
+            PoseRival(right, new Vector3(.74f, 0f, .09f), 209f + turn*5f, dt);
+            _ball.position = new Vector3(-.08f, _ballRadius, -.59f);
+            _ballShadow.position = new Vector3(-.08f, .014f, -.59f);
+            _ballShadow.localScale = Vector3.one;
+            _ball.rotation = Quaternion.Euler(18f, 15f + t * 9f, 7f);
+            cam.fieldOfView = 31f;
+            float distance = Mathf.Max(5.25f, 8.15f / cam.aspect) + .12f * Mathf.Cos(t*.43f);
+            float shift = .212f * 2f * distance * Mathf.Tan(cam.fieldOfView * Mathf.Deg2Rad * .5f) * cam.aspect;
+            var aim = new Vector3(-shift, 1.14f, 0f);
+            var eye = aim + new Vector3(.32f * turn, -.16f + .09f*Mathf.Cos(t*.54f), -distance);
+            cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(aim - eye));
+        }
+
+        private void PoseRival(int i, Vector3 ground, float yaw, float dt)
+        {
+            var p = _lineup.Players[i];
+            if (_fallbacks[i] != null) _fallbacks[i].position = ground + Vector3.up * (PlayerHeight*.5f);
+            else _avatars[i].Render(p, p, _lineup, _config, i, ground, Quaternion.Euler(0, yaw, 0), 1f, dt);
+            _shadows[i].position = ground + Vector3.up*.012f;
+        }
+
+        public void EndLineup()
+        {
+            if (!_showingLineup) return;
+            _showingLineup = false;
+            for (int i = 0; i < _avatars.Length; i++)
+            {
+                (_fallbacks[i] ?? _avatars[i].Root).gameObject.SetActive(true);
+                _shadows[i].gameObject.SetActive(true);
+            }
+            foreach (var ring in _controlMarkers) ring.gameObject.SetActive(true);
         }
 
         private Vector3 _lastBallPos;

@@ -41,6 +41,10 @@ namespace Game.Presentation.View.Art
         {
             var body = new MeshBuilder();
             var rim = new MeshBuilder();
+            var inlays = new MeshBuilder();
+            var bronze = new Color(0.64f, 0.29f, 0.145f);
+            var brass = new Color(0.95f, 0.57f, 0.205f);
+            var steel = new Color(0.17f, 0.145f, 0.21f);
             void Run(Vector3 from, Vector3 to)
             {
                 float len = Vector3.Distance(from, to);
@@ -53,9 +57,26 @@ namespace Game.Presentation.View.Art
                     Vector3 c = from + dir * (seg * (i + 0.5f));
                     // كتل بارتفاعات مختلفة شوي، وبينها شقوق تلمع (ألفا)
                     float hh = h * (0.92f + 0.08f * Mathf.PerlinNoise(c.x * 0.3f, c.z * 0.3f));
+                    // A low camera-side rail keeps the ball and the player's boots visible at the wall.
+                    if (c.z < -hw && Mathf.Abs(dir.x) > .5f) hh *= .19f;
                     body.AddBox(c + Vector3.up * (hh * 0.5f), new Vector3(t, hh, seg - 0.06f), Obsidian, yaw);
                     body.AddBox(c + Vector3.up * (hh * 0.5f) + dir * (seg * 0.5f), new Vector3(t * 0.7f, hh * 0.95f, 0.08f), new Color(0.2f, 0.06f, 0.03f, 1f), yaw);
-                    rim.AddBox(c + Vector3.up * (hh + 0.04f), new Vector3(t * 0.55f, 0.1f, seg), Color.white, yaw);
+                    rim.AddBox(c + Vector3.up * (hh + 0.04f), new Vector3(t * 0.52f, 0.085f, seg - 0.13f), Color.white, yaw);
+
+                    // Recessed metal plates with a split mountain insignia. All panels
+                    // share one draw and stay within the original wall silhouette.
+                    Vector3 inward = Mathf.Abs(dir.x) > 0.5f ? Vector3.back * Mathf.Sign(c.z) : Vector3.left * Mathf.Sign(c.x);
+                    Vector3 across = Vector3.Cross(Vector3.up, inward);
+                    Vector3 face = c + inward * (t * 0.5f + 0.008f);
+                    Vector3 P(float u, float v) => face + across * u + Vector3.up * (v * hh);
+                    float w = seg * 0.43f;
+                    inlays.AddQuad(P(-w, 0.21f), P(w, 0.21f), P(w - 0.22f, 0.76f), P(-w + 0.22f, 0.76f), steel);
+                    face += inward * 0.01f;
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        inlays.AddQuad(P(0f, 0.58f), P(s * 0.4f, 0.30f), P(s * 0.60f, 0.30f), P(0f, 0.78f), s < 0 ? bronze : brass);
+                        inlays.AddQuad(P(s * 0.64f, 0.45f), P(s * (w - 0.08f), 0.45f), P(s * (w - 0.12f), 0.54f), P(s * 0.78f, 0.54f), bronze);
+                    }
                 }
             }
             float ox = hl + t * 0.5f, oz = hw + t * 0.5f;
@@ -67,7 +88,10 @@ namespace Game.Presentation.View.Art
                 Run(new Vector3(side * ox, 0, -hw), new Vector3(side * ox, 0, -goalHalf));
             }
             MeshBuilder.Spawn(_root, "Walls", body.Build("Walls"), ArtMaterials.Create(ArtMaterials.Rock, Color.white));
-            var rimMat = LavaMaterial(crust: 0.2f, intensity: 2.0f, flow: new Vector4(1f, 0.3f, 0.6f, 0.9f));
+            var metal = ArtMaterials.Create(ArtMaterials.VertexColor, Color.white);
+            metal.SetFloat("_Emission", 0.24f);
+            MeshBuilder.Spawn(_root, "BronzeInlays", inlays.Build("BronzeInlays"), metal);
+            var rimMat = LavaMaterial(crust: 0.26f, intensity: 1.58f, flow: new Vector4(1f, 0.3f, 0.6f, 0.9f));
             MeshBuilder.Spawn(_root, "WallLava", rim.Build("WallLava"), rimMat);
         }
 
@@ -86,7 +110,7 @@ namespace Game.Presentation.View.Art
                 mb.AddQuad(new Vector3(-x1, y, -z0), new Vector3(-x0, y, -z0), new Vector3(-x0, y, z0), new Vector3(-x1, y, z0), Color.white);
             }
             Ring(inX, inZ, outX, outZ);
-            MeshBuilder.Spawn(_root, "LavaMoat", mb.Build("LavaMoat"), LavaMaterial(crust: 0.5f, intensity: 1.6f, flow: new Vector4(1f, 0.2f, 0.45f, 0.35f)));
+            MeshBuilder.Spawn(_root, "LavaMoat", mb.Build("LavaMoat"), LavaMaterial(crust: 0.68f, intensity: 1.04f, flow: new Vector4(1f, 0.2f, 0.45f, 0.35f)));
         }
 
         /// <summary>أرض حمم كبيرة تحت كل شي: تبان بين المدرجات والجروف، أغلبها قشرة سودا وشقوق تلمع.</summary>
@@ -209,13 +233,13 @@ namespace Game.Presentation.View.Art
             var main = ps.main;
             main.startLifetime = new ParticleSystem.MinMaxCurve(5f, 9f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(0.3f, 1.2f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.14f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.035f, 0.095f);
             main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.55f, 0.15f), new Color(1f, 0.85f, 0.4f));
             main.gravityModifier = -0.04f;
             main.prewarm = true;
             var emission = ps.emission;
             emission.enabled = true;
-            emission.rateOverTime = Game.Presentation.Match.DeviceTier.Scale(70f);
+            emission.rateOverTime = Game.Presentation.Match.DeviceTier.Scale(43f);
             var shape = ps.shape;
             shape.enabled = true;
             shape.shapeType = ParticleSystemShapeType.Box;
