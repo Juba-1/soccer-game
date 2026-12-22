@@ -46,19 +46,19 @@ for c in T['clips']:
                 cp = bpy.data.objects.new(f'{o.name}_{k}', me); scn.collection.objects.link(cp)
                 cp.matrix_world = o.matrix_world.copy()
                 if view == 'front': cp.location.x += k * step
-                else: cp.location.y -= k * step
+                else: cp.location.y += k * step
         for o in meshes: o.hide_render = True
         w = (len(times) - 1) * step
         bpy.ops.mesh.primitive_plane_add(size=1)
         pl = bpy.context.active_object
         pl.scale = (w + 4, w + 4, 1)
-        pl.location = (w / 2, 0, 0) if view == 'front' else (0, -w / 2, 0)
+        pl.location = (w / 2, 0, 0) if view == 'front' else (0, w / 2, 0)
         cam_d = bpy.data.cameras.new('c'); cam_d.type = 'ORTHO'; cam_d.ortho_scale = w + 1.8
         cam = bpy.data.objects.new('c', cam_d); scn.collection.objects.link(cam); scn.camera = cam
         if view == 'front':
             cam.location = (w / 2, -9, 1.0); cam.rotation_euler = (math.radians(90), 0, 0)
         else:
-            cam.location = (9, -w / 2, 1.0); cam.rotation_euler = (math.radians(90), 0, math.radians(90))
+            cam.location = (9, w / 2, 1.0); cam.rotation_euler = (math.radians(90), 0, math.radians(90))
         sun = bpy.data.lights.new('s', 'SUN'); sun.energy = 4
         so = bpy.data.objects.new('s', sun); scn.collection.objects.link(so); so.rotation_euler = (math.radians(50), 0, math.radians(-30))
         world = bpy.data.worlds.new('w'); world.color = (0.45, 0.5, 0.55); scn.world = world

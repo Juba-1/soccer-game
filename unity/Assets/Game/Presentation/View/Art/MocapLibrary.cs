@@ -93,6 +93,12 @@ namespace Game.Presentation.View.Art
                 m.Pass = pass.name; m.PassTop = Mathf.Max(0.001f, pass.top); m.PassContact = pass.contact; m.PassLength = pass.length;
                 used++;
             }
+            if (byName.TryGetValue("Mocap_Tackle", out var tackle) && tackle.contact > 0f && tackle.length > tackle.contact)
+            {
+                // التدخل: اندفاعة القدم من مقطع الدفاع بدل لكمة Quaternius، واللمسة على إطار الإصابة في المحاكاة
+                m.Punch = tackle.name; m.PunchImpact = tackle.contact; m.PunchLength = tackle.length; m.RealHit = true;
+                used++;
+            }
             var celebrations = new List<string>();
             var lengths = new List<float>();
             for (int i = 1; i <= 3; i++)

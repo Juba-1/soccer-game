@@ -358,6 +358,7 @@ namespace Game.Presentation.View
                     time = elapsed < startup ? Ease(prepare) * mv.PunchImpact
                         : Mathf.Lerp(mv.PunchImpact, mv.PunchLength, 1f - (1f - settle) * (1f - settle));
                     float lunge = elapsed < startup ? -Mathf.Sin(prepare * Mathf.PI) * 0.45f : Mathf.Exp(-settle * 6f);
+                    if (mv.RealHit) lunge *= 0.35f;        // الاندفاعة الحقيقية فيها ميلان الجسم أصلاً
                     extra = Quaternion.Euler(SmoothPitch(13f * lunge, deltaTime), 0f, 0f);
                     chest.y = -16f * lunge;
                     if ((entered || _prevElapsed < startup) && elapsed >= startup) kick = -0.065f;
@@ -474,8 +475,11 @@ namespace Game.Presentation.View
                         clip = side > 0f ? mv.SaveRight : mv.SaveLeft;
                         time = elapsed < fly ? Mathf.Lerp(mv.SaveTakeoff, mv.SaveLand, air)
                             : Mathf.Lerp(mv.SaveLand, mv.SaveLength, Mathf.Clamp01((elapsed - fly) / Mathf.Max(0.01f, recover)));
+                        // ميلان جانبي خفيف فوق الحركة الحقيقية عشان الطيران يبان غطسة من كاميرا الملعب العالية
+                        extra = Quaternion.Euler(0f, 0f, -side * 32f * reach);
+                        offset = Vector3.up * (0.12f * 4f * air * (1f - air));
                         _saveClip = clip; _saveTime = time;
-                        _saveRotation = _yaw; _saveOffset = Vector3.zero;
+                        _saveRotation = _yaw * extra; _saveOffset = offset;
                         _saveLeft = 0.35f;
                         if (_prevElapsed < fly && elapsed >= fly) kick = 0.085f;
                         break;
@@ -517,7 +521,8 @@ namespace Game.Presentation.View
                     {
                         _walking = mv.Walk != null && speed < (_walking ? 3.05f : 2.45f);
                         clip = _walking ? mv.Walk : mv.Run;
-                        bool dribble = carrying && !_walking && mv.Carry != null && sprint < 0.5f;
+                        // دورة اللمسات الحقيقية بطيئة: تنعرض لين حد سرعتها المعقول، وأسرع من كذا جري عادي
+                        bool dribble = carrying && !_walking && mv.Carry != null && speed < mv.CarrySpeed * _scale * MaxRunRate;
                         if (keeperReady)
                         {
                             Vector3 local = Quaternion.Inverse(_yaw) * velocity.normalized;

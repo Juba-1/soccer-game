@@ -29,6 +29,8 @@ namespace Game.Presentation.View.Art
         // حركات الموشن كابتشر (MocapLibrary، تنضاف وقت البناء). فاضية = نفس الحركات القديمة.
         /// <summary>أعلى نقطة لتحضير الركلة (القدم أبعد ما تكون ورا). صفر = التحضير القديم (نسبة من اللمسة).</summary>
         public float KickTop;
+        /// <summary>الضربة (التدخل) حركة حقيقية: بدون اندفاعة الجذع بالكود.</summary>
+        public bool RealHit;
         /// <summary>تمريرة بباطن القدم بحركة خاصة (فاضي = نفس الركلة).</summary>
         public string Pass;
         public float PassTop, PassContact, PassLength;

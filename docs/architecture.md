@@ -32,7 +32,7 @@
 | `Presentation/Input/` | `LocalInputReader`: أيادي سوني وإكسبوكس والكيبورد ← `FrameInput` | تخصيص الأزرار وتوزيع الأيادي هنا. |
 | `Presentation/View/` | الرسم (`MatchView`)، اللاعب المتحرك (`PlayerAvatar`: يختار الحركة ووقتها من حالة المحاكاة، D-055)، الكاميرا (`CameraRig` + أرقام أوضاعها في `CameraProfile`)، تحويل الإحداثيات (`WorldSpace`) | الستايل الفني يبدل هذا المجلد بس. |
 | `Presentation/View/Fx/` | المؤثرات: `VfxDirector` (أحداث الحالة ← جزيئات، D-061)، `ParticleKit` (صنع الجزيئات بشيدر `Game/Particle`)، `ArenaPostFx` (توهج وتدريج ألوان ووميض على الكاميرا) | عرض فقط. ممنوع تغير الحالة. |
-| `Presentation/View/Art/` | جو الملعب (`ArenaTheme`: إضاءة الشيدرات + السماء + تدريج الألوان، D-060)، زينة ملعب النار (`FireArenaDressing`)، الملعب المبني بالكود (`StadiumBuilder`)، هويات الفرق وألوانها (`TeamKit`)، حركات كل شخصية وتوقيتاتها (`MoveSet`، D-057)، المواد (`ArtMaterials`)، دمج المجسمات (`MeshBuilder`) | |
+| `Presentation/View/Art/` | جو الملعب (`ArenaTheme`: إضاءة الشيدرات + السماء + تدريج الألوان، D-060)، زينة ملعب النار (`FireArenaDressing`)، الملعب المبني بالكود (`StadiumBuilder`)، هويات الفرق وألوانها (`TeamKit`)، حركات كل شخصية وتوقيتاتها (`MoveSet`، D-057)، حركات الموشن كابتشر المبنية وقت البناء مع الرجوع للقديمة لو غابت (`MocapLibrary`، D-077)، المواد (`ArtMaterials`)، دمج المجسمات (`MeshBuilder`) | |
 | `Presentation/Resources/` | الشيدرات (`Shaders/`)، الشخصية (`Characters/Footballer.fbx`)، الخط (`Fonts/`). كل شي يتحمل بالاسم وقت التشغيل | شيدرات Unity الافتراضية تنحذف من الويب: نستخدم شيدراتنا بس. |
 | `Presentation/Hud/` | واجهة المباراة: لوحة النتيجة بأسماء الفرق، عدادات القوة، الشعارات، الشحن، علامة اللاعب | |
 | `Presentation/Diagnostics/` | شاشة معلومات المطور (F1) | |
@@ -40,7 +40,9 @@
 | `tools/preview/` | تصوير نسخة الويب في CI (صور + مقطع، فرع `preview/<الفرع>`) | |
 | `tools/art/` | سكربتات Blender: مجسمات ملعب النار (`build_fire_arena.py`)، تركيب الشخصية من القطع، تجهيز شخصية جاهزة بهيكلها (`build_hero.py`، D-057)، معاينة الحركات (`clip_sheet.py`)، قياسات الحركات (`footballer.json`، `hero.json`) | تشتغل بـ`bpy` (pip). |
 | `Editor/` | سكربت البناء وأدوات المحرر | |
-| `Tests/EditMode/` | كل الاختبارات | تشتغل في Unity وبدون Unity (`tools/simtest`). |
+| `Tests/EditMode/` | كل اختبارات المحاكاة | تشتغل في Unity وبدون Unity (`tools/simtest`). |
+| `Tests/Presentation/` | اختبارات العرض اللي تحتاج Unity (مثل ربط حركات الموشن كابتشر بالعظام، D-077) | Unity بس. |
+| `tools/thirdparty/` | أصول برخصة تمنع نشرها لحالها: تنزيلها في CI (`fetch_mocap.sh`)، نقلها لهيكل لاعبنا (`bake_mocap.sh`/`.py`)، وصور فحص (`render_mocap_sheet.py`) | الناتج ما ينرفع أبداً (D-077). |
 
 ## مسار خطوة وحدة (1/60 ثانية)
 

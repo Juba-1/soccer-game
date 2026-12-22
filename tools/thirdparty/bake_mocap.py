@@ -139,7 +139,10 @@ class Clip:
                 self.rot[b].append(rot); self.pos[b].append(loc)
         # أول إطار في ملفات Rokoko وضعية ربط (T) بمكان ثاني: نشيل أي إطار في البداية يقفز منه الورك
         drop_n = 0
-        while self.n - drop_n > 3 and (self.pos['Hips'][drop_n + 1] - self.pos['Hips'][drop_n]).length > 0.15:
+        def tpose(i):    # الذراعين بنفس اتجاه وضعية الربط (T) تقريباً
+            return all(self.rot[b][i].rotation_difference(self.rest_rot[b]).angle < math.radians(12)
+                       for b in ('LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm') if b in self.rot)
+        while self.n - drop_n > 3 and ((self.pos['Hips'][drop_n + 1] - self.pos['Hips'][drop_n]).length > 0.15 or tpose(drop_n)):
             drop_n += 1
         if drop_n:
             for b in names:
@@ -253,7 +256,7 @@ def kick_window(clip):
     lo = max(0, c - int(0.6 * clip.fps))
     top = min(range(lo, c), key=lambda i: rel[i]) if c > lo else c
     start = max(0, top - int(0.15 * clip.fps))
-    end = min(clip.n - 1, c + int(0.45 * clip.fps))
+    end = min(clip.n - 1, c + int(0.35 * clip.fps))
     log(f'kick: foot={side} toe_peak={v:.1f}m/s contact={c / clip.fps:.3f}s top={top / clip.fps:.3f}s window={start / clip.fps:.2f}-{end / clip.fps:.2f}s')
     return dict(start=start, end=end, key=c, face=f, marks=dict(top=top, contact=c), side=side)
 
@@ -274,25 +277,28 @@ def celebrate_window(clip, length=2.6):
 
 
 def save_window(clip):
-    """الغطسة: الانطلاق = أول ما سرعة الورك الجانبية تعدي 1.2 م/ث، الهبوط = أدنى ارتفاع للورك بعدها."""
+    """الغطسة: أسرع لحظة جانبية للورك = نص الطيران؛ الانطلاق والهبوط = قبلها وبعدها لما السرعة الجانبية تهدى."""
     n, fps = clip.n, clip.fps
-    hz = [clip.pos['Hips'][i].z for i in range(n)]
-    lowest = min(range(n), key=lambda i: hz[i])
-    # الوجه قبل الغطسة
-    pre = max(0, lowest - int(0.9 * fps))
+    skip = int(0.3 * fps)
+    m = max(range(skip, n - 1), key=lambda i: clip.speed('Hips', i))
+    pre = max(0, m - int(0.6 * fps))
     f = clip.facing(pre)
     left = UP.cross(f).normalized()
     lat = [(clip.pos['Hips'][i] - clip.pos['Hips'][pre]).dot(left) for i in range(n)]
-    lat_speed = [abs(lat[min(n - 1, i + 1)] - lat[max(0, i - 1)]) * fps / 2 for i in range(n)]
-    take = next((i for i in range(pre, lowest) if lat_speed[i] > 1.2), max(pre, lowest - int(0.45 * fps)))
-    land = lowest
-    for i in range(take, n):            # أول ما الورك يوصل قرب أدنى ارتفاع
-        if hz[i] - hz[lowest] < 0.05: land = i; break
-    start = max(0, take - int(0.15 * fps))
-    end = min(n - 1, land + int(0.7 * fps))
-    side = 'L' if lat[land] > 0 else 'R'
-    log(f'save: dives {side} lateral={lat[land]:.2f}m takeoff={take / fps:.2f}s land={land / fps:.2f}s window={start / fps:.2f}-{end / fps:.2f}s')
-    return dict(start=start, end=end, key=start, face=f, marks=dict(takeoff=take, land=land), side=side, lateral=abs(lat[land]))
+    ls = [abs(lat[min(n - 1, i + 1)] - lat[max(0, i - 1)]) * fps / 2 for i in range(n)]
+    take = m
+    while take > max(0, m - int(0.8 * fps)) and ls[take] > 0.6: take -= 1
+    land = m
+    while land < min(n - 1, m + int(1.0 * fps)) and ls[land] > 0.6: land += 1
+    if land - take < int(0.15 * fps): land = min(n - 1, take + int(0.45 * fps))
+    lateral = lat[land] - lat[take]
+    side = 'L' if lateral > 0 else 'R'
+    start = max(0, take - int(0.2 * fps))
+    end = min(n - 1, land + int(0.6 * fps))
+    hz = max(clip.pos['Hips'][i].z for i in range(take, land + 1)) - clip.ground
+    log(f'save: dives {side} lateral={abs(lateral):.2f}m peak_speed={clip.speed("Hips", m):.1f}m/s hips_max={hz:.2f}m '
+        f'takeoff={take / fps:.2f}s land={land / fps:.2f}s window={start / fps:.2f}-{end / fps:.2f}s')
+    return dict(start=start, end=end, key=start, face=f, marks=dict(takeoff=take, land=land), side=side, lateral=abs(lateral))
 
 
 def cycle_window(clip):
@@ -320,8 +326,9 @@ def cycle_window(clip):
     _, a, b, turn = best
     d = clip.pos['Hips'][b] - clip.pos['Hips'][a]; d.z = 0
     speed = d.length / ((b - a) / fps)
-    log(f'cycle: {a / fps:.2f}-{b / fps:.2f}s period={(b - a) / fps:.3f}s speed={speed:.2f}m/s turn={turn:.1f}deg loop_err={best[0]:.3f}')
-    return dict(start=a, end=b, key=a, face=d.normalized(), marks={}, speed=speed, loop=True)
+    blend = min(int(0.15 * fps), n - 1 - b)
+    log(f'cycle: {a / fps:.2f}-{b / fps:.2f}s period={(b - a) / fps:.3f}s speed={speed:.2f}m/s turn={turn:.1f}deg loop_err={best[0]:.3f} blend={blend}')
+    return dict(start=a, end=b + blend, key=a, face=d.normalized(), marks={}, speed=speed, loop=True, blend=blend, err=best[0])
 
 
 # ---------------------------------------------------------------- الهيكل الهدف
@@ -566,6 +573,8 @@ def main():
     bake('Mocap_Pass', '08', kick_window)
     for k, nm in (('12', 'Mocap_Celebrate1'), ('13', 'Mocap_Celebrate2'), ('14', 'Mocap_Celebrate3')):
         bake(nm, k, celebrate_window)
+    # الضربة (التدخل): اندفاعة القدم في مقطع الدفاع، نفس قياس الركلة (أسرع لحظة لمقدمة القدم)
+    bake('Mocap_Tackle', '18', kick_window)
     # الغطسة: نختار المقطع اللي فيه أبعد غطسة جانبية، ونعكسه للجهة الثانية
     best = None
     for k in ('15', '16', '17'):
@@ -593,14 +602,26 @@ def main():
         arm, act = import_source(files[k])
         clip = Clip(arm, act, fps); drop(arm)
         w = cycle_window(clip)
-        if w and (best is None or w['speed'] > 0 and abs(w['speed'] - 4.0) < abs(best[1]['speed'] - 4.0)): best = (k, w, clip)
+        if w and w['speed'] >= 0.8 and (best is None or w['err'] < best[1]['err']): best = (k, w, clip)
     if best:
         k, w, clip = best
         log(f'dribble source: clip {k}')
         frames, info = tgt.solve(clip, w, horizontal='full')
-        frames = frames[:-1] + [frames[0]]          # آخر إطار = أول إطار: دورة بدون قفزة
+        # دورة بدون قفزة: أول إطارات الدورة تمتزج من تكملة آخرها (اللي بعد نهاية الدورة) لبدايتها
+        k = w['blend']
+        period = len(frames) - k - 1                # الدورة نفسها (من بدايتها لقبل نهايتها بإطار)
+        loop = frames[:period]
+        for j in range(k):
+            t = (j + 1) / (k + 1)
+            We, He = frames[period + j]
+            Ws, Hs = loop[j]
+            Wb = {b: We[b].slerp(Ws[b], t) if We[b].dot(Ws[b]) >= 0 else (-We[b]).slerp(Ws[b], t) for b in Ws}
+            Hb = {b: He[b].lerp(Hs[b], t) for b in Hs}
+            loop[j] = (Wb, Hb)
+        loop.append(loop[0])                        # آخر إطار = أول إطار
+        frames = loop
         tgt.write('Mocap_Dribble', frames, fps)
-        entry = dict(length=round((w['end'] - w['start']) / fps, 4), speed=round(w['speed'] * info['scale'], 4))
+        entry = dict(length=round(period / fps, 4), speed=round(w['speed'] * info['scale'], 4))
         put('Mocap_Dribble', entry)
         log(f'Mocap_Dribble: {entry} {info}')
     tgt.export(A.out, fps)
