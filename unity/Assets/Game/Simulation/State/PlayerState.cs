@@ -59,6 +59,8 @@ namespace Game.Simulation.State
         public int GkAlertTick;
         /// <summary>لمسة أولى محجوزة (Pass أو Shoot) تنفذ أول ما توصله الكرة، أو None.</summary>
         public Game.Simulation.Input.InputButtons QueuedKick;
+        /// <summary>محمي من الضرب لين هذي الخطوة (بعد ما يقوم من طيحة، D-072).</summary>
+        public int GuardUntilTick;
 
         public void AddToHash(ref StateHasher hasher)
         {
@@ -77,6 +79,7 @@ namespace Game.Simulation.State
             hasher.Add(Armor);
             hasher.Add(GkAlertTick);
             hasher.Add(ActionRecoveryOverride);
+            hasher.Add(GuardUntilTick);
         }
     }
 }

@@ -89,7 +89,7 @@ namespace Game.Simulation.Systems
 
             if (shooter >= 0 && state.Players[shooter].Team != p.Team)
                 ScoringSystem.Award(state, config, p.Team, ScoreKind.Block);
-            if (special && !p.Powered) ContactSystem.KnockDown(state, config, player, push);
+            if (special && !p.Powered && state.Tick >= p.GuardUntilTick) ContactSystem.KnockDown(state, config, player, push);
             HitStopSystem.Start(state, config, c.HitStopOnShotBlock);
         }
 

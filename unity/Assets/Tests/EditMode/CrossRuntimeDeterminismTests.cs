@@ -16,7 +16,7 @@ namespace Game.Tests.EditMode
     /// </summary>
     public class CrossRuntimeDeterminismTests
     {
-        private const ulong ExpectedHash = 0x9E0417D168C7001DUL; // D-071: التسديدة ترتد من جسم لاعب الميدان
+        private const ulong ExpectedHash = 0x1D343480EC1CC01AUL; // D-072: الضربة التزام، حماية بعد الطيحة، والكمبيوتر يزحلق ويقرأ
 
         [Test]
         public void FixedCpuMatch_ProducesTheSameHash_OnEveryRuntime()

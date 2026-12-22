@@ -96,7 +96,11 @@ namespace Game.Simulation.Systems
 
             if (p.Action == PlayerAction.KnockedDown)
             {
-                if (frame > config.TicksFor(c.KnockdownTime)) End(ref p);
+                if (frame > config.TicksFor(c.KnockdownTime))
+                {
+                    End(ref p);
+                    p.GuardUntilTick = state.Tick + config.TicksFor(c.GetUpGuardTime);
+                }
                 return;
             }
 
@@ -110,11 +114,19 @@ namespace Game.Simulation.Systems
                 else if (p.Action == PlayerAction.Slide) ResolveSlide(state, config, i, frame - startup);
             }
 
-            // الزحلقة اللي خلصت فعّالها بدون ما تصيب = رجوع طويل (عقاب)
-            if (p.Action == PlayerAction.Slide && frame == startup + active && !p.ActionResolved)
+            // الزحلقة أو الضربة اللي خلصت فعّالها بدون ما تصيب = رجوع طويل (عقاب)
+            if (frame == startup + active && !p.ActionResolved)
             {
-                p.ActionResolved = true;
-                p.ActionRecoveryOverride = config.TicksFor(c.SlideMissRecovery);
+                if (p.Action == PlayerAction.Slide)
+                {
+                    p.ActionResolved = true;
+                    p.ActionRecoveryOverride = config.TicksFor(c.SlideMissRecovery);
+                }
+                else if (p.Action == PlayerAction.Hit)
+                {
+                    p.ActionResolved = true;
+                    p.ActionRecoveryOverride = config.TicksFor(c.HitWhiffRecovery);
+                }
             }
 
             if (frame > startup + active + recovery) End(ref p);
@@ -163,7 +175,7 @@ namespace Game.Simulation.Systems
             for (int j = 0; j < state.Players.Length; j++)
             {
                 var t = state.Players[j];
-                if (t.Team == hitter.Team || t.Action == PlayerAction.KnockedDown) continue;
+                if (t.Team == hitter.Team || t.Action == PlayerAction.KnockedDown || state.Tick < t.GuardUntilTick) continue;
                 FixedVector2 delta = t.Position - hitter.Position;
                 Fixed d = delta.SqrMagnitude;
                 if (d > rangeSq) continue;
@@ -176,14 +188,8 @@ namespace Game.Simulation.Systems
             h.ActionResolved = true;
 
             int targetTeam = state.Players[target].Team;
-            // الحماية تغلب الضربة
-            if (IsActiveFrame(state, config, target, PlayerAction.Protect))
-            {
-                ScoringSystem.Award(state, config, targetTeam, ScoreKind.Block);
-                return;
-            }
-            // التفادي بتوقيت: الضربة تطيش والضارب يتعاقب
-            if (IsActiveFrame(state, config, target, PlayerAction.Dodge))
+            // الحماية (مع الكرة) والتفادي (بدونها) بتوقيت: الضربة تنصد والضارب يتعاقب برجوع أطول
+            if (IsActiveFrame(state, config, target, PlayerAction.Protect) || IsActiveFrame(state, config, target, PlayerAction.Dodge))
             {
                 Timing(config, PlayerAction.Hit, out _, out _, out int rec);
                 h.ActionRecoveryOverride = rec + config.TicksFor(c.DodgedHitExtraRecovery);

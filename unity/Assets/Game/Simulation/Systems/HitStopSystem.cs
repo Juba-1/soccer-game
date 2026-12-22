@@ -32,6 +32,7 @@ namespace Game.Simulation.Systems
                 p.RecoveryEndTick = Shift(p.RecoveryEndTick);
                 p.PickupLockUntilTick = Shift(p.PickupLockUntilTick);
                 p.GkAlertTick = Shift(p.GkAlertTick);
+                p.GuardUntilTick = Shift(p.GuardUntilTick);
             }
             state.Ball.CarrierSinceTick = Shift(state.Ball.CarrierSinceTick);
             state.Specials.SpotlightEndTick = Shift(state.Specials.SpotlightEndTick);

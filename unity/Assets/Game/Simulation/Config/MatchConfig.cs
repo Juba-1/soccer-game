@@ -340,12 +340,16 @@ namespace Game.Simulation.Config
     {
         // ضربة جسدية (تسديد بدون كرة)
         public Fixed HitStartup, HitActive, HitRecovery;
+        /// <summary>رجوع الضربة اللي طاشت (ما أصابت أحد): أطول من رجوع الإصابة، عشان الضربة التزام والحامل يهرب (D-072).</summary>
+        public Fixed HitWhiffRecovery;
         /// <summary>مدى الضربة من مركز اللاعب.</summary>
         public Fixed HitRange;
         /// <summary>نصف زاوية الضربة قدام اللاعب.</summary>
         public Fixed HitConeHalfAngleDegrees;
         /// <summary>مدة الطيحة للي انضرب.</summary>
         public Fixed KnockdownTime;
+        /// <summary>اللي قام من الطيحة ما ينضرب ولا يطيح من جديد خلال هالمدة (ما فيه قفل ضربات، D-072).</summary>
+        public Fixed GetUpGuardTime;
         /// <summary>سرعة الكرة لما تطير من اللي انضرب (باتجاه الضربة).</summary>
         public Fixed BallPopSpeed;
         public Fixed BallPopLift;
@@ -363,7 +367,7 @@ namespace Game.Simulation.Config
         public Fixed ProtectStartup, ProtectActive, ProtectRecovery;
         // تفادي (حماية بدون كرة): لو انضربت وقت الفعال = الضربة تطيش
         public Fixed DodgeStartup, DodgeActive, DodgeRecovery;
-        /// <summary>رجوع إضافي للضارب لما خصمه يتفادى بتوقيت (عقاب القراءة الغلط).</summary>
+        /// <summary>رجوع إضافي للضارب لما خصمه يتفادى أو يحمي بتوقيت (عقاب القراءة الغلط، الحماية من D-072).</summary>
         public Fixed DodgedHitExtraRecovery;
 
         // توقف عند الاصطدام (Hit-stop): المباراة كلها توقف لحظة عشان الضربة تنحس
@@ -383,10 +387,12 @@ namespace Game.Simulation.Config
 
         public static ContactConfig CreateDefault() => new ContactConfig
         {
-            HitStartup = Fixed.FromRatio(6, 60), HitActive = Fixed.FromRatio(4, 60), HitRecovery = Fixed.FromRatio(18, 60),
+            HitStartup = Fixed.FromRatio(8, 60), HitActive = Fixed.FromRatio(4, 60), HitRecovery = Fixed.FromRatio(18, 60),
+            HitWhiffRecovery = Fixed.FromRatio(28, 60),
             HitRange = Fixed.FromRatio(8, 5),
             HitConeHalfAngleDegrees = Fixed.FromInt(60),
             KnockdownTime = Fixed.FromRatio(45, 60),
+            GetUpGuardTime = Fixed.FromRatio(30, 60),
             BallPopSpeed = Fixed.FromInt(6),
             BallPopLift = Fixed.FromInt(3),
             SlideStartup = Fixed.FromRatio(6, 60), SlideActive = Fixed.FromRatio(10, 60),
@@ -785,10 +791,10 @@ namespace Game.Simulation.Config
             // رد الفعل من 300 لين 120 ملّي ثانية (GDD §10). حتى الخبير ما يتعدى إنسان محترف.
             Levels = new[]
             {
-                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(18, 60), ReactionJitter = Fixed.FromRatio(6, 60), AimError = Fixed.FromRatio(1, 2),    PerfectReleaseChance = Fixed.FromRatio(1, 10),   CounterChance = Fixed.FromRatio(2, 10),   ShootRange = Fixed.FromInt(17), PassAdvantage = Fixed.FromInt(6), KillerTimingError = Fixed.FromRatio(14, 60), SavesForKiller = false },
-                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(14, 60), ReactionJitter = Fixed.FromRatio(4, 60), AimError = Fixed.FromRatio(35, 100), PerfectReleaseChance = Fixed.FromRatio(3, 10),   CounterChance = Fixed.FromRatio(5, 10),   ShootRange = Fixed.FromInt(15), PassAdvantage = Fixed.FromInt(5), KillerTimingError = Fixed.FromRatio(10, 60), SavesForKiller = true },
-                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(10, 60), ReactionJitter = Fixed.FromRatio(3, 60), AimError = Fixed.FromRatio(2, 10),   PerfectReleaseChance = Fixed.FromRatio(55, 100), CounterChance = Fixed.FromRatio(8, 10),   ShootRange = Fixed.FromInt(13), PassAdvantage = Fixed.FromInt(4), KillerTimingError = Fixed.FromRatio(6, 60), SavesForKiller = true },
-                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(7, 60),  ReactionJitter = Fixed.FromRatio(2, 60), AimError = Fixed.FromRatio(1, 10),   PerfectReleaseChance = Fixed.FromRatio(75, 100), CounterChance = Fixed.FromRatio(95, 100), ShootRange = Fixed.FromInt(12), PassAdvantage = Fixed.FromInt(3), KillerTimingError = Fixed.FromRatio(3, 60), SavesForKiller = true },
+                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(18, 60), ReactionJitter = Fixed.FromRatio(6, 60), AimError = Fixed.FromRatio(1, 2),    PerfectReleaseChance = Fixed.FromRatio(1, 10),   CounterChance = Fixed.FromRatio(2, 10),   ShootRange = Fixed.FromInt(17), PassAdvantage = Fixed.FromInt(6), KillerTimingError = Fixed.FromRatio(14, 60), SavesForKiller = false, SlideChance = Fixed.FromRatio(10, 100), ReadChance = Fixed.FromRatio(2, 100) },
+                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(14, 60), ReactionJitter = Fixed.FromRatio(4, 60), AimError = Fixed.FromRatio(35, 100), PerfectReleaseChance = Fixed.FromRatio(3, 10),   CounterChance = Fixed.FromRatio(65, 100),   ShootRange = Fixed.FromInt(15), PassAdvantage = Fixed.FromInt(5), KillerTimingError = Fixed.FromRatio(10, 60), SavesForKiller = true, SlideChance = Fixed.FromRatio(30, 100), ReadChance = Fixed.FromRatio(6, 100) },
+                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(10, 60), ReactionJitter = Fixed.FromRatio(3, 60), AimError = Fixed.FromRatio(2, 10),   PerfectReleaseChance = Fixed.FromRatio(55, 100), CounterChance = Fixed.FromRatio(8, 10),   ShootRange = Fixed.FromInt(13), PassAdvantage = Fixed.FromInt(4), KillerTimingError = Fixed.FromRatio(6, 60), SavesForKiller = true, SlideChance = Fixed.FromRatio(35, 100), ReadChance = Fixed.FromRatio(8, 100) },
+                new CpuLevelConfig { ReactionTime = Fixed.FromRatio(7, 60),  ReactionJitter = Fixed.FromRatio(2, 60), AimError = Fixed.FromRatio(1, 10),   PerfectReleaseChance = Fixed.FromRatio(75, 100), CounterChance = Fixed.FromRatio(95, 100), ShootRange = Fixed.FromInt(12), PassAdvantage = Fixed.FromInt(3), KillerTimingError = Fixed.FromRatio(3, 60), SavesForKiller = true, SlideChance = Fixed.FromRatio(45, 100), ReadChance = Fixed.FromRatio(10, 100) },
             },
         };
     }
@@ -815,5 +821,15 @@ namespace Game.Simulation.Config
         public Fixed KillerTimingError;
         /// <summary>يجمع العداد للضربة القاتلة وما يصرفه على التقوية (قرار أذكى من الصرف أول بأول).</summary>
         public bool SavesForKiller;
+        /// <summary>
+        /// احتمال (كل قراءة) يزحلق على حامل قدامه برا مدى الضربة وداخل مدى الزحلقة (D-072).
+        /// الزحلقة الناجحة تسرق الكرة مباشرة، والفاشلة رجوعها طويل: المستوى الأعلى يخاطر أكثر.
+        /// </summary>
+        public Fixed SlideChance;
+        /// <summary>
+        /// احتمال (كل قراءة) يحمي بلفّة قبل الضربة لو مدافع لاصق فيه ووجهه له (قراءة مسبقة، D-072).
+        /// الضربة تجهيزها 8 إطارات، فالرد بعد ما تبدأ صعب حتى على الخبير؛ القراءة هي اللي تفرق المستويات.
+        /// </summary>
+        public Fixed ReadChance;
     }
 }
