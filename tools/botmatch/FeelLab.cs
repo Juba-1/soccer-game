@@ -30,7 +30,7 @@ internal static class FeelLab
         int rocketTraps = 0, wallBounces = 0, goals = 0, closeGames = 0, blowouts = 0, comebacks = 0;
         long carryTicksTotal = 0; int carrySpells = 0;
         long kickoffToShotTicks = 0; int kickoffShotSamples = 0;
-        int goalsA = 0, goalsB = 0, dodgedHits = 0, instantSteal = 0, shotDeflect = 0, protects = 0, dekes = 0;
+        int passes = 0, lobs = 0, targeted = 0; double passSpeedSum = 0, passDistSum = 0; int goalsA = 0, goalsB = 0, dodgedHits = 0, instantSteal = 0, shotDeflect = 0, protects = 0, dekes = 0;
 
         for (int m = 0; m < matches; m++)
         {
@@ -90,6 +90,13 @@ internal static class FeelLab
                         if (a == PlayerAction.Dodge) dodgedHits++;
                         if (a == PlayerAction.Protect) protects++;
                         if (a == PlayerAction.Deke) dekes++;
+                        if (a == PlayerAction.Recovery && prevAction[i] == PlayerAction.PassWindup)
+                        {
+                            passes++;
+                            passSpeedSum += ball.Velocity.Magnitude.ToDouble();
+                            if (ball.VerticalVelocity > Fixed.Zero) lobs++;
+                            if (ball.IntendedReceiver >= 0) { targeted++; passDistSum += (s.Players[ball.IntendedReceiver].Position - ball.Position).Magnitude.ToDouble(); }
+                        }
                         if (a == PlayerAction.Recovery && prevAction[i] == PlayerAction.ShotWindup && !s.Players[i].IsGoalkeeper)
                         {
                             shots++;
@@ -178,6 +185,7 @@ internal static class FeelLab
         Console.WriteLine($"slides/min {slides / min:F1}   slide steals {slideSteals} ({100.0 * slideSteals / Math.Max(1, slides):F0}%)   protects/min {protects / min:F1}   dekes/min {dekes / min:F1}   dodges/min {dodgedHits / min:F1}   same-tick steals/min {instantSteal / min:F1}");
         Console.WriteLine($"turnovers/min: hit-pop {turnoverHit / min:F1}  slide {turnoverSlide / min:F1}  pass-intercept {interceptPass / min:F1}  loose-won {loosePickupOpp / min:F1}");
         Console.WriteLine($"shots {shots}: goal {Pct(shotGoal, shots)}  gk-catch {Pct(shotCatch, shots)}  gk-parry {Pct(shotParry, shots)}  field-trap {Pct(shotBlockedField, shots)}  body-block {Pct(shotDeflect, shots)}  wide/wall {Pct(shotWide, shots)}  other {Pct(shots - shotGoal - shotCatch - shotParry - shotBlockedField - shotWide - shotDeflect, shots)}");
+        Console.WriteLine($"passes/min {passes / min:F1} (lobs {Pct(lobs, passes)}, to a mate {Pct(targeted, passes)})   avg pass speed {passSpeedSum / Math.Max(1, passes):F1} m/s   avg distance to mate {passDistSum / Math.Max(1, targeted):F1} m");
         Console.WriteLine($"field players trapping balls >18 m/s: {rocketTraps} ({rocketTraps / min:F1}/min)");
         if (idleB) Console.WriteLine($"vs idle: A goals {goalsA}, B goals {goalsB}");
         Console.WriteLine($"final margin <=1: {Pct(closeGames, matches)}  >=3: {Pct(blowouts, matches)}  comeback wins: {Pct(comebacks, matches)}");

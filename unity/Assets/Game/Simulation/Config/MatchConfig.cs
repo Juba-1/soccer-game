@@ -222,7 +222,14 @@ namespace Game.Simulation.Config
         // تمريرة أرضية: ضغطة
         public Fixed GroundPassStartup;
         public Fixed GroundPassRecovery;
+        /// <summary>سرعة التمريرة الأرضية لما ما فيه زميل (للفراغ).</summary>
         public Fixed GroundPassSpeed;
+        /// <summary>
+        /// وزن التمريرة (D-073): التمريرة لزميل تنطلق بسرعة توصله بـArriveSpeed على الأقل
+        /// (الاحتكاك ينقص السرعة بقدر ثابت لكل متر)، بين حدين: القصيرة والمتوسطة بالسرعة الدنيا (حادة)،
+        /// والطويلة أقوى عشان ما توصل ميتة.
+        /// </summary>
+        public Fixed GroundPassArriveSpeed, GroundPassMinSpeed, GroundPassMaxSpeed;
         // تمريرة عالية: مسك الزر لين نهاية تجهيزها
         public Fixed LobPassStartup;
         public Fixed LobPassRecovery;
@@ -268,6 +275,9 @@ namespace Game.Simulation.Config
             GroundPassStartup = Fixed.FromRatio(5, 60),
             GroundPassRecovery = Fixed.FromRatio(10, 60),
             GroundPassSpeed = Fixed.FromInt(20),
+            GroundPassArriveSpeed = Fixed.FromInt(13),
+            GroundPassMinSpeed = Fixed.FromInt(20),
+            GroundPassMaxSpeed = Fixed.FromInt(25),
             LobPassStartup = Fixed.FromRatio(10, 60),
             LobPassRecovery = Fixed.FromRatio(14, 60),
             LobFlightTime = Fixed.One,
