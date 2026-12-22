@@ -208,7 +208,7 @@ namespace Game.Tests.EditMode
         {
             var sim = Duel(Fixed.FromRatio(6, 5), defenderHasBall: false);
             sim.State.Ball.Position = new FixedVector2(Fixed.FromInt(10), Fixed.FromInt(10));
-            // التفادي فعّال من 3 إلى 10؛ نضغطه بعد الضربة بإطارين عشان يغطي الإطار 7
+            // التفادي فعّال من 3 إلى 10؛ نضغطه بعد الضربة بإطارين عشان يغطي الإطار 9 (أول فعّال للضربة)
             sim.Step(Both(InputButtons.Shoot, InputButtons.None));
             sim.Step(Both(InputButtons.None, InputButtons.Protect));
             Idle(sim, 8);
