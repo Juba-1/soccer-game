@@ -10,7 +10,9 @@ start=$(date +%s)
 pip install -q -r tools/thirdparty/requirements-bake.txt || { echo "::warning::bpy install failed; stock clips."; exit 0; }
 if python tools/thirdparty/bake_mocap.py --pack "$PACK" --target "$CHAR/Footballer.fbx" \
      --out "$CHAR/FootballerMocap.fbx" --timings "$CHAR/FootballerMocapTimings.json" 2>&1 | grep -E '^\[mocap\]|Error|Traceback'; then :; fi
-if [ ! -s "$CHAR/FootballerMocap.fbx" ] || [ ! -s "$CHAR/FootballerMocapTimings.json" ]; then
+size=$(stat -c %s "$CHAR/FootballerMocap.fbx" 2>/dev/null || echo 0)
+echo "mocap fbx: $size bytes"
+if [ ! -s "$CHAR/FootballerMocap.fbx" ] || [ ! -s "$CHAR/FootballerMocapTimings.json" ] || [ "$size" -gt 20000000 ]; then
   echo "::warning::mocap bake failed; the build keeps the stock clips."
   rm -f "$CHAR"/FootballerMocap*
 fi

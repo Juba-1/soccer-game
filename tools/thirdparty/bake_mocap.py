@@ -73,6 +73,7 @@ def find_files():
 
 def import_source(path):
     before = set(bpy.data.objects)
+    before_actions = set(bpy.data.actions)
     bpy.ops.import_scene.fbx(filepath=path, automatic_bone_orientation=False)
     new = [o for o in bpy.data.objects if o not in before]
     arm = next(o for o in new if o.type == 'ARMATURE')
@@ -83,11 +84,16 @@ def import_source(path):
     act = arm.animation_data.action if arm.animation_data else None
     if act is None:
         raise RuntimeError('source armature has no action')
+    # ملفات Rokoko فيها حركات ثانية (للمجسمات وغيرها): نشيلها كلها إلا حركة الهيكل،
+    # عشان ما تنصدّر مع حركاتنا (كل الحركات اللي في الملف تنصدّر) ولا يبقى منها شي
+    for a in list(bpy.data.actions):
+        if a not in before_actions and a is not act: bpy.data.actions.remove(a)
     return arm, act
 
 
 def drop(arm):
     acts = [arm.animation_data.action] if arm.animation_data and arm.animation_data.action else []
+    for a in acts: a.use_fake_user = False
     data = arm.data
     top = arm
     while top.parent: top = top.parent
@@ -97,9 +103,7 @@ def drop(arm):
     bpy.data.objects.remove(arm, do_unlink=True)
     bpy.data.armatures.remove(data)
     for a in acts:
-        if a.users == 0: bpy.data.actions.remove(a)
-    for a in list(bpy.data.actions):
-        if a.users == 0 and not a.use_fake_user: bpy.data.actions.remove(a)
+        if a.name in bpy.data.actions: bpy.data.actions.remove(a)
 
 
 class Clip:
@@ -139,10 +143,17 @@ class Clip:
                 self.rot[b].append(rot); self.pos[b].append(loc)
         # أول إطار في ملفات Rokoko وضعية ربط (T) بمكان ثاني: نشيل أي إطار في البداية يقفز منه الورك
         drop_n = 0
-        def tpose(i):    # الذراعين بنفس اتجاه وضعية الربط (T) تقريباً
-            return all(self.rot[b][i].rotation_difference(self.rest_rot[b]).angle < math.radians(12)
-                       for b in ('LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm') if b in self.rot)
-        while self.n - drop_n > 3 and ((self.pos['Hips'][drop_n + 1] - self.pos['Hips'][drop_n]).length > 0.15 or tpose(drop_n)):
+        def local(b, p, i, rest=False):
+            if rest: return self.rest_rot[p].inverted() @ self.rest_rot[b]
+            return self.rot[p][i].inverted() @ self.rot[b][i]
+        pairs = [(b, p) for b, p in (('LeftArm', 'LeftShoulder'), ('RightArm', 'RightShoulder'), ('LeftForeArm', 'LeftArm'),
+                                     ('RightForeArm', 'RightArm')) if b in self.rot and p in self.rot]
+        def tpose(i):    # الذراعين بنفس وضعية الربط (T) نسبة لأكتافها (الاتجاه في العالم ممكن يختلف)
+            return bool(pairs) and all(local(b, p, i).rotation_difference(local(b, p, 0, True)).angle < math.radians(10) for b, p in pairs)
+        def jump(i):     # الورك أو مقدمة القدم ينقز بين إطارين (أسرع من 5 م/ث للورك)
+            return (self.pos['Hips'][i + 1] - self.pos['Hips'][i]).length > 5.0 / fps or any(
+                (self.pos[t][i + 1] - self.pos[t][i]).length > 25.0 / fps for t in ('LeftToe', 'RightToe') if t in self.pos)
+        while self.n - drop_n > 3 and drop_n < int(0.5 * fps) and (jump(drop_n) or tpose(drop_n)):
             drop_n += 1
         if drop_n:
             for b in names:
@@ -247,7 +258,7 @@ def kick_window(clip):
     """لمس الكرة = أسرع لحظة لمقدمة القدم. أعلى نقطة للتحضير = القدم أبعد ما تكون ورا الورك قبلها."""
     best = None
     for s in ('Left', 'Right'):
-        for i in range(clip.n):
+        for i in range(min(int(0.3 * clip.fps), clip.n // 3), clip.n):
             v = clip.speed(clip.toe(s), i)
             if best is None or v > best[0]: best = (v, i, s)
     v, c, side = best
@@ -484,6 +495,7 @@ class Target:
     def write(self, name, frames, fps):
         arm = self.arm
         act = bpy.data.actions.new(name)
+        self.written = getattr(self, 'written', []) + [act]
         act.use_fake_user = True
         arm.animation_data_create()
         arm.animation_data.action = act
@@ -513,6 +525,12 @@ class Target:
 
     def export(self, path, fps):
         arm = self.arm
+        # كل الحركات في الملف تنصدّر: نتأكد إنها حركاتنا المنقولة بس (ولا شي من ملفات الحزمة)
+        ours = getattr(self, 'written', [])
+        for a in list(bpy.data.actions):
+            if a not in ours: bpy.data.actions.remove(a)
+        assert len(bpy.data.actions) == len(ours), 'unexpected actions left before export'
+        log(f'exporting {len(ours)} actions: ' + ', '.join(a.name for a in ours))
         scn = bpy.context.scene
         scn.render.fps = fps; scn.render.fps_base = 1
         arm.animation_data.action = None
