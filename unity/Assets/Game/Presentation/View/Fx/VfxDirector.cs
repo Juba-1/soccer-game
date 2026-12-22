@@ -134,7 +134,9 @@ namespace Game.Presentation.View.Fx
         private void GroundImpact(Vector3 at, float strength, Color ink)
         {
             Vector3 g = new Vector3(at.x, 0.03f, at.z);
-            ParticleKit.One(_groundRings, g, Mathf.Lerp(2.4f, 6.5f, strength), Mathf.Lerp(0.28f, 0.5f, strength), Color.Lerp(ink, HotWhite, 0.45f));
+            // حلقة بلون الضارب (مو أبيض: الأبيض الشفاف يطلع مثل دخان رمادي على الحجر الغامق)
+            Color ring = Color.Lerp(ink, HotWhite, 0.15f) * 0.75f;
+            ParticleKit.One(_groundRings, g, Mathf.Lerp(2.0f, 5.0f, strength), Mathf.Lerp(0.24f, 0.42f, strength), ring);
             if (Fire || strength > 0.6f)
                 ParticleKit.One(_groundCracks, g + Vector3.up * 0.01f, Mathf.Lerp(1.6f, 3.8f, strength), Mathf.Lerp(0.7f, 1.6f, strength), Fire ? new Color(1f, 0.62f, 0.25f) : Color.Lerp(ink, HotWhite, 0.3f), default, Random.Range(0f, 360f));
         }
@@ -375,7 +377,7 @@ namespace Game.Presentation.View.Fx
             ParticleKit.One(_stars, ball, 5.8f, 0.2f, HotWhite);
             ParticleKit.One(_glow, ball, 6.5f, 0.38f, Color.Lerp(team, HotWhite, 0.35f));
             ParticleKit.One(_rings, ball, 6f, 0.45f, Color.Lerp(team, Color.white, 0.3f));
-            ParticleKit.One(_groundRings, new Vector3(ball.x, 0.04f, ball.z), 14f, 0.7f, Color.Lerp(team, HotWhite, 0.4f));
+            ParticleKit.One(_groundRings, new Vector3(ball.x, 0.04f, ball.z), 12f, 0.6f, Color.Lerp(team, HotWhite, 0.2f) * 0.8f);
             if (GameSession.Shake) _post?.Impact();
             ParticleKit.Burst(_sparks, N(140), ball, Vector3.up, 100f, 6f, 20f, 0.1f, 0.22f, 0.6f, 1.4f, SparkColor(element), 0.5f);
             if (element == TeamElement.Fire)
