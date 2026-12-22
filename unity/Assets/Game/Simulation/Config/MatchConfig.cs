@@ -152,6 +152,11 @@ namespace Game.Simulation.Config
         public Fixed CarryTurnRateDegrees;
         /// <summary>مضاعف سرعة اللف مع التيربو (أقل من 1: السرعة تكلفك تحكم).</summary>
         public Fixed TurboTurnFactor;
+        /// <summary>
+        /// تماسك القدم (D-074): الزمن اللي يبني فيه اللاعب سرعة الجري كاملة بالعرض لما يقطع لاتجاه ثاني.
+        /// التسارع العادي للسرعة باتجاه الجري، والفرملة لما العصا عكسه بقوة StopTime، والعرضي بهذا.
+        /// </summary>
+        public Fixed TurnGripTime;
 
         public static PlayerMovementConfig CreateDefault() => new PlayerMovementConfig
         {
@@ -164,6 +169,7 @@ namespace Game.Simulation.Config
             TurnRateDegrees = Fixed.FromInt(720),
             CarryTurnRateDegrees = Fixed.FromInt(540),
             TurboTurnFactor = Fixed.FromRatio(7, 10),
+            TurnGripTime = Fixed.FromRatio(15, 100),
         };
     }
 
