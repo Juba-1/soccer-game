@@ -59,6 +59,40 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
+        public void CpuDuel_UsesTheWholeTriangle_HitsSlidesProtectsAndJumps()
+        {
+            // D-072: الدفاع مو ضربات بس، والحامل يرد. نعد بداية كل فعل في مباراة كاملة.
+            var config = ShortMatchConfig();
+            var sim = new MatchSimulation(config, 41);
+            var a = new CpuController(config, 0, CpuLevel.Hard, 7);
+            var b = new CpuController(config, 1, CpuLevel.Hard, 8);
+            var previous = new PlayerAction[sim.State.Players.Length];
+            int hits = 0, slides = 0, protects = 0, dekes = 0;
+            while (sim.State.Phase != MatchPhase.FullTime)
+            {
+                var input = new FrameInput();
+                input[0] = a.Decide(sim.State);
+                input[1] = b.Decide(sim.State);
+                sim.Step(input);
+                for (int i = 0; i < previous.Length; i++)
+                {
+                    var act = sim.State.Players[i].Action;
+                    if (act == previous[i]) continue;
+                    if (act == PlayerAction.Hit) hits++;
+                    if (act == PlayerAction.Slide) slides++;
+                    if (act == PlayerAction.Protect) protects++;
+                    if (act == PlayerAction.Deke) dekes++;
+                    previous[i] = act;
+                }
+            }
+            Assert.Greater(hits, 0, "hits");
+            Assert.Greater(slides, 0, "slides");
+            Assert.Greater(protects, 0, "protects");
+            Assert.Greater(dekes, 0, "jumps over slides");
+            Assert.Less(hits, 3 * slides, "hits no longer drown out every other tackle");
+        }
+
+        [Test]
         public void HigherDifficulty_BeatsLowerDifficulty_WithoutExtraStats()
         {
             // نفس الفرق ونفس السرعات: الفرق بس في رد الفعل ودقة القرار والتنفيذ

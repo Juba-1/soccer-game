@@ -80,7 +80,7 @@ Shader "Hidden/Game/PostFx"
             half4 frag (v2f i) : SV_Target
             {
                 half3 bloom = tex2D(_BloomTex, i.uv).rgb;
-                // تموج الحرارة (D-071): الصورة تتموج شوي فوق الأشياء الحارة بس (الحمم والنار)، والتوهج نفسه خريطة الحرارة
+                // تموج الحرارة (D-076): الصورة تتموج شوي فوق الأشياء الحارة بس (الحمم والنار)، والتوهج نفسه خريطة الحرارة
                 float2 uv = i.uv;
                 half heat = saturate(dot(bloom, half3(0.5, 0.35, 0.15)) * 1.6);
                 float2 hp = i.uv * float2(38, 22) + float2(0, _Time.y * _Haze.y);

@@ -58,7 +58,7 @@ namespace Game.Presentation.View.Art
                 // أرض صخر بركاني (ألواح بازلت مكسرة) بدل العشب: الشخصيات تبان فاتحة عليها، والخطوط دافية تلمع، والجمر في الأطراف بس
                 pitchMat.SetFloat("_Rock", 1f);
                 if (Game.Presentation.Match.DeviceTier.Low) pitchMat.EnableKeyword("_LOW");
-                // A: الحجر الدافي (بني محمر)، B: البازلت البارد. مناطق كبيرة تخلط بينهم (D-071)
+                // A: الحجر الدافي (بني محمر)، B: البازلت البارد. مناطق كبيرة تخلط بينهم (D-076)
                 pitchMat.SetColor("_RockA", new Color(0.42f, 0.29f, 0.22f));
                 pitchMat.SetColor("_RockB", new Color(0.25f, 0.215f, 0.235f));
                 pitchMat.SetColor("_LineColor", new Color(1f, 0.925f, 0.79f));

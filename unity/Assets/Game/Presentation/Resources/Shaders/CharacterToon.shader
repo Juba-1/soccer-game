@@ -52,7 +52,7 @@ Shader "Game/CharacterToon"
             {
                 v2f o;
                 o.pos = UnityObjectToClipPos(v.vertex);
-                // المجسمات منخفضة المضلعات: التظليل من النورمال الناعم (من الاستيراد، w = 2) بدل الوجوه المسطحة (D-071)
+                // المجسمات منخفضة المضلعات: التظليل من النورمال الناعم (من الاستيراد، w = 2) بدل الوجوه المسطحة (D-076)
                 float3 nObj = v.tangent.w > 1.5 ? lerp(v.normal, v.tangent.xyz, 0.8) : v.normal;
                 o.n = UnityObjectToWorldNormal(nObj);
                 o.v = normalize(WorldSpaceViewDir(v.vertex));
@@ -148,7 +148,7 @@ Shader "Game/CharacterToon"
                 float trimMask = 0;
                 if (abs(_Garment) > 0.5) albedo = kitPrint(albedo, i.rest, trimMask);
 
-                // نوع السطح (D-071): قماش، جلد، شعر، لامع (أحذية وقفازات)، عين. الشخصيات المرسومة (-1): الجلد من لون الخامة
+                // نوع السطح (D-076): قماش، جلد، شعر، لامع (أحذية وقفازات)، عين. الشخصيات المرسومة (-1): الجلد من لون الخامة
                 float skin = step(0.5, _Surface) * step(_Surface, 1.5);
                 float hair = step(1.5, _Surface) * step(_Surface, 2.5);
                 float gloss = step(2.5, _Surface) * step(_Surface, 3.5);
@@ -202,7 +202,7 @@ Shader "Game/CharacterToon"
             }
             ENDCG
         }
-        // خط حول الشخصية (D-071): نسخة مكبرة من المجسم بوجوه خلفية بلون غامق. الاتجاه من النورمال الناعم
+        // خط حول الشخصية (D-076): نسخة مكبرة من المجسم بوجوه خلفية بلون غامق. الاتجاه من النورمال الناعم
         // اللي يحطه CharacterModelImport في الـtangent (ما ينكسر عند الحواف الحادة)، والعرض بالبكسل ثابت على أي مسافة.
         Pass
         {

@@ -18,7 +18,7 @@ namespace Game.Presentation.View
     public sealed class PlayerAvatar
     {
         private const string DefaultModel = "Characters/Footballer";
-        // ظل أجرأ (D-071): كفوف وأحذية أكبر شوي مثل شخصيات الأركيد (القفازات أكبر للحارس). عرض فقط
+        // ظل أجرأ (D-076): كفوف وأحذية أكبر شوي مثل شخصيات الأركيد (القفازات أكبر للحارس). عرض فقط
         private const float HandScale = 1.22f, KeeperHandScale = 1.38f, FootScale = 1.16f;
 
         // مقاسة في Blender (tools/art/footballer.json). أسماء الحركات وتوقيتاتها لكل شخصية في MoveSet،

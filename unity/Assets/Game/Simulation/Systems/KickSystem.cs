@@ -155,27 +155,56 @@ namespace Game.Simulation.Systems
             FixedVector2 aim = AimDirection(state, i, pin);
             int mate = FindPassTarget(state, config, i, aim, ConeFor(config, pin));
             if (mate < 0 && state.Phase == MatchPhase.Kickoff) mate = NearestTeammate(state, i);
-            FixedVector2 dir = aim;
-            if (mate >= 0)
-            {
-                // نصوب على مكانه المتوقع لما توصله الكرة (تقدير بدون الاحتكاك)
-                var m = state.Players[mate];
-                Fixed travel = (m.Position - from).Magnitude / k.GroundPassSpeed;
-                dir = (m.Position + m.Velocity * travel - from).Normalized;
-                if (dir == FixedVector2.Zero) dir = aim;
-            }
-            Release(state, config, i, dir * k.GroundPassSpeed, Fixed.Zero, config.TicksFor(k.GroundPassRecovery));
+            FixedVector2 velocity = aim * k.GroundPassSpeed;
+            if (mate >= 0) velocity = WeightedPass(state, config, from, mate, aim);
+            Release(state, config, i, velocity, Fixed.Zero, config.TicksFor(k.GroundPassRecovery));
             GiveControlToReceiver(state, config, i, mate);
         }
 
-        /// <summary>تمريرة أرضية فورية لزميل محدد (البداية التلقائية من الوسط).</summary>
+        /// <summary>تمريرة أرضية فورية لزميل محدد (البداية التلقائية من الوسط، وتوزيع الحارس).</summary>
         public static void ForceGroundPass(MatchState state, MatchConfig config, int passer, int mate)
         {
-            var k = config.Kick;
-            FixedVector2 dir = (state.Players[mate].Position - state.Ball.Position).Normalized;
-            if (dir == FixedVector2.Zero) dir = state.Players[passer].Facing;
-            Release(state, config, passer, dir * k.GroundPassSpeed, Fixed.Zero, config.TicksFor(k.GroundPassRecovery));
+            FixedVector2 fallback = state.Players[passer].Facing;
+            Release(state, config, passer, WeightedPass(state, config, state.Ball.Position, mate, fallback), Fixed.Zero, config.TicksFor(config.Kick.GroundPassRecovery));
             GiveControlToReceiver(state, config, passer, mate);
+        }
+
+        /// <summary>
+        /// سرعة واتجاه التمريرة الأرضية لزميل (D-073): تنطلق بسرعة توصله بـGroundPassArriveSpeed
+        /// (الاحتكاك النسبي ينقص السرعة بقدر ثابت لكل متر: v = v0 - احتكاك × مسافة)، وتصوب على مكانه
+        /// لما توصله الكرة، محسوب بنفس خطوات فيزياء الكرة (مع الاحتكاك)، مرتين عشان المكان والزمن يتفقون.
+        /// </summary>
+        public static FixedVector2 WeightedPass(MatchState state, MatchConfig config, FixedVector2 from, int mate, FixedVector2 fallback)
+        {
+            var k = config.Kick;
+            var m = state.Players[mate];
+            FixedVector2 target = m.Position;
+            Fixed speed = k.GroundPassSpeed;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                Fixed distance = (target - from).Magnitude;
+                speed = Fixed.Clamp(k.GroundPassArriveSpeed + config.Ball.GroundFriction * distance, k.GroundPassMinSpeed, k.GroundPassMaxSpeed);
+                int ticks = BallTravelTicks(config, speed, distance);
+                target = m.Position + m.Velocity * (config.DeltaTime * ticks);
+            }
+            FixedVector2 dir = (target - from).Normalized;
+            if (dir == FixedVector2.Zero) dir = fallback;
+            return dir * speed;
+        }
+
+        /// <summary>كم خطوة تحتاج كرة أرضية بسرعة speed عشان تقطع distance (نفس ترتيب BallPhysicsSystem: احتكاك ثم حركة).</summary>
+        public static int BallTravelTicks(MatchConfig config, Fixed speed, Fixed distance)
+        {
+            Fixed dt = config.DeltaTime;
+            Fixed v = speed, covered = Fixed.Zero;
+            int maxTicks = config.TicksPerSecond * 3;
+            for (int t = 1; t <= maxTicks; t++)
+            {
+                v = v - v * (config.Ball.GroundFriction * dt);
+                covered = covered + v * dt;
+                if (covered >= distance) return t;
+            }
+            return maxTicks;
         }
 
         private static void FireLob(MatchState state, MatchConfig config, int i, PlayerInput pin)

@@ -40,7 +40,57 @@ namespace Game.Simulation.Systems
             }
 
             if (best == BallState.NoCarrier) return;
+            if (DeflectsShot(state, config, best))
+            {
+                BlockShot(state, config, best);
+                return;
+            }
             TakeBall(state, config, best);
+        }
+
+        /// <summary>
+        /// تسديدة سريعة تضرب لاعب ميدان (مو حارس، ومو حاجز لمسة أولى) ترتد من جسمه بدل ما تلتصق في رجله (D-071).
+        /// التمريرات والكرات البطيئة تنمسك عادي.
+        /// </summary>
+        public static bool DeflectsShot(MatchState state, MatchConfig config, int player)
+        {
+            var ball = state.Ball;
+            var p = state.Players[player];
+            if (ball.LastKickKind != BallState.KickShot || p.IsGoalkeeper || p.QueuedKick != Game.Simulation.Input.InputButtons.None) return false;
+            Fixed min = config.Contact.ShotBlockMinSpeed;
+            return ball.Velocity.SqrMagnitude > min * min;
+        }
+
+        /// <summary>
+        /// الكرة ترتد من جسم اللاعب (انعكاس حول خط المركزين، أضعف وترتفع شوي) وتصير حرة.
+        /// صد تسديدة الخصم = نقاط صد. التسديدة الخاصة (الضوء والقاتلة) تطيّح اللي صدها: ضحى بجسمه.
+        /// </summary>
+        public static void BlockShot(MatchState state, MatchConfig config, int player)
+        {
+            var c = config.Contact;
+            ref BallState ball = ref state.Ball;
+            ref PlayerState p = ref state.Players[player];
+            FixedVector2 normal = (ball.Position - p.Position).Normalized;
+            FixedVector2 v = ball.Velocity;
+            if (normal == FixedVector2.Zero) normal = -v.Normalized;
+            Fixed along = FixedVector2.Dot(v, normal);
+            if (along < Fixed.Zero) v = v - normal * (along * 2);
+            int shooter = ball.LastKicker;
+            bool special = ball.SpecialShot != BallState.SpecialNone;
+            FixedVector2 push = ball.Velocity.Normalized;
+
+            ball.Velocity = v * c.ShotBlockRestitution;
+            ball.VerticalVelocity = c.ShotBlockLift;
+            ball.LastKicker = BallState.NoCarrier;
+            ball.LastKickKind = BallState.KickNone;
+            ball.SpecialShot = BallState.SpecialNone;
+            ball.IntendedReceiver = BallState.NoCarrier;
+            p.PickupLockUntilTick = state.Tick + config.TicksFor(c.ShotBlockPickupLock);
+
+            if (shooter >= 0 && state.Players[shooter].Team != p.Team)
+                ScoringSystem.Award(state, config, p.Team, ScoreKind.Block);
+            if (special && !p.Powered && state.Tick >= p.GuardUntilTick) ContactSystem.KnockDown(state, config, player, push);
+            HitStopSystem.Start(state, config, c.HitStopOnShotBlock);
         }
 
         /// <summary>اللاعب يمسك الكرة الحرة.</summary>
