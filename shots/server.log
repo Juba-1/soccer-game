@@ -1,0 +1,6 @@
+game on http://localhost:8080/  (online relay on /ws), serving /home/runner/work/soccer-game/soccer-game/webgl/soccer-game
+room ci: 1 player(s)
+room ci: 2 player(s)
+room ci: match started
+room ci: player left
+room ci: player left
