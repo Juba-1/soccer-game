@@ -17,7 +17,7 @@
 # الاستخدام:
 #   python bake_mocap.py --pack <dir> --target <Footballer.fbx> --out <FootballerMocap.fbx> --timings <json>
 #   python bake_mocap.py --pack <dir> --analyze <out.txt>      (وصف رقمي لكل مقطع، للتجربة)
-#   --source-rig <fbx>: تجربة محلية بهيكل بديل بنفس الأسماء بدل الحزمة (tools/thirdparty/test_bake.py)
+#   --files 08=<fbx>,...: مصادر بديلة بدل الحزمة للتجربة المحلية (tools/thirdparty/test_bake.py يصنعها من شخصياتنا)
 import bpy, sys, os, re, json, math, argparse
 from mathutils import Vector, Quaternion, Matrix
 
