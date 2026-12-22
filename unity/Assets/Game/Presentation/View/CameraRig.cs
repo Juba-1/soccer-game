@@ -203,7 +203,8 @@ namespace Game.Presentation.View
             if (elapsed < .47f) return;
             int team = 1 - state.KickoffTeam;
             int scorer = state.Ball.LastKicker;
-            if (scorer < 0 || state.Players[scorer].Team != team) scorer = state.ControlledPlayer[team];
+            if (scorer < 0 || state.Players[scorer].Team != team) scorer = ControlledOf(state, team);
+            if (scorer < 0) return;
             Vector3 feet = view.PlayerPosition(scorer);
             if (feet.z < -_halfWidth + 5.8f || Mathf.Abs(feet.x) > _halfLength - 1.8f) return;
             float t = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.47f, 2.45f, elapsed));
@@ -290,5 +291,16 @@ namespace Game.Presentation.View
             smoothTime <= 0f ? 1f : 1f - Mathf.Exp(-deltaTime / smoothTime);
 
         private static float Cot(float radians) => 1f / Mathf.Tan(radians);
-    }
+    
+        /// <summary>اللاعب اللي يتحكم فيه أحد من الفريق (الأيدي ما تساوي الفرق دائماً: يد وحدة، أو 2 ضد 2).</summary>
+        private static int ControlledOf(MatchState state, int team)
+        {
+            for (int c = 0; c < state.ControlledPlayer.Length; c++)
+            {
+                int p = state.ControlledPlayer[c];
+                if (p >= 0 && p < state.Players.Length && state.Players[p].Team == team) return p;
+            }
+            return -1;
+        }
+}
 }

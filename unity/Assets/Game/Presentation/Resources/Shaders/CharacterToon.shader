@@ -26,6 +26,8 @@ Shader "Game/CharacterToon"
             #pragma target 3.0
             #pragma vertex vert
             #pragma fragment frag
+            // _LOW: الجوال. الطقم بلونه وخطوطه البسيطة، بدون الرقم والزخرفة (حساب أقل على كل بكسل لاعب)
+            #pragma multi_compile_local _ _LOW
             #include "UnityCG.cginc"
             #include "ArenaLighting.cginc"
 
@@ -95,6 +97,10 @@ Shader "Game/CharacterToon"
                 float cuff = keeper ? 0.544 : 0.248;
                 float3 ink = float3(0.055, 0.085, 0.18);
                 float3 cloth = baseColor * lerp(0.70, 1.09, smoothstep(1.04, 1.46, p.y));
+                #if defined(_LOW)
+                float lowTrim = min(abs(ax - cuff) - 0.018, abs(p.y - 1.051) - 0.012);
+                return lerp(cloth, _Trim.rgb, 1 - smoothstep(-aa, aa, lowTrim));
+                #endif
                 // Wind: swept twin wings. Fire: asymmetric sash and a dark shoulder.
                 float motif = _Garment > 0 ? p.y - 1.308 - ax * 0.64 : p.y - 1.343 - p.x * 0.86;
                 float field = min(abs(motif) - 0.031, abs(motif + 0.064) - 0.009);

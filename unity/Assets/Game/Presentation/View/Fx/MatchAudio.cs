@@ -46,9 +46,8 @@ namespace Game.Presentation.View.Fx
 
         public void Dispose()
         {
-            if (--users > 0 || bank == null) return;
-            foreach (var clip in bank) UnityEngine.Object.Destroy(clip);
-            bank = null;
+            // الأصوات تنصنع مرة وحدة وتبقى طول تشغيل اللعبة: صنعها من جديد مع كل مباراة يعلّق الجوال
+            users = System.Math.Max(0, users - 1);
         }
 
         private static AudioSource Source(GameObject bus)
@@ -218,12 +217,24 @@ namespace Game.Presentation.View.Fx
                         if (cue == Cue.Check) y += 1.45*air*Math.Exp(-t*21);
                         break;
                 }
-                y *= Math.Min(1, i/22.0) * Math.Min(1, (count-1-i)/350.0);
+                if (cue != Cue.Roar) y *= Math.Min(1, i/22.0) * Math.Min(1, (count-1-i)/350.0);
                 pcm[i] = (float)y;
                 peak = Math.Max(peak, Math.Abs(y));
             }
             float gain = (float)(.87 / peak);
             for (int i=0; i<count; i++) pcm[i] *= gain;
+            if (cue == Cue.Roar)
+            {
+                // صوت الجمهور يدور بلا انقطاع: آخر 80ms تندمج في البداية، فما فيه سكتة ولا طقة كل دورة
+                int fade = Rate * 8 / 100, loop = count - fade;
+                for (int k = 0; k < fade; k++)
+                {
+                    float a = (float)k / fade;
+                    pcm[k] = pcm[k] * a + pcm[loop + k] * (1f - a);
+                }
+                System.Array.Resize(ref pcm, loop);
+                count = loop;
+            }
             var clip = AudioClip.Create("Volcano " + cue, count, 1, Rate, false);
             clip.SetData(pcm, 0);
             return clip;

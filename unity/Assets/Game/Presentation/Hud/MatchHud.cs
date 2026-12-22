@@ -124,12 +124,24 @@ namespace Game.Presentation.Hud
                 BroadcastArt.Crest(new Rect(logo, y+3f, 60f,60f),team,highlight);
                 Label(new Rect(name,y,125f,height),kit.Short,38,Color.white,TextAnchor.MiddleCenter);
                 BroadcastArt.Tab(new Rect(score,y,76f,height), kit.Primary);
-                Label(new Rect(score,y-1f,76f,height),state.Score[team].ToString(),46,Color.white,TextAnchor.MiddleCenter);
+                Label(new Rect(score,y-1f,76f,height),Num(state.Score[team]),46,Color.white,TextAnchor.MiddleCenter);
             }
             int remaining = Mathf.Max(0,MatchFlowSystem.PeriodLengthTicks(state,config)-state.PeriodClockTicks);
             int seconds = Mathf.CeilToInt(remaining/(float)config.TicksPerSecond);
-            Label(new Rect(mid-72f,y+1,144f,41f),$"{seconds / 60}:{seconds % 60:00}",35,seconds<=10 ? BroadcastArt.Flare : Color.white,TextAnchor.MiddleCenter);
+            Label(new Rect(mid-72f,y+1,144f,41f),Clock(seconds),35,seconds<=10 ? BroadcastArt.Flare : Color.white,TextAnchor.MiddleCenter);
             Label(new Rect(mid-80f,y+40,160f,21f),PeriodName(state),14,Gold,TextAnchor.MiddleCenter);
+        }
+
+        // نصوص النتيجة والوقت تتكرر كل إطار: نخزنها بدل ما نصنع نص جديد كل مرة (أقل تعليق على الجوال)
+        private static readonly string[] Numbers = BuildNumbers();
+        private static string[] BuildNumbers() { var n = new string[100]; for (int i = 0; i < n.Length; i++) n[i] = i.ToString(); return n; }
+        private static string Num(int v) => v >= 0 && v < Numbers.Length ? Numbers[v] : v.ToString();
+        private static int _clockSeconds = -1;
+        private static string _clockText = "";
+        private static string Clock(int seconds)
+        {
+            if (seconds != _clockSeconds) { _clockSeconds = seconds; _clockText = $"{seconds / 60}:{seconds % 60:00}"; }
+            return _clockText;
         }
 
         private static string PeriodName(MatchState state)
@@ -246,7 +258,7 @@ namespace Game.Presentation.Hud
                 if (sp.z <= 0f) continue;
                 float x = sp.x / scale, y = (Screen.height - sp.y) / scale;
                 string tag = Game.Presentation.Match.GameSession.Spectating || Game.Presentation.Match.LaunchOptions.Demo
-                    ? _kits[c].Short : c == 1 && secondIsCpu ? "CPU" : ControllerTags[c];
+                    ? _kits[p.Team].Short : c == 1 && secondIsCpu ? "CPU" : ControllerTags[c];
                 var col = ControllerColors[c];
                 DrawPillText(new Rect(x - 26f, y - 34f, 52f, 26f), tag, 16, col);
                 // سهم صغير تحت العلامة

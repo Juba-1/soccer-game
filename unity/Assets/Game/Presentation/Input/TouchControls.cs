@@ -36,12 +36,12 @@ namespace Game.Presentation.Input
         // الأزرار حسب منطق المحاكاة: Shoot بدون كرة = ضربة، Deke بدون كرة = زحلقة، Pass بدون كرة = تبديل اللاعب
         private static readonly Button[] Buttons =
         {
+            // خمسة أزرار بس (D-069). الحماية/المراوغة: لمستين سريعتين على العصا، والكاميرا من الإعدادات.
             new Button { Bit = InputButtons.Shoot, Attack = "SHOOT", Defend = "HIT", AttackColor = Fire, DefendColor = Red, Center = new Vector2(140f, 162f), Size = 164f },
             new Button { Bit = InputButtons.Pass, Attack = "PASS", Defend = "SWITCH", AttackColor = Green, DefendColor = Teal, Center = new Vector2(317f, 111f), Size = 146f },
             new Button { Bit = InputButtons.Deke, Attack = "JUMP", Defend = "SLIDE", AttackColor = Gold, DefendColor = new Color(1f, 0.55f, 0.15f), Center = new Vector2(135f, 350f), Size = 132f },
-            new Button { Bit = InputButtons.Protect, Attack = "GUARD", Defend = "DODGE", AttackColor = Teal, DefendColor = Gold, Center = new Vector2(306f, 294f), Size = 128f },
+            new Button { Bit = InputButtons.Power, Attack = "POWER", Defend = "POWER", AttackColor = Purple, DefendColor = Purple, Center = new Vector2(306f, 294f), Size = 128f },
             new Button { Bit = InputButtons.Turbo, Attack = "TURBO", Defend = "TURBO", AttackColor = Blue, DefendColor = Blue, Center = new Vector2(493f, 115f), Size = 136f },
-            new Button { Bit = InputButtons.Power, Attack = "POWER", Defend = "POWER", AttackColor = Purple, DefendColor = Purple, Center = new Vector2(474f, 285f), Size = 124f },
         };
 
         /// <summary>الكرة مع لاعبي (MatchRunner يحدثها كل إطار). تغير أسماء الأزرار وألوانها.</summary>
@@ -59,10 +59,12 @@ namespace Game.Presentation.Input
         private Vector2 _stickOrigin, _stickNow;
         private InputButtons _held, _pending;
         private Vector2 _move;
-        private bool _pauseDown, _pausePressed, _cameraDown;
-        public bool CameraPressed { get; private set; }
+        private bool _pauseDown, _pausePressed;
         private const float PauseSize = 98f;
-        private Rect CameraRect => new Rect(_ui.Safe.xMax - PauseSize - 28f, _ui.Safe.y + 24f, PauseSize, PauseSize);
+        // لمستين سريعتين على العصا = حماية الكرة / مراوغة (Protect)، بدل زر سادس
+        private const float DoubleTapTime = 0.3f, DoubleTapReach = 90f;
+        private float _lastStickStart = -10f, _protectAt = -10f;
+        private Vector2 _lastStickOrigin;
 
         /// <summary>زر الإيقاف فوق يسار، داخل المنطقة الآمنة (بعيد عن النتوء).</summary>
         private Rect PauseRect
@@ -94,7 +96,7 @@ namespace Game.Presentation.Input
             _held = _pending = InputButtons.None;
             _move = Vector2.zero;
             _stickTouch = -1;
-            _pauseDown = _pausePressed = _cameraDown = CameraPressed = false;
+            _pauseDown = _pausePressed = false;
             _blockUntilRelease = true;
         }
 
@@ -105,9 +107,9 @@ namespace Game.Presentation.Input
         {
             _held = InputButtons.None;
             _move = Vector2.zero;
-            bool pauseNow = false, cameraNow = false;
+            bool pauseNow = false;
             var ts = Touchscreen.current;
-            _pausePressed = CameraPressed = false;
+            _pausePressed = false;
             if (ts == null) { Reset(); _blockUntilRelease = false; return; }
             float scale = _ui.Scale;
             float width = _ui.Width;
@@ -120,7 +122,6 @@ namespace Game.Presentation.Input
                 _blockUntilRelease = false;
             }
             var pauseRect = PauseRect;
-            var cameraRect = CameraRect;
             _safe = _ui.Safe;
             foreach (var t in ts.touches)
             {
@@ -135,7 +136,6 @@ namespace Game.Presentation.Input
                     _stickNow = p;
                     continue;
                 }
-                if (cameraRect.Contains(p)) { cameraNow = true; continue; }
                 if (pauseRect.Contains(p)) { pauseNow = true; continue; }
                 // Only the nearest target can claim this finger. Independent fingers can combine actions.
                 InputButtons nearest = InputButtons.None;
@@ -157,6 +157,13 @@ namespace Game.Presentation.Input
                 }
                 if (_stickTouch < 0 && p.x < width * StickZone)
                 {
+                    if (Time.unscaledTime - _lastStickStart < DoubleTapTime && (p - _lastStickOrigin).sqrMagnitude < DoubleTapReach * DoubleTapReach)
+                    {
+                        _pending |= InputButtons.Protect;
+                        _protectAt = Time.unscaledTime;
+                        _lastStickStart = -10f;
+                    }
+                    else { _lastStickStart = Time.unscaledTime; _lastStickOrigin = p; }
                     _stickTouch = id;
                     _stickOrigin = p;
                     _stickNow = p;
@@ -166,8 +173,6 @@ namespace Game.Presentation.Input
             if (!stickAlive) _stickTouch = -1;
             _pausePressed = pauseNow && !_pauseDown && Active;
             _pauseDown = pauseNow;
-            CameraPressed = cameraNow && !_cameraDown && Active;
-            _cameraDown = cameraNow;
             if (_stickTouch >= 0)
             {
                 Vector2 d = (_stickNow - _stickOrigin) / StickRadius;
@@ -199,6 +204,14 @@ namespace Game.Presentation.Input
                 _ui.Circle(new Rect(_stickOrigin.x - StickRadius, _stickOrigin.y - StickRadius, StickRadius * 2f, StickRadius * 2f), new Color(1f, 1f, 1f, 0.12f));
                 Vector2 knob = _stickOrigin + Vector2.ClampMagnitude(_stickNow - _stickOrigin, StickRadius);
                 _ui.Circle(new Rect(knob.x - 54f, knob.y - 54f, 108f, 108f), new Color(1f, 1f, 1f, 0.45f));
+                float sinceProtect = Time.unscaledTime - _protectAt;
+                if (sinceProtect < 0.45f)
+                {
+                    // تأكيد صغير إن اللمستين انحسبت: حلقة تكبر وتختفي، واسم الحركة حسب الموقف
+                    float k = sinceProtect / 0.45f, rr = StickRadius * (0.7f + 0.6f * k);
+                    _ui.Circle(new Rect(_stickOrigin.x - rr, _stickOrigin.y - rr, rr * 2f, rr * 2f), new Color(0.3f, 0.85f, 0.85f, 0.35f * (1f - k)));
+                    _ui.Text(new Rect(_stickOrigin.x - 100f, _stickOrigin.y - StickRadius - 46f, 200f, 36f), _hasBall ? "GUARD" : "DODGE", 24, new Color(1f, 1f, 1f, 1f - k));
+                }
             }
             else if (!GameSession.Spectating)
             {
@@ -210,9 +223,6 @@ namespace Game.Presentation.Input
             _ui.Circle(pr, new Color(0.03f, 0.03f, 0.06f, 0.55f));
             _ui.Fill(new Rect(pr.x + pr.width * 0.36f, pr.y + pr.height * 0.3f, pr.width * 0.1f, pr.height * 0.4f), Color.white);
             _ui.Fill(new Rect(pr.x + pr.width * 0.54f, pr.y + pr.height * 0.3f, pr.width * 0.1f, pr.height * 0.4f), Color.white);
-            var cr = CameraRect;
-            _ui.Circle(cr, new Color(.03f, .03f, .06f, _cameraDown ? .86f : .55f));
-            _ui.Text(cr, "CAM", 22, Color.white);
             if (GameSession.Spectating) { _ui.End(old); return; }
             foreach (var b in Buttons)
             {

@@ -30,7 +30,7 @@ namespace Game.Editor
                     ShapeHead(part.name, mesh, toBody);
                     continue;
                 }
-                if (part.name != "Shirt" && part.name != "KeeperShirt" && part.name != "Shorts") continue;
+                if (part.name != "Shirt" && part.name != "KeeperShirt" && part.name != "Socks") continue;   // نفس القطع اللي ArtMaterials يطبع عليها
                 var rest = new List<Vector3>(mesh.vertexCount);
                 foreach (var point in mesh.vertices) rest.Add(toBody.MultiplyPoint3x4(point));
                 mesh.SetUVs(2, rest);

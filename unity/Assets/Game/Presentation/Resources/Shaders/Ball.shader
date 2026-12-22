@@ -14,7 +14,7 @@ Shader "Game/Ball"
         Pass
         {
             Cull Front
-            ZWrite Off
+            ZWrite On
             CGPROGRAM
             #pragma vertex outlineVert
             #pragma fragment outlineFrag

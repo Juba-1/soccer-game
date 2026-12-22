@@ -219,10 +219,13 @@ Shader "Game/Pitch"
                     lava = hot * (core * 1.1 + halo * halo * 0.35) * vary * pulse * calm * _SeamGlow;
                     grass = rock;
 
-                    // شعار النار في دائرة النص (لون حمم، يلمع شوي)
-                    float2 u = p / max(_Circle.x * 0.72, 0.01);
+                    // شعار النار في دائرة النص (لون حمم، يلمع شوي). يتحسب قرب الوسط بس.
+                    [branch] if (length(p) < _Circle.x + 0.6)
+                    {
+                    float uScale = max(_Circle.x * 0.72, 0.01);
+                    float2 u = p / uScale;
                     float fl = flame(u);
-                    float fa = fwidth(fl) + 1e-4;
+                    float fa = aa / uScale + 1e-4;   // عرض البكسل بوحدات الشعار (بدون fwidth داخل الفرع)
                     float mark = 1 - smoothstep(-fa, fa, fl);
                     // Inlaid bronze medallion. Stepped concentric cuts keep the centre
                     // circle readable when the camera is pulled back.
@@ -240,6 +243,7 @@ Shader "Game/Pitch"
                     float3 bronze = lerp(float3(0.54, 0.185, 0.105), float3(0.94, 0.61, 0.235), saturate(0.42 + u.y * 0.65 - u.x * 0.29));
                     grass = lerp(grass, bronze, mark * 0.88);
                     lava = lava * (1 - inset * 0.66) * (1 - mark) + float3(0.12, 0.049, 0.01) * mark * pulse;
+                    }
                 }
                 // A dark inlay separates the paint from any crack running beneath it.
                 float groove = 1 - smoothstep(lw + 0.025 - aa, lw + 0.055 + aa, d);

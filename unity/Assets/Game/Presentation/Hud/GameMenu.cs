@@ -397,21 +397,20 @@ namespace Game.Presentation.Hud
             _ui.Text(new Rect(x, y + 160f, panelW, 80f), $"{_kits[0].Short}  {a}  -  {b}  {_kits[1].Short}", 56, Color.white, TextAnchor.MiddleLeft, 3f);
         }
 
-        private void DrawControls(float x, float y, float panelW, float h)
-        {
-            _ui.Text(new Rect(x, y, panelW, 60f), "CONTROLS", 56, Color.white, TextAnchor.MiddleLeft, 3f);
-            string[,] lines = DeviceTier.Low || LaunchOptions.ForceTouch ? new string[,]
+        private static readonly string[,] TouchLines = new string[,]
             {
                 { "MOVE", "DRAG ON THE LEFT" },
                 { "SHOOT / HIT", "HOLD TO CHARGE, RELEASE TO SHOOT" },
                 { "PASS / SWITCH", "PASS OR CHANGE PLAYER" },
                 { "JUMP / SLIDE", "BEAT A SLIDE OR SLIDE TACKLE" },
-                { "GUARD / DODGE", "PROTECT THE BALL OR EVADE" },
+                { "GUARD / DODGE", "DOUBLE-TAP THE MOVE STICK" },
                 { "TURBO / POWER", "HOLD FOR SPEED / USE POWER" },
                 { "POWER LOB", "HOLD TURBO + TAP PASS WHEN READY" },
                 { "FINISH", "TAP SHOOT INSIDE THE RING" },
-                { "PAUSE / CAM", "TOP LEFT / TOP RIGHT" }
-            } : new string[,]
+                { "PAUSE", "TOP LEFT  ·  CAMERA IN SETTINGS" }
+            };
+
+        private static readonly string[,] PadLines = new string[,]
             {
                 { "MOVE", "LEFT STICK  ·  WASD  ·  TOUCH LEFT SIDE" },
                 { "TOUCH BUTTONS", "CHANGE WITH THE BALL: SHOOT / HIT" },
@@ -425,6 +424,11 @@ namespace Game.Presentation.Hud
                 { "CAMERA", "SHARE / VIEW  ·  C" },
                 { "PAUSE", "START / MENU  ·  ESC / P" },
             };
+
+        private void DrawControls(float x, float y, float panelW, float h)
+        {
+            _ui.Text(new Rect(x, y, panelW, 60f), "CONTROLS", 56, Color.white, TextAnchor.MiddleLeft, 3f);
+            string[,] lines = DeviceTier.Low || LaunchOptions.ForceTouch ? TouchLines : PadLines;
             float ly = y + 80f;
             float lineStep = Mathf.Min(50f, (h - 190f - ly) / lines.GetLength(0));
             for (int i = 0; i < lines.GetLength(0); i++)

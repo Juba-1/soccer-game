@@ -231,7 +231,7 @@ namespace Game.Presentation.Match
             _view.Render(_previous, State, alpha, Paused ? 0f : Time.unscaledDeltaTime);
             _audio?.Update(State, Paused || (IsOnline && !onlineLive), Time.unscaledDeltaTime);
             if (!Paused) _vfx.Update(State, Time.unscaledDeltaTime);
-            if (!_menu.IsOpen && (_input.CameraCyclePressed() || _touch.CameraPressed)) CycleCamera();
+            if (!_menu.IsOpen && _input.CameraCyclePressed()) CycleCamera();
             if (Keyboard.current != null && Keyboard.current.f1Key.wasPressedThisFrame) _showDebug = !_showDebug;
             _camera.Update(State, _view, Paused ? 0f : Time.unscaledDeltaTime);
             if (InMenuScreen) _camera.FrameAttractMode(_view);

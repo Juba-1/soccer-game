@@ -54,6 +54,8 @@ namespace Game.Presentation.View.Art
         {
             var m = new Material(Find(shader));
             if (m.HasProperty("_Color")) m.color = color;
+            // الجوال: نسخة الشيدر الأخف (Pitch و CharacterToon فيهم _LOW)
+            if (Game.Presentation.Match.DeviceTier.Low) m.EnableKeyword("_LOW");
             return m;
         }
 
