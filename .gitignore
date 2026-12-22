@@ -35,3 +35,5 @@ __pycache__/
 # حزم حركات برخصة تمنع نشرها لحالها: تنزل وقت البناء فقط (tools/thirdparty/fetch_mocap.sh)
 unity/Assets/ThirdParty/RohrMocap/
 unity/Assets/ThirdParty/RohrMocap.meta
+# الحركات المنقولة منها لهيكل لاعبنا (tools/thirdparty/bake_mocap.sh): داخل البناء فقط
+unity/Assets/Game/Presentation/Resources/Characters/FootballerMocap*
