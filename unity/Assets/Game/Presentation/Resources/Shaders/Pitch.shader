@@ -208,7 +208,7 @@ Shader "Game/Pitch"
                 #if !defined(_LOW)
                     float2 gs;
                     float3 sp = plates2(q * 1.9 + 5.7, gs);
-                    float split = step(hash(id + 3.1), 0.30);
+                    float split = step(hash(id + 3.1), 0.18);
                     useS = split * step(sp.z / 1.9, e);
                     e = lerp(e, sp.z / 1.9, useS);
                     g = lerp(g, gs, useS);
@@ -221,11 +221,11 @@ Shader "Game/Pitch"
                     float seamW = max((0.012 + 0.05 * openv) * lerp(1.0, 0.35, useS), w * 0.75);
 
                     // الحافة المشطوفة والنورمال
-                    const float bevelW = 0.11;
+                    const float bevelW = 0.14;
                     float tb = saturate((e - seamW) / bevelW);
                     float h = tb * tb * (3 - 2 * tb);
                     float dh = 6 * tb * (1 - tb) / bevelW;
-                    float2 slope = (0.16 * S * 0.8) * dh * (g / gl) * min(gl, 1.5);
+                    float2 slope = (0.26 * S * 0.8) * dh * (g / gl) * min(gl, 1.5);
                     slope += (float2(hash(id + 1.7), hash(id + 8.3)) - 0.5) * 0.24;
                     float3 n = normalize(float3(-slope.x, 1, -slope.y));
                     float3 L = ArenaLightDir();
@@ -242,6 +242,9 @@ Shader "Game/Pitch"
                     grain += 0.10 * (noise(p * 17.0) - 0.5) * detail + 0.10 * (noise(p * 1.3) - 0.5);
                 #endif
                     rock *= grain;
+                    // بقع رماد فاتحة (غبار بركاني) تكسر تكرار الألوان
+                    float ash = smoothstep(0.6, 0.85, noise(p * 0.45 + float2(11, 3))) * (0.5 + 0.5 * noise(p * 1.2)) * 0.3;
+                    rock = lerp(rock, float3(0.44, 0.40, 0.38), ash);
                     // حواف متآكلة: أعلى الشطفة أفتح ومكسرة بالضجيج
                     float wear = smoothstep(0.45, 0.8, h) * (1 - smoothstep(0.85, 1.0, h)) * smoothstep(0.35, 0.7, noise(p * 7.3));
                     rock *= 1 + wear * 0.30;
@@ -258,21 +261,23 @@ Shader "Game/Pitch"
                     float wallDist = min(_Half.x - abs(p.x), _Half.y - abs(p.y));
                     float calm = lerp(1.0, _SeamCalm, smoothstep(0.35, 6.2, wallDist));
                     float river = smoothstep(0.55, 0.8, 1 - abs(noise(p * 0.09 + float2(1.1, 4.2)) * 2 - 1));
-                    float vary = (0.25 + 0.45 * smoothstep(0.25, 0.75, noise(q * 0.8 + float2(3.7, 1.3)))) * (0.55 + 0.9 * river);
+                    float vary = (0.18 + 0.5 * smoothstep(0.25, 0.75, noise(q * 0.8 + float2(3.7, 1.3)))) * (0.4 + 1.3 * river);
                     float pulse = 0.8 + 0.2 * sin(_Time.y * 1.6 + noise(q * 0.6) * 6.28);
                     float heat = vary * pulse * calm * seamHeat * (0.6 + 0.4 * openv) * _SeamGlow;
                     float gap = 1 - smoothstep(seamW - w, seamW + w, e);
-                    float core = 1 - smoothstep(0, seamW * 0.55 + w, e);
+                    float core = 1 - smoothstep(0, seamW * 0.85 + w, e);
                     float crust = 0;
                 #if !defined(_LOW)
                     crust = smoothstep(0.55, 0.8, noise(p * 2.2 + _Time.y * float2(0.15, 0.1))) * (1 - openv) * 0.7;   // قشرة تمشي على الحمم
                 #endif
-                    float3 hot = lerp(float3(1.0, 0.28, 0.04), float3(1.0, 0.78, 0.3), core);
+                    // شق بارد أحمر غامق، دافي برتقالي، والحار قلبه أصفر
+                    float hk = saturate(heat * 1.3);
+                    float3 hot = lerp(lerp(float3(0.75, 0.10, 0.02), float3(1.0, 0.33, 0.05), hk), float3(1.0, 0.80, 0.32), core * hk);
                     lava = hot * (gap * (0.9 + 1.6 * core * core) * (1 - crust) * heat * 1.1);
                     rock *= 1 - gap * 0.8 * lerp(1.0, 0.45, useS);
                     // ضوء الحمم على الحجر: الشطفة اللي تطالع الشق تنور برتقالي، وهالة خفيفة حوله
                     float halo = 1 - smoothstep(0, 0.28, e);
-                    rock += float3(1.0, 0.38, 0.10) * ((1 - h) * (1 - gap) * heat * 0.22 + halo * halo * heat * 0.10);
+                    rock += float3(1.0, 0.38, 0.10) * ((1 - h) * (1 - gap) * heat * 0.15 + halo * halo * heat * 0.10);
                     grass = rock;
 
                     // شعار النار في دائرة النص (لون حمم، يلمع شوي). يتحسب قرب الوسط بس.

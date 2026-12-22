@@ -141,7 +141,7 @@ namespace Game.Presentation.View.Art
             const float r = 0.12f;
             var postMat = ArtMaterials.Get(ArtMaterials.Toon, _theme.Kind == ArenaKind.Fire ? new Color(1f, 0.93f, 0.85f) : PostColor);
             postMat.SetFloat("_Surface", 3f);   // قوائم مطلية لامعة
-            postMat.SetFloat("_Outline", 1.3f);
+            postMat.SetFloat("_Outline", 1.6f);
             void Bar(Vector3 a, Vector3 b, float radius)
             {
                 var t = shapes.Create(PrototypeShapes.Kind.Cylinder, "Bar", g, Vector3.one, PostColor);

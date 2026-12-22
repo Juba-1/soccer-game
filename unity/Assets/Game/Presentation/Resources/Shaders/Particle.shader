@@ -61,8 +61,8 @@ Shader "Game/Particle"
                     float wob = sin(r * 13.0 + k * 2.7) * 0.18;
                     float dLin = abs(frac(ang + wob + 0.5) - 0.5) * (6.2832 / 7.0) * r;
                     float len = 0.55 + 0.45 * frac(sin(k * 12.9898) * 43758.55);
-                    float line = (1 - smoothstep(0.012, 0.04, dLin)) * (1 - smoothstep(len * 0.75, len, r));
-                    a = saturate(line * (1 - r * 0.5) + pow(saturate(1 - r * 3.2), 2));
+                    float spoke = (1 - smoothstep(0.012, 0.04, dLin)) * (1 - smoothstep(len * 0.75, len, r));
+                    a = saturate(spoke * (1 - r * 0.5) + pow(saturate(1 - r * 3.2), 2));
                 }
                 float3 c = i.color.rgb * _Intensity;
                 // في وضع الجمع: الشفافية تضرب اللون. في العادي: ألفا عادية

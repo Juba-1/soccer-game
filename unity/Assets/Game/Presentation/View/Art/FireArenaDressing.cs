@@ -110,7 +110,7 @@ namespace Game.Presentation.View.Art
                 mb.AddQuad(new Vector3(-x1, y, -z0), new Vector3(-x0, y, -z0), new Vector3(-x0, y, z0), new Vector3(-x1, y, z0), Color.white);
             }
             Ring(inX, inZ, outX, outZ);
-            MeshBuilder.Spawn(_root, "LavaMoat", mb.Build("LavaMoat"), LavaMaterial(crust: 0.68f, intensity: 1.04f, flow: new Vector4(1f, 0.2f, 0.45f, 0.35f)));
+            MeshBuilder.Spawn(_root, "LavaMoat", mb.Build("LavaMoat"), LavaMaterial(crust: 0.74f, intensity: 0.86f, flow: new Vector4(1f, 0.2f, 0.45f, 0.35f)));
         }
 
         /// <summary>أرض حمم كبيرة تحت كل شي: تبان بين المدرجات والجروف، أغلبها قشرة سودا وشقوق تلمع.</summary>

@@ -18,7 +18,7 @@ Shader "Game/CharacterToon"
         _KeyHue ("Recolor hue center (0..1), half width, min saturation, amount", Vector) = (0.12, 0.06, 0.5, 0)
         _Surface ("Surface: 0 cloth, 1 skin, 2 hair, 3 gloss, 4 eye, -1 from texture", Float) = 0
         _TrimGlow ("Kit trim emission", Range(0, 2)) = 0.18
-        _Outline ("Outline width (px at 1080p)", Range(0, 4)) = 1.9
+        _Outline ("Outline width (px at 1080p)", Range(0, 4)) = 2.6
         _OutlineColor ("Outline", Color) = (0.07, 0.035, 0.06, 1)
     }
     SubShader
@@ -45,14 +45,16 @@ Shader "Game/CharacterToon"
             sampler2D _MainTex;
             float4 _MainTex_ST;
 
-            struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; float3 rest : TEXCOORD2; };
+            struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; float4 tangent : TANGENT; float2 uv : TEXCOORD0; float3 rest : TEXCOORD2; };
             struct v2f { float4 pos : SV_POSITION; float3 n : TEXCOORD0; float3 v : TEXCOORD1; float2 uv : TEXCOORD2; float3 rest : TEXCOORD3; };
 
             v2f vert (appdata v)
             {
                 v2f o;
                 o.pos = UnityObjectToClipPos(v.vertex);
-                o.n = UnityObjectToWorldNormal(v.normal);
+                // المجسمات منخفضة المضلعات: التظليل من النورمال الناعم (من الاستيراد، w = 2) بدل الوجوه المسطحة (D-071)
+                float3 nObj = v.tangent.w > 1.5 ? lerp(v.normal, v.tangent.xyz, 0.8) : v.normal;
+                o.n = UnityObjectToWorldNormal(nObj);
                 o.v = normalize(WorldSpaceViewDir(v.vertex));
                 o.rest = v.rest;
                 o.uv = TRANSFORM_TEX(v.uv, _MainTex);
@@ -162,18 +164,19 @@ Shader "Game/CharacterToon"
                 float3 view = normalize(i.v);
                 float ndl = dot(n, L);
                 // درجتين مع حافة ناعمة (كرتوني نظيف). الجلد: حد الظل ألين ومزاح (ضوء يلف)، ولونه دافي (تحت الجلد)
-                float wrap = skin * 0.22;
+                albedo = lerp(dot(albedo, float3(0.333, 0.333, 0.334)).xxx, albedo, 1 + 0.25 * skin) * (1 - 0.06 * skin);   // الجلد ما يطلع باهت
+                float wrap = skin * 0.15;
                 float lit = smoothstep(-0.13 - wrap, 0.09 + wrap * 0.6, ndl) * 0.42 + smoothstep(0.52, 0.72, ndl) * 0.18;
                 float3 ambient = 0.24 + ArenaAmbient(n) * 0.46;
                 float3 c = albedo * (ambient + lit * _ArenaLightColor.rgb + ArenaUnderGlow(n) * 0.55);
                 float terminator = 1 - abs(ndl * 2.2 - 0.1);
-                c += albedo * float3(0.42, 0.10, 0.05) * skin * saturate(terminator) * 0.55;
+                c += albedo * float3(0.42, 0.10, 0.05) * skin * saturate(terminator) * 0.35;
 
                 // لمعة: شريط حاد على اللامع، ناعم وخفيف على الجلد، وحلقة على الشعر. القماش بدون لمعة (لمعان قماش خفيف على الحافة)
                 float3 hv = normalize(L + view);
                 float ndh = saturate(dot(n, hv));
                 float specGloss = smoothstep(0.93, 0.95, ndh) * 0.55 + smoothstep(0.80, 0.9, ndh) * 0.10;
-                float specSkin = smoothstep(0.90, 0.97, ndh) * 0.10;
+                float specSkin = smoothstep(0.90, 0.97, ndh) * 0.05;
                 float specHair = smoothstep(0.80, 0.84, ndh) * (1 - smoothstep(0.92, 0.96, ndh)) * 0.22;
                 float specEye = smoothstep(0.96, 0.975, ndh) * 0.9;
                 float spec = specGloss * gloss + specSkin * skin + specHair * hair + specEye * eye;

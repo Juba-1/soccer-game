@@ -77,7 +77,7 @@ namespace Game.Presentation.View.Art
             if (Game.Presentation.Match.DeviceTier.Low)
             {
                 m.EnableKeyword("_LOW");
-                if (shader == Toon) m.SetFloat("_Outline", 1.4f);   // شاشة الجوال أصغر: خط أنحف
+                if (shader == Toon) m.SetFloat("_Outline", 1.9f);   // شاشة الجوال أصغر: خط أنحف
             }
             return m;
         }
