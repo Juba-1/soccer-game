@@ -75,6 +75,7 @@ jobs:
       - name: Licensed mocap pack (downloaded, never committed)
         env:
           MOCAP_PACK5_URL: ${{ secrets.MOCAP_PACK5_URL }}
+          MOCAP_PACK5_EMAIL: ${{ secrets.MOCAP_PACK5_EMAIL }}
         run: tools/thirdparty/fetch_mocap.sh
       - uses: actions/cache@v4
         with:
@@ -116,6 +117,7 @@ jobs:
       - name: Licensed mocap pack (downloaded, never committed)
         env:
           MOCAP_PACK5_URL: ${{ secrets.MOCAP_PACK5_URL }}
+          MOCAP_PACK5_EMAIL: ${{ secrets.MOCAP_PACK5_EMAIL }}
         run: tools/thirdparty/fetch_mocap.sh
       - uses: actions/cache@v4
         with:
@@ -223,6 +225,7 @@ jobs:
       - name: Fetch and describe
         env:
           MOCAP_PACK5_URL: ${{ secrets.MOCAP_PACK5_URL }}
+          MOCAP_PACK5_EMAIL: ${{ secrets.MOCAP_PACK5_EMAIL }}
         run: |
           tools/thirdparty/fetch_mocap.sh /tmp/mocap
           mkdir -p /tmp/pub
