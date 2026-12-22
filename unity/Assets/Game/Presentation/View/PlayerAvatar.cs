@@ -39,7 +39,7 @@ namespace Game.Presentation.View
         private readonly float _phaseOffset;
         private readonly MoveSet _moves = MoveSet.Footballer;
 
-        private float _runPhase;
+        private float _runPhase, _carryPhase;
         private string _lastClip;
         private float _lastTime;
         private string _fadeClip;
@@ -50,7 +50,8 @@ namespace Game.Presentation.View
         private int _lastTick = -1;
         private float _clock, _drive, _watch;
         private bool _walking, _shot;
-        private float _saveLeft;
+        private float _saveLeft, _saveTime;
+        private string _saveClip;
         private Quaternion _saveRotation;
         private Vector3 _saveOffset;
         private Quaternion _yaw = Quaternion.identity;
@@ -94,6 +95,12 @@ namespace Game.Presentation.View
 
             bool custom = modelPath != DefaultModel;
             if (custom && look.Moves != null) _moves = look.Moves;
+            else if (!custom && MocapLibrary.Moves != null)
+            {
+                // موشن كابتشر حقيقي (D-077) إذا انبنى مع النسخة؛ وإلا الحركات القديمة
+                MocapLibrary.AddTo(_anim, _clips);
+                _moves = MocapLibrary.Moves;
+            }
             Material textured = custom ? TexturedMaterial(look, kit) : null;
             _renderers = _model.GetComponentsInChildren<Renderer>(true);
             foreach (var r in _renderers)
@@ -244,7 +251,15 @@ namespace Game.Presentation.View
                 float react = Ease(beat / 0.25f);
                 clip = won ? mv.Wave : mv.Disappointed;
                 time = Mathf.Repeat(beat * (won ? 1.12f : 0.62f) + _phaseOffset, mv.CelebrateCycle);
-                if (won)
+                if (won && mv.Celebrations != null)
+                {
+                    // احتفال حقيقي كامل: كل لاعب احتفال (المسجل الأول)، مرة وحدة بدون ذراعين بالكود
+                    int pick = (scorer ? 0 : 1 + _style) % mv.Celebrations.Length;
+                    clip = mv.Celebrations[pick];
+                    time = Mathf.Min(beat, mv.CelebrationLengths[pick]);
+                    head.x = -3f * react;
+                }
+                else if (won)
                 {
                     float jump = Mathf.Clamp01((beat - 0.12f) / (scorer ? 0.57f : 0.42f));
                     float air = 4f * jump * (1f - jump);
@@ -278,15 +293,26 @@ namespace Game.Presentation.View
                     int startup = config.TicksFor(shot ? config.Kick.ShotStartup : config.Kick.GroundPassStartup);
                     float prepare = Ease(elapsed * tps / Mathf.Max(1, startup));
                     float charge = shot ? Mathf.InverseLerp(startup, config.TicksFor(config.Kick.FullChargeTime), elapsed * tps) : 0f;
-                    clip = mv.Kick;
-                    time = mv.KickContact * prepare * (shot ? 0.84f - 0.10f * charge : 0.92f);
+                    bool side = !shot && mv.Pass != null;
+                    clip = side ? mv.Pass : mv.Kick;
+                    float top = side ? mv.PassTop : mv.KickTop;
+                    bool real = top > 0f;
+                    if (real)
+                    {
+                        // موشن كابتشر: التحضير يوصل نص المرجحة لين نهاية التجهيز، والشحن يرجع القدم لفوق.
+                        // اللمسة نفسها (أول Recovery) = إطار انطلاق الكرة في المحاكاة.
+                        float contactAt = side ? mv.PassContact : mv.KickContact;
+                        time = Mathf.Lerp(top, contactAt, shot ? 0.6f * (1f - charge) : 0.7f) * prepare;
+                    }
+                    else time = mv.KickContact * prepare * (shot ? 0.84f - 0.10f * charge : 0.92f);
                     extra = Quaternion.Euler(SmoothPitch(-(shot ? 5f : 2f) * prepare, deltaTime), 0f, 0f);
-                    chest.y = (shot ? 17f + 10f * charge : 8f) * prepare;
-                    chest.z = prepare * (shot ? 7f : 3f);
+                    float pose = real ? 0.25f : 1f;          // الحركة الحقيقية فيها لفة الجذع والذراعين أصلاً
+                    chest.y = (shot ? 17f + 10f * charge : 8f) * prepare * pose;
+                    chest.z = prepare * (shot ? 7f : 3f) * pose;
                     head.y = -chest.y * 0.8f;
                     upper = new Vector3(1f, -0.26f, 0.15f);
                     lower = new Vector3(1f, 0.17f, 0.4f);
-                    leftArm = prepare * (shot ? 0.88f : 0.45f);
+                    leftArm = real ? 0f : prepare * (shot ? 0.88f : 0.45f);
                     break;
                 }
                 case PlayerAction.SpotlightWindup:
@@ -309,13 +335,15 @@ namespace Game.Presentation.View
                     float k = Mathf.Clamp01((now - release) / Mathf.Max(1, cur.RecoveryEndTick - release));
                     if (entered) _shot = state.Ball.LastKicker == index && state.Ball.LastKickKind == BallState.KickShot;
                     float follow = 1f - (1f - k) * (1f - k);
-                    clip = mv.Kick;
-                    time = Mathf.Lerp(mv.KickContact, mv.KickLength, follow);
+                    bool side = !_shot && mv.Pass != null;
+                    clip = side ? mv.Pass : mv.Kick;
+                    time = side ? Mathf.Lerp(mv.PassContact, mv.PassLength, follow) : Mathf.Lerp(mv.KickContact, mv.KickLength, follow);
                     immediate = true;
                     if (entered && k < 0.25f) kick = _shot ? -0.072f : -0.035f;
                     extra = Quaternion.Euler(SmoothPitch((_shot ? 9f : 4f) * (1f - k), deltaTime), 0f, 0f);
-                    chest.y = -(_shot ? 19f : 8f) * (1f - follow);
-                    chest.z = 5f * (1f - follow);
+                    float pose = (side ? mv.PassTop : mv.KickTop) > 0f ? 0.25f : 1f;
+                    chest.y = -(_shot ? 19f : 8f) * (1f - follow) * pose;
+                    chest.z = 5f * (1f - follow) * pose;
                     head.y = -chest.y * 0.8f;
                     break;
                 }
@@ -439,6 +467,20 @@ namespace Game.Presentation.View
                     float side = Vector3.Dot(WorldSpace.Direction(cur.Facing), _yaw * Vector3.right) >= 0f ? 1f : -1f;
                     float air = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, fly));
                     float reach = Ease(air / 0.33f) * (1f - Ease((elapsed - fly) / Mathf.Max(0.01f, recover)));
+                    if (mv.SaveLeft != null)
+                    {
+                        // غطسة حقيقية: من الانطلاق لين يلمس الأرض على طول الطيران، وبعدها النزول على طول الرجوع.
+                        // المحاكاة تحرك الحارس جانبياً، فالمقطع بدون حركة أفقية للجسم.
+                        clip = side > 0f ? mv.SaveRight : mv.SaveLeft;
+                        time = elapsed < fly ? Mathf.Lerp(mv.SaveTakeoff, mv.SaveLand, air)
+                            : Mathf.Lerp(mv.SaveLand, mv.SaveLength, Mathf.Clamp01((elapsed - fly) / Mathf.Max(0.01f, recover)));
+                        _saveClip = clip; _saveTime = time;
+                        _saveRotation = _yaw; _saveOffset = Vector3.zero;
+                        _saveLeft = 0.35f;
+                        if (_prevElapsed < fly && elapsed >= fly) kick = 0.085f;
+                        break;
+                    }
+                    _saveClip = null;
                     clip = mv.Hold; time = 0.2f;
                     extra = Quaternion.Euler(0f, 0f, -side * 76f * reach);
                     // الدوران حول الوسط يترك مركز اللاعب فوق ظله ولا يضاعف مسافة التصدي.
@@ -475,6 +517,7 @@ namespace Game.Presentation.View
                     {
                         _walking = mv.Walk != null && speed < (_walking ? 3.05f : 2.45f);
                         clip = _walking ? mv.Walk : mv.Run;
+                        bool dribble = carrying && !_walking && mv.Carry != null && sprint < 0.5f;
                         if (keeperReady)
                         {
                             Vector3 local = Quaternion.Inverse(_yaw) * velocity.normalized;
@@ -484,6 +527,14 @@ namespace Game.Presentation.View
                         }
                         float phase = Locomotion(speed, deltaTime) / mv.RunCycle;
                         time = Cycle(clip, phase);
+                        if (dribble)
+                        {
+                            // دورة لمسات حقيقية: تتقدم بسرعة اللاعب عشان القدم ما تتزحلق (لين حد معين)
+                            float rate = Mathf.Min(MaxRunRate, speed / Mathf.Max(0.1f, mv.CarrySpeed * _scale));
+                            _carryPhase = Mathf.Repeat(_carryPhase + deltaTime * Mathf.Max(0.6f, rate) / mv.CarryCycle, 1f);
+                            clip = mv.Carry;
+                            time = Cycle(clip, _carryPhase);
+                        }
                     }
 
                     float bankTarget = keeperReady ? 0f : Mathf.Clamp(-turnError * 0.35f * effort, -15f, 15f);
@@ -539,6 +590,13 @@ namespace Game.Presentation.View
             {
                 // الإمساك أو الصد ينهيان فعل الغطسة فوراً في المحاكاة. نكمل النزول بصرياً فقط.
                 _saveLeft = !goal && cur.Action == PlayerAction.None ? Mathf.Max(0f, _saveLeft - deltaTime) : 0f;
+                if (_saveClip != null && _saveLeft > 0f)
+                {
+                    // المقطع الحقيقي يكمل نزول الحارس للأرض بعد الإمساك أو الصد، وبعدها يرجع للوقفة بانتقال قصير
+                    _saveTime = Mathf.Min(_saveTime + deltaTime, _moves.SaveLength);
+                    clip = _saveClip; time = _saveTime;
+                    upper = lower = Vector3.zero; leftArm = rightArm = 0f;
+                }
                 float follow = Ease(_saveLeft / 0.18f);
                 rotation = Quaternion.Slerp(rotation, _saveRotation, follow);
                 offset = Vector3.Lerp(offset, _saveOffset, follow);

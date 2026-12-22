@@ -18,7 +18,8 @@ def times_for(name, c):
     return [L * i / 5 for i in range(6)]
 
 
-for name, c in T['clips'].items():
+for c in T['clips']:
+    name = c['name']
     for view in ('front', 'side'):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.ops.import_scene.fbx(filepath=tgt, automatic_bone_orientation=False)

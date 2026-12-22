@@ -77,7 +77,9 @@ def import_source(path):
     new = [o for o in bpy.data.objects if o not in before]
     arm = next(o for o in new if o.type == 'ARMATURE')
     for o in new:
-        if o is not arm: bpy.data.objects.remove(o, do_unlink=True)   # المجسمات تبطئ التقييم
+        # المجسمات تبطئ التقييم. الفراغات (Empty) نخليها: ممكن تكون أب الهيكل وفيها تحويل الوحدات والمحاور
+        if o.type == 'MESH': bpy.data.objects.remove(o, do_unlink=True)
+    bpy.context.view_layer.update()
     act = arm.animation_data.action if arm.animation_data else None
     if act is None:
         raise RuntimeError('source armature has no action')
@@ -87,6 +89,11 @@ def import_source(path):
 def drop(arm):
     acts = [arm.animation_data.action] if arm.animation_data and arm.animation_data.action else []
     data = arm.data
+    top = arm
+    while top.parent: top = top.parent
+    family = [top] + list(top.children_recursive)
+    for o in family:
+        if o is not arm: bpy.data.objects.remove(o, do_unlink=True)
     bpy.data.objects.remove(arm, do_unlink=True)
     bpy.data.armatures.remove(data)
     for a in acts:
@@ -126,9 +133,24 @@ class Clip:
         for i in range(self.n):
             fr = self.f0 + i * src_fps / fps
             scn.frame_set(int(math.floor(fr)), subframe=fr - math.floor(fr))
+            mw = arm.matrix_world.copy()
             for b in names:
                 loc, rot, _ = (mw @ arm.pose.bones[b].matrix).decompose()
                 self.rot[b].append(rot); self.pos[b].append(loc)
+        # أول إطار في ملفات Rokoko وضعية ربط (T) بمكان ثاني: نشيل أي إطار في البداية يقفز منه الورك
+        drop_n = 0
+        while self.n - drop_n > 3 and (self.pos['Hips'][drop_n + 1] - self.pos['Hips'][drop_n]).length > 0.15:
+            drop_n += 1
+        if drop_n:
+            for b in names:
+                self.rot[b] = self.rot[b][drop_n:]; self.pos[b] = self.pos[b][drop_n:]
+            self.n -= drop_n
+            self.f0 += drop_n * src_fps / fps
+        self.dropped = drop_n
+        chain, o = [], arm
+        while o.parent: o = o.parent; chain.append(o.type)
+        log(f'source rig: parents={chain} world_scale={arm.matrix_world.to_scale().x:.4f} dropped_start_frames={drop_n} '
+            f'samples={self.n} rest_hips={self.rest_pos["Hips"].z:.3f}')
         # الأرض: أدنى نقطة للقدم (5% الأقل) وفي الراحة
         lows = sorted(min(self.pos[self.toe(s)][i].z for s in ('Left', 'Right')) for i in range(self.n))
         self.ground = lows[max(0, int(0.05 * self.n) - 1)]
@@ -515,7 +537,10 @@ def main():
         return
 
     tgt = Target(A.target)
-    timings = dict(fps=fps, clips={})
+    timings = dict(fps=fps, clips=[])
+    def put(name, entry):
+        entry = dict(name=name, **entry)
+        timings['clips'] = [c for c in timings['clips'] if c['name'] != name] + [entry]
     def bake(name, key, picker, horizontal='smooth', mirror_also=None, use=None):
         if key not in files: log(f'{name}: clip {key} missing'); return None
         arm, act = import_source(files[key])
@@ -532,7 +557,7 @@ def main():
             for mk, fr in win['marks'].items(): entry[mk] = round((fr - win['start']) / fps, 4)
             for extra in ('speed',):
                 if extra in win: entry[extra] = round(win[extra] * info['scale'], 4)
-            timings['clips'][nm] = entry
+            put(nm, entry)
             log(f'{nm}: {entry} {info}')
             res[nm] = (win, info)
         return res
@@ -559,7 +584,7 @@ def main():
             tgt.write(nm, frames, fps)
             entry = dict(length=round((w['end'] - w['start']) / fps, 4))
             for mk, fr in w['marks'].items(): entry[mk] = round((fr - w['start']) / fps, 4)
-            timings['clips'][nm] = entry
+            put(nm, entry)
             log(f'{nm}: {entry} {info}')
     # الجري بالكورة: أحسن دورة من مقاطع المراوغة
     best = None
@@ -576,7 +601,7 @@ def main():
         frames = frames[:-1] + [frames[0]]          # آخر إطار = أول إطار: دورة بدون قفزة
         tgt.write('Mocap_Dribble', frames, fps)
         entry = dict(length=round((w['end'] - w['start']) / fps, 4), speed=round(w['speed'] * info['scale'], 4))
-        timings['clips']['Mocap_Dribble'] = entry
+        put('Mocap_Dribble', entry)
         log(f'Mocap_Dribble: {entry} {info}')
     tgt.export(A.out, fps)
     json.dump(timings, open(A.timings, 'w'), indent=1)

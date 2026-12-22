@@ -26,6 +26,24 @@ namespace Game.Presentation.View.Art
         /// <summary>جزء حركة المراوغة اللي ينعرض على طول المراوغة.</summary>
         public float DekeFrom, DekeTo;
 
+        // حركات الموشن كابتشر (MocapLibrary، تنضاف وقت البناء). فاضية = نفس الحركات القديمة.
+        /// <summary>أعلى نقطة لتحضير الركلة (القدم أبعد ما تكون ورا). صفر = التحضير القديم (نسبة من اللمسة).</summary>
+        public float KickTop;
+        /// <summary>تمريرة بباطن القدم بحركة خاصة (فاضي = نفس الركلة).</summary>
+        public string Pass;
+        public float PassTop, PassContact, PassLength;
+        /// <summary>احتفالات كاملة (تنعرض مرة وحدة، بدون تحريك الذراعين بالكود).</summary>
+        public string[] Celebrations;
+        public float[] CelebrationLengths;
+        /// <summary>غطسة الحارس لليسار ولليمين (يمين/يسار اللاعب نفسه): الانطلاق، والوصول للأرض، والطول.</summary>
+        public string SaveLeft, SaveRight;
+        public float SaveTakeoff, SaveLand, SaveLength;
+        /// <summary>جري بالكورة (دورة لمسات): طولها وسرعة الجسم فيها (م/ث بحجم الملف).</summary>
+        public string Carry;
+        public float CarryCycle, CarrySpeed;
+
+        public MoveSet Clone() => (MoveSet)MemberwiseClone();
+
         /// <summary>لاعبنا (Quaternius): tools/art/footballer.json.</summary>
         public static readonly MoveSet Footballer = new MoveSet
         {
