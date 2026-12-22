@@ -31,3 +31,7 @@ Thumbs.db
 # Python
 __pycache__/
 *.pyc
+
+# حزم حركات برخصة تمنع نشرها لحالها: تنزل وقت البناء فقط (tools/thirdparty/fetch_mocap.sh)
+unity/Assets/ThirdParty/RohrMocap/
+unity/Assets/ThirdParty/RohrMocap.meta
