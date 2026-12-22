@@ -29,15 +29,25 @@ namespace Game.Tests
                 Assert.That(states.Count, Is.GreaterThan(0));
                 foreach (var pair in states)
                 {
+                    // كل منحنى له نسختين (بمسارين، CharacterModelImport)؛ المطلوب كل عظمة تلقى نسخة وحدة على الأقل
                     var clip = pair.Value.clip;
-                    int missing = 0, total = 0;
+                    var bones = new HashSet<string>();
+                    var bound = new HashSet<string>();
+                    string sample = null;
                     foreach (var binding in AnimationUtility.GetCurveBindings(clip))
                     {
-                        total++;
-                        if (AnimationUtility.GetAnimatedObject(go, binding) == null) missing++;
+                        Assert.That(binding.path, Is.Not.Empty, $"{pair.Key}: a curve moves the model root");
+                        int slash = binding.path.LastIndexOf('/');
+                        string bone = slash >= 0 ? binding.path.Substring(slash + 1) : binding.path;
+                        bones.Add(bone);
+                        if (AnimationUtility.GetAnimatedObject(go, binding) != null) bound.Add(bone);
+                        else sample = sample ?? binding.path;
                     }
-                    Debug.Log($"Mocap clip {pair.Key}: {clip.length:F3}s, {total} curves, {missing} unbound");
-                    Assert.That(missing, Is.EqualTo(0), $"{pair.Key}: {missing} of {total} curves find no bone");
+                    bones.ExceptWith(bound);
+                    Debug.Log($"Mocap clip {pair.Key}: {clip.length:F3}s, {bound.Count} bones bound, {bones.Count} unbound" +
+                              (bones.Count > 0 ? $" (e.g. {string.Join(",", bones)})" : "") + (sample != null ? $"; unused twin path e.g. {sample}" : ""));
+                    Assert.That(bones, Is.Empty, $"{pair.Key}: bones with no matching transform");
+                    Assert.That(bound.Count, Is.GreaterThan(20));
                 }
 
                 Assert.NotNull(moves.Kick);

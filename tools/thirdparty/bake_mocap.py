@@ -254,6 +254,18 @@ def analyze(key, clip, lines):
 
 
 # ---------------------------------------------------------------- اختيار النوافذ واللحظات
+def tackle_window(clip):
+    """التدخل: نفس قياس الركلة، بس الوجه = اتجاه القدم الممدودة لحظة الإصابة (الجسم جانبي والرجل قدام، مثل التدخل الحقيقي)."""
+    w = kick_window(clip)
+    c, side = w['key'], w['side']
+    reach = clip.pos[clip.toe(side)][c] - clip.pos['Hips'][c]
+    reach.z = 0
+    if reach.length > 0.2:
+        w['face'] = reach.normalized()
+        log(f'tackle: foot reach {reach.length:.2f}m, turned {math.degrees(clip.facing(c).angle(w["face"])):.0f}deg from the chest')
+    return w
+
+
 def kick_window(clip):
     """لمس الكرة = أسرع لحظة لمقدمة القدم. أعلى نقطة للتحضير = القدم أبعد ما تكون ورا الورك قبلها."""
     best = None
@@ -592,7 +604,7 @@ def main():
     for k, nm in (('12', 'Mocap_Celebrate1'), ('13', 'Mocap_Celebrate2'), ('14', 'Mocap_Celebrate3')):
         bake(nm, k, celebrate_window)
     # الضربة (التدخل): اندفاعة القدم في مقطع الدفاع، نفس قياس الركلة (أسرع لحظة لمقدمة القدم)
-    bake('Mocap_Tackle', '18', kick_window)
+    bake('Mocap_Tackle', '18', tackle_window)
     # الغطسة: نختار المقطع اللي فيه أبعد غطسة جانبية، ونعكسه للجهة الثانية
     best = None
     for k in ('15', '16', '17'):

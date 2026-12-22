@@ -13,7 +13,7 @@ namespace Game.Editor
     {
         private const string Folder = "/Resources/Characters/";
 
-        public override uint GetVersion() => 5;
+        public override uint GetVersion() => 6;
 
         // Keep the kit print in the bind pose. UV3 follows skinned vertices through every
         // clip, including keeper dives. Only the modular player's clothes use this channel.
@@ -102,6 +102,33 @@ namespace Game.Editor
             }
             mesh.vertices = vertices;
             mesh.RecalculateBounds();
+        }
+
+        /// <summary>
+        /// حركات الموشن كابتشر (FootballerMocap.fbx، D-077) ملف هيكل بدون مجسمات، وUnity يرتب جذره غير ترتيب Footballer.fbx
+        /// (عقدة الهيكل "Footballer" ممكن تصير الجذر نفسه)، فمسارات المنحنيات ما تلقى عظامها في لاعبنا.
+        /// نخلي لكل منحنى نسختين: بالمسار ومع/بدون "Footballer/" قدامه، واللي ما يلقى عظمته يتجاهله Animation.
+        /// منحنيات الجذر نفسه نشيلها: الحركة ما تحرك اللاعب كله أبداً (المحاكاة هي اللي تحركه).
+        /// </summary>
+        private void OnPostprocessAnimation(GameObject root, AnimationClip clip)
+        {
+            if (!assetPath.EndsWith(Folder + "FootballerMocap.fbx", System.StringComparison.OrdinalIgnoreCase)) return;
+            const string armature = "Footballer";
+            foreach (var binding in AnimationUtility.GetCurveBindings(clip))
+            {
+                string path = binding.path;
+                bool prefixed = path.StartsWith(armature + "/", System.StringComparison.Ordinal);
+                string bare = prefixed ? path.Substring(armature.Length + 1) : path == armature ? "" : path;
+                var curve = AnimationUtility.GetEditorCurve(clip, binding);
+                if (bare.Length == 0 || curve == null)
+                {
+                    AnimationUtility.SetEditorCurve(clip, binding, null);
+                    continue;
+                }
+                var twin = binding;
+                twin.path = prefixed ? bare : armature + "/" + bare;
+                AnimationUtility.SetEditorCurve(clip, twin, curve);
+            }
         }
 
         private void OnPreprocessModel()
