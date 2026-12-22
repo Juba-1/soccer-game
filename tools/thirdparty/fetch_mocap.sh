@@ -15,6 +15,11 @@ if ! unzip -tq "$tmp/pack.zip" >/dev/null 2>&1; then
   set -- $info
   host=$(printf '%s' "${4:-}" | sed -E 's#^https?://([^/?]+).*#\1#')
   hints=$(grep -oiE 'confirm|log in|sign in|expired|not found|verify' "$tmp/pack.zip" 2>/dev/null | tr 'A-Z' 'a-z' | sort -u | tr '\n' ' ')
+  # تشخيص مؤقت: أسماء حقول النموذج ومساراته فقط (بدون قيم)
+  echo "forms: $(grep -oE '<form[^>]*>' "$tmp/pack.zip" | sed -E 's/value="[^"]*"//g' | head -5 | tr '\n' ' ')"
+  echo "inputs: $(grep -oE 'name=\\?"[a-zA-Z_\[\]]+' "$tmp/pack.zip" | sort -u | head -20 | tr '\n' ' ')"
+  echo "paths: $(grep -oE '"/[a-z_]+(/[a-z_]+)*"' "$tmp/pack.zip" | sort -u | head -30 | tr '\n' ' ')"
+  echo "keys: $(grep -oE '&quot;[a-z_]+&quot;:' "$tmp/pack.zip" | sort -u | head -60 | tr '\n' ' ')"
   echo "::error::mocap pack download is not a valid zip (http $1, type $2, $3 bytes, from $host, page words: $hints)"
   exit 1
 fi
