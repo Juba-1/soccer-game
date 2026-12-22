@@ -149,7 +149,17 @@ namespace Game.Presentation.Hud
                 d => { var m = GameSession.CameraView; for (int k = 0; k < Mod(d, 4); k++) m = CameraProfile.Next(m); GameSession.CameraView = m; });
             Option("SCREEN SHAKE", () => GameSession.Shake ? "ON" : "OFF", d => GameSession.Shake = !GameSession.Shake);
             Option("MATCH AUDIO", () => GameSession.Sound ? "ON" : "OFF", d => GameSession.Sound = !GameSession.Sound);
+            // مؤثرات الشكل (D-078): كل واحد بمفتاح
+            FxOption("CEL SHADING", VisualFx.Cel);
+            FxOption("RIM LIGHT", VisualFx.Rim);
+            FxOption("BLOOM", VisualFx.Bloom);
+            FxOption("SQUASH & STRETCH", VisualFx.Squash);
+            FxOption("ANTICIPATION", VisualFx.Anticipation);
+            FxOption("PARTICLES", VisualFx.Particles);
         }
+
+        private void FxOption(string label, VisualFx fx) =>
+            Option(label, () => GameSession.Has(fx) ? "ON" : "OFF", _ => GameSession.Toggle(fx));
 
         /// <summary>ثلاث مستويات بس في القائمة (سهل، متوسط، صعب). Expert يبقى للتجارب (botmatch).</summary>
         public static string DifficultyName(CpuLevel l) => l switch

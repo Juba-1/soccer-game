@@ -37,6 +37,24 @@ namespace Game.Presentation.Match
         /// <summary>يجبر نسخة المؤثرات الخفيفة (مثل الجوال).</summary>
         public static bool Low => Get("low") == "1";
 
+        /// <summary>?fxoff=cel,rim,bloom,squash,anticipation,particles (أو all): مؤثرات مطفية لهذا التشغيل (مقارنة وقياس).</summary>
+        public static VisualFx FxOff
+        {
+            get
+            {
+                var raw = Get("fxoff");
+                if (string.IsNullOrEmpty(raw)) return VisualFx.None;
+                VisualFx off = VisualFx.None;
+                foreach (var part in raw.Split(','))
+                    off |= part.Trim() switch
+                    {
+                        "cel" => VisualFx.Cel, "rim" => VisualFx.Rim, "bloom" => VisualFx.Bloom, "squash" => VisualFx.Squash,
+                        "anticipation" => VisualFx.Anticipation, "particles" => VisualFx.Particles, "all" => VisualFx.All, _ => VisualFx.None,
+                    };
+                return off;
+            }
+        }
+
         /// <summary>وضع كاميرا محدد يتجاوز المحفوظ، أو null.</summary>
         public static int? CameraOverride => Get("cam") switch
         {

@@ -38,6 +38,7 @@ Shader "Game/CharacterToon"
             fixed4 _Color, _Trim;
             float _Garment, _Jersey, _Surface;
             half _TrimGlow;
+            float _FxCelOff, _FxRimOff;   // مفاتيح المؤثرات العامة (D-078): 0 = شغال
             fixed4 _RimColor;
             fixed4 _KeyTarget;
             float4 _KeyHue;
@@ -167,6 +168,8 @@ Shader "Game/CharacterToon"
                 albedo = lerp(dot(albedo, float3(0.333, 0.333, 0.334)).xxx, albedo, 1 + 0.25 * skin) * (1 - 0.06 * skin);   // الجلد ما يطلع باهت
                 float wrap = skin * 0.15;
                 float lit = smoothstep(-0.13 - wrap, 0.09 + wrap * 0.6, ndl) * 0.42 + smoothstep(0.52, 0.72, ndl) * 0.18;
+                // بدون الكرتوني: إضاءة ناعمة متدرجة (نفس الكمية تقريباً) بدل الدرجتين
+                lit = lerp(lit, saturate(ndl * 0.5 + 0.5) * 0.6 * saturate(ndl + 0.35 + wrap), _FxCelOff);
                 float3 ambient = 0.24 + ArenaAmbient(n) * 0.46;
                 float3 c = albedo * (ambient + lit * _ArenaLightColor.rgb + ArenaUnderGlow(n) * 0.55);
                 float terminator = 1 - abs(ndl * 2.2 - 0.1);
@@ -191,9 +194,10 @@ Shader "Game/CharacterToon"
                 float fres = glance * glance * glance;
                 float rim = fres * lerp(saturate(ndl + 0.6), 1.0, saturate(_ArenaRim.a - 0.35));
                 float fromBelow = 0.65 + 0.7 * saturate(-n.y * 0.8 + 0.25);
-                c += _RimColor.rgb * _ArenaRim.rgb * rim * _ArenaRim.a * fromBelow;
+                float rimOn = 1 - _FxRimOff;
+                c += _RimColor.rgb * _ArenaRim.rgb * rim * _ArenaRim.a * fromBelow * rimOn;
                 // حافة باردة خفيفة من فوق (السماء) تفصل الرأس والكتوف عن الخلفية
-                c += _ArenaSky.rgb * fres * saturate(n.y) * 0.22;
+                c += _ArenaSky.rgb * fres * saturate(n.y) * 0.22 * rimOn;
                 c *= 1.0 - 0.48 * smoothstep(0.82, 1.0, glance);
                 // خطوط الطقم تتوهج شوي (تبان من بعيد، وتلقط التوهج في ملعب النار)
                 c += _Trim.rgb * trimMask * _TrimGlow;

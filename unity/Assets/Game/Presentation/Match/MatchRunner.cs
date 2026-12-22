@@ -84,6 +84,7 @@ namespace Game.Presentation.Match
 
         private void Awake()
         {
+            GameSession.ApplyFxGlobals();   // مفاتيح المؤثرات للشيدرات (D-078)
             useGUILayout = false;   // ما نستخدم GUILayout: نوفر مرور Layout كل إطار
 #if !UNITY_WEBGL
             QualitySettings.vSyncCount = 0;

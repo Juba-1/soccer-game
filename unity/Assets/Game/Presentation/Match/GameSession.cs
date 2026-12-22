@@ -5,6 +5,14 @@ using UnityEngine;
 
 namespace Game.Presentation.Match
 {
+    /// <summary>مؤثرات الشكل اللي لها مفتاح تشغيل وإطفاء (D-078).</summary>
+    [System.Flags]
+    public enum VisualFx
+    {
+        None = 0, Cel = 1, Rim = 2, Bloom = 4, Squash = 8, Anticipation = 16, Particles = 32,
+        All = Cel | Rim | Bloom | Squash | Anticipation | Particles,
+    }
+
     /// <summary>
     /// إعدادات اللاعب بين المباريات (تنحفظ في PlayerPrefs) ووضع التشغيل الحالي (قائمة أو مباراة).
     /// إعادة تحميل المشهد تبدأ مباراة جديدة بهالإعدادات، فما فيه حالة مخفية تنتقل بين المباريات.
@@ -19,6 +27,7 @@ namespace Game.Presentation.Match
         private const string ShakeKey = "camera.shake";
         private const string SoundKey = "match.sound";
         private const string HalfKey = "settings.half.seconds";
+        private const string FxKey = "settings.fx";
 
         public static readonly int[] HalfOptions = { 60, 120, 180 };
 
@@ -88,6 +97,27 @@ namespace Game.Presentation.Match
         }
 
         private static int ValidHalf(int s) => System.Array.IndexOf(HalfOptions, s) >= 0 ? s : 120;
+
+        /// <summary>
+        /// مؤثرات الشكل، كل واحد بمفتاح (قائمة الإعدادات، أو ?fxoff=cel,rim,bloom,squash,anticipation,particles من الرابط).
+        /// D-078: يقارن علي الشكلين، ونقيس كلفة كل واحد على الجوال.
+        /// </summary>
+        public static VisualFx Effects
+        {
+            get => _fx;
+            set { _fx = value; PlayerPrefs.SetInt(FxKey, (int)value); ApplyFxGlobals(); }
+        }
+        private static VisualFx _fx = (VisualFx)(PlayerPrefs.GetInt(FxKey, (int)VisualFx.All) & (int)VisualFx.All) & ~LaunchOptions.FxOff;
+        public static bool Has(VisualFx f) => (_fx & f) != 0;
+        public static void Toggle(VisualFx f) => Effects = _fx ^ f;
+
+        /// <summary>القيم اللي تقراها الشيدرات (تتحدث مع كل تغيير، ومرة أول المباراة).</summary>
+        public static void ApplyFxGlobals()
+        {
+            // "Off" عشان القيمة الافتراضية للمتغير العام (0) = شغال، حتى لو ما انطلبت الدالة
+            Shader.SetGlobalFloat("_FxCelOff", Has(VisualFx.Cel) ? 0f : 1f);
+            Shader.SetGlobalFloat("_FxRimOff", Has(VisualFx.Rim) ? 0f : 1f);
+        }
 
         /// <summary>على الويب PlayerPrefs ما تنكتب على القرص (IndexedDB) إلا بـSave.</summary>
         public static void Save() => PlayerPrefs.Save();

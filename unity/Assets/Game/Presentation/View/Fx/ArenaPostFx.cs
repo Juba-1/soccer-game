@@ -72,7 +72,7 @@ namespace Game.Presentation.View.Fx
             // سلسلة التوهج: استخلاص الساطع بنص الدقة، تصغير لين 5 مستويات، ثم تكبير وجمع
             // الجوال: يبدأ بربع الدقة و3 مستويات بس (نفس الشكل تقريباً، أخف بكثير)
             bool low = Game.Presentation.Match.DeviceTier.Low;
-            int div = low ? 4 : 2, maxLevels = low ? 3 : Iterations;
+            int div = low ? 4 : 2, maxLevels = !Game.Presentation.Match.GameSession.Has(Game.Presentation.Match.VisualFx.Bloom) ? 0 : low ? 3 : Iterations;
             int w = source.width / div, h = source.height / div;
             int levels = 0;
             for (int i = 0; i < maxLevels; i++)

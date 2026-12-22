@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Game.Presentation.Match;
 using Game.Presentation.View.Art;
 using Game.Simulation.Config;
 using Game.Simulation.State;
@@ -306,7 +307,7 @@ namespace Game.Presentation.View
                     }
                     else time = mv.KickContact * prepare * (shot ? 0.84f - 0.10f * charge : 0.92f);
                     extra = Quaternion.Euler(SmoothPitch(-(shot ? 5f : 2f) * prepare, deltaTime), 0f, 0f);
-                    float pose = real ? 0.25f : 1f;          // الحركة الحقيقية فيها لفة الجذع والذراعين أصلاً
+                    float pose = (real ? 0.25f : 1f) * (GameSession.Has(VisualFx.Anticipation) ? 1f : 0f);   // الحركة الحقيقية فيها لفة الجذع والذراعين أصلاً
                     chest.y = (shot ? 17f + 10f * charge : 8f) * prepare * pose;
                     chest.z = prepare * (shot ? 7f : 3f) * pose;
                     head.y = -chest.y * 0.8f;
@@ -587,7 +588,7 @@ namespace Game.Presentation.View
             float dt = Mathf.Min(deltaTime, 0.033f);
             _squashVel += (-_squash * 420f - _squashVel * 26f) * dt;
             _squash += _squashVel * dt;
-            float sq = Mathf.Clamp(_squash, -0.15f, 0.15f);
+            float sq = GameSession.Has(VisualFx.Squash) ? Mathf.Clamp(_squash, -0.15f, 0.15f) : 0f;
             _root.localScale = new Vector3(1f + sq * 0.5f, 1f - sq, 1f + sq * 0.5f);
 
             Quaternion rotation = _yaw * extra;
@@ -633,6 +634,7 @@ namespace Game.Presentation.View
         /// <summary>يقرب الميلان للهدف بسرعة (~40 ملي ثانية) بدل ما ينط.</summary>
         private float SmoothPitch(float target, float deltaTime)
         {
+            if (!GameSession.Has(VisualFx.Anticipation)) target = 0f;   // مفتاح التحضير والميلان (D-078)
             _pitch = Mathf.Lerp(_pitch, target, 1f - Mathf.Exp(-30f * deltaTime));
             _pitched = true;
             return _pitch;

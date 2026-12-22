@@ -91,6 +91,7 @@ namespace Game.Presentation.View.Fx
         public static void Burst(ParticleSystem ps, int count, Vector3 position, Vector3 direction, float spreadDegrees,
             float speedMin, float speedMax, float sizeMin, float sizeMax, float lifeMin, float lifeMax, Color color, float positionJitter = 0f)
         {
+            if (!Game.Presentation.Match.GameSession.Has(Game.Presentation.Match.VisualFx.Particles)) return;   // مفتاح الجزيئات (D-078)
             var p = new ParticleSystem.EmitParams { applyShapeToPosition = false };
             Vector3 dir = direction.sqrMagnitude > 1e-6f ? direction.normalized : Vector3.up;
             for (int i = 0; i < count; i++)
@@ -110,6 +111,7 @@ namespace Game.Presentation.View.Fx
         /// <summary>جزيء واحد ثابت (وميض، حلقة صدمة).</summary>
         public static void One(ParticleSystem ps, Vector3 position, float size, float life, Color color, Vector3 velocity = default, float rotation = 0f)
         {
+            if (!Game.Presentation.Match.GameSession.Has(Game.Presentation.Match.VisualFx.Particles)) return;
             var p = new ParticleSystem.EmitParams
             {
                 position = position, velocity = velocity, startSize = size, startLifetime = life, startColor = color,

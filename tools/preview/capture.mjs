@@ -130,4 +130,41 @@ try {
   fs.writeFileSync(path.join(outDir, 'online_check.txt'), verdict + '\n');
   console.log(verdict);
 }
+// مفاتيح المؤثرات (D-078): نفس المشهد مع كل مؤثر مطفي، ونقيس متوسط زمن الإطار (rAF) 8 ثواني بعد التحميل.
+// المتصفح هنا يرسم بالمعالج (SwiftShader)، فالأرقام نسبية: الفرق بين الحالات هو المهم، مو الرقم نفسه.
+try {
+  const measure = async (page) => page.evaluate(() => new Promise((done) => {
+    const t = []; let last = performance.now(); const end = last + 8000;
+    const tick = (now) => { t.push(now - last); last = now; if (now < end) requestAnimationFrame(tick); else { t.sort((a, b) => a - b); done({ avg: t.reduce((a, b) => a + b, 0) / t.length, p95: t[Math.floor(t.length * 0.95)], n: t.length }); } };
+    requestAnimationFrame(tick);
+  }));
+  const configs = ['', 'cel', 'rim', 'bloom', 'squash', 'anticipation', 'particles', 'all'];
+  const lines = ['fx off        | desktop avg ms | p95 | phone avg ms | p95'];
+  const phone = { viewport: { width: 844, height: 390, deviceScaleFactor: 2, isMobile: true, hasTouch: true, isLandscape: true },
+    userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36' };
+  for (const off of configs) {
+    const q = `demo=1&arena=fire&cam=arena${off ? '&fxoff=' + off : ''}`;
+    const d = await open(q);
+    const dm = await measure(d);
+    if (off === '' || off === 'all') await shoot(d, `fx_${off || 'on'}.png`);
+    await d.close();
+    let pm = null;
+    if (['', 'bloom', 'particles', 'all'].includes(off)) {
+      const pg = await browser.newPage();
+      await pg.emulate(phone);
+      await pg.goto(`${base}?${q}`, { waitUntil: 'load', timeout: 180000 });
+      await pg.waitForSelector('canvas', { timeout: 180000 });
+      await sleep(20000);
+      pm = await measure(pg);
+      if (off === '' || off === 'all') await pg.screenshot({ path: path.join(outDir, `fx_phone_${off || 'on'}.png`) });
+      await pg.close();
+    }
+    const f = (m) => m ? `${m.avg.toFixed(1)} | ${m.p95.toFixed(1)}` : '- | -';
+    lines.push(`${(off || 'none (all on)').padEnd(13)} | ${f(dm)} | ${f(pm)}`);
+    console.log(lines[lines.length - 1]);
+  }
+  fs.writeFileSync(path.join(outDir, 'fx_perf.txt'), lines.join('\n') + '\n');
+} catch (e) {
+  fs.writeFileSync(path.join(outDir, 'fx_perf.txt'), 'fx perf failed: ' + e.message + '\n');
+}
 await browser.close();
