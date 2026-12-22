@@ -201,7 +201,7 @@ namespace Game.Simulation.Systems
             HitStopSystem.Start(state, config, c.HitStopOnHit);
         }
 
-        private static void KnockDown(MatchState state, MatchConfig config, int target, FixedVector2 direction)
+        public static void KnockDown(MatchState state, MatchConfig config, int target, FixedVector2 direction)
         {
             ref PlayerState t = ref state.Players[target];
             t.Action = PlayerAction.KnockedDown;

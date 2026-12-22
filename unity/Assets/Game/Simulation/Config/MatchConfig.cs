@@ -371,6 +371,16 @@ namespace Game.Simulation.Config
         public Fixed HitStopOnSteal;
         public Fixed HitStopOnChargedShot;
 
+        // صد التسديدة بالجسم (D-071): تسديدة أسرع من كذا تضرب لاعب ميدان ترتد منه، ما تلتصق في رجله
+        public Fixed ShotBlockMinSpeed;
+        /// <summary>نسبة السرعة اللي تبقى للكرة بعد ما ترتد من جسم اللاعب.</summary>
+        public Fixed ShotBlockRestitution;
+        /// <summary>سرعة الكرة لفوق بعد الارتداد من الجسم.</summary>
+        public Fixed ShotBlockLift;
+        /// <summary>اللي صد ما يلتقط الكرة المرتدة خلال هالمدة (الكرة تصير حرة للتنافس).</summary>
+        public Fixed ShotBlockPickupLock;
+        public Fixed HitStopOnShotBlock;
+
         public static ContactConfig CreateDefault() => new ContactConfig
         {
             HitStartup = Fixed.FromRatio(6, 60), HitActive = Fixed.FromRatio(4, 60), HitRecovery = Fixed.FromRatio(18, 60),
@@ -390,6 +400,11 @@ namespace Game.Simulation.Config
             HitStopOnHit = Fixed.FromRatio(4, 60),
             HitStopOnSteal = Fixed.FromRatio(4, 60),
             HitStopOnChargedShot = Fixed.FromRatio(6, 60),
+            ShotBlockMinSpeed = Fixed.FromInt(15),
+            ShotBlockRestitution = Fixed.FromRatio(7, 20),
+            ShotBlockLift = Fixed.FromInt(4),
+            ShotBlockPickupLock = Fixed.FromRatio(12, 60),
+            HitStopOnShotBlock = Fixed.FromRatio(3, 60),
         };
     }
 
