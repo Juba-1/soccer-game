@@ -18,6 +18,8 @@ namespace Game.Presentation.View
     public sealed class PlayerAvatar
     {
         private const string DefaultModel = "Characters/Footballer";
+        // ظل أجرأ (D-071): كفوف وأحذية أكبر شوي مثل شخصيات الأركيد (القفازات أكبر للحارس). عرض فقط
+        private const float HandScale = 1.22f, KeeperHandScale = 1.38f, FootScale = 1.16f;
 
         // مقاسة في Blender (tools/art/footballer.json). أسماء الحركات وتوقيتاتها لكل شخصية في MoveSet،
         // ونسبة الرأس للطول تجي من Look.
@@ -118,7 +120,7 @@ namespace Game.Presentation.View
             float headY = head != null ? head.position.y - _root.position.y : ratio * playerHeight;
             _scale = playerHeight * ratio / Mathf.Max(0.01f, headY);
             _model.localScale = _model.localScale * _scale;
-            _pose = new AvatarPose(_model);
+            _pose = new AvatarPose(_model, keeper ? KeeperHandScale : HandScale, FootScale);
             _runPhase = Mathf.Repeat(_phaseOffset, _moves.RunCycle);
         }
 
@@ -129,6 +131,7 @@ namespace Game.Presentation.View
         private static Material TexturedMaterial(TeamKit.Look look, TeamKit kit)
         {
             var m = ArtMaterials.Create(ArtMaterials.Toon, Color.white);
+            m.SetFloat("_Surface", -1f);   // الجلد يُعرف من لون الخامة
             var tex = string.IsNullOrEmpty(look.Texture) ? null : Resources.Load<Texture2D>(look.Texture);
             if (tex == null) Debug.LogError($"PlayerAvatar: texture '{look.Texture}' missing.");
             else m.mainTexture = tex;
@@ -629,11 +632,17 @@ namespace Game.Presentation.View
         {
             private readonly Transform _chest, _head;
             private readonly Limb _left, _right, _lead, _trail;
+            private readonly Transform[] _hands, _feet;
+            private readonly Vector3 _handScale, _footScale;
             private Quaternion _chestBase, _headBase;
             private bool _applied;
 
-            public AvatarPose(Transform model)
+            public AvatarPose(Transform model, float hand, float foot)
             {
+                _hands = new[] { FindDeep(model, "Wrist.L") ?? FindDeep(model, "LeftHand"), FindDeep(model, "Wrist.R") ?? FindDeep(model, "RightHand") };
+                _feet = new[] { FindDeep(model, "Foot.L") ?? FindDeep(model, "LeftFoot"), FindDeep(model, "Foot.R") ?? FindDeep(model, "RightFoot") };
+                _handScale = Vector3.one * hand;
+                _footScale = Vector3.one * foot;
                 _chest = FindDeep(model, "Chest") ?? FindDeep(model, "Spine2");
                 _head = FindDeep(model, "Head");
                 _left = new Limb(model, "UpperArm.L", "LowerArm.L", "Wrist.L", "Left");
@@ -658,6 +667,9 @@ namespace Game.Presentation.View
                               Vector3 lower, float leftWeight, float rightWeight)
             {
                 _applied = true;
+                // بعد كل عينة حركة (لو المقطع فيه منحنى حجم يرجعه 1)
+                foreach (var t in _hands) if (t != null) t.localScale = _handScale;
+                foreach (var t in _feet) if (t != null) t.localScale = _footScale;
                 if (_chest != null)
                 {
                     _chestBase = _chest.localRotation;

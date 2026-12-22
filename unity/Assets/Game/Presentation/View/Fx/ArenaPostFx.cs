@@ -13,12 +13,14 @@ namespace Game.Presentation.View.Fx
     {
         private const int Iterations = 5;
         private const float FlashDecayPerSecond = 5f;
+        private const float ImpactSeconds = 0.05f;   // إطار الصدمة: ~3 إطارات
 
         private Material _material;
         private readonly RenderTexture[] _chain = new RenderTexture[Iterations];
         private ArenaTheme _theme = ArenaTheme.Classic;
         private Color _flashColor;
         private float _flash;
+        private float _impact;
         private RenderTextureFormat _format;
 
         public void SetTheme(ArenaTheme theme) => _theme = theme;
@@ -30,6 +32,9 @@ namespace Game.Presentation.View.Fx
             _flashColor = color;
             _flash = Mathf.Clamp01(strength);
         }
+
+        /// <summary>إطار صدمة معكوس قصير جداً (ضربة خارقة، هدف): يعطي الضربة وزن مثل ألعاب القتال.</summary>
+        public void Impact() => _impact = ImpactSeconds;
 
         private void Awake()
         {
@@ -45,6 +50,7 @@ namespace Game.Presentation.View.Fx
         private void Update()
         {
             _flash = Mathf.Max(0f, _flash - FlashDecayPerSecond * Time.unscaledDeltaTime);
+            _impact = Mathf.Max(0f, _impact - Time.unscaledDeltaTime);
         }
 
         private void OnRenderImage(RenderTexture source, RenderTexture destination)
@@ -58,6 +64,10 @@ namespace Game.Presentation.View.Fx
             _material.SetVector("_Tint", new Vector4(t.ShadowTint.r, t.ShadowTint.g, t.ShadowTint.b, t.ShadowTintStrength));
             _material.SetVector("_Vignette", new Vector4(t.Vignette, 0.9f, 0f, 0f));
             _material.SetVector("_Flash", new Vector4(_flashColor.r, _flashColor.g, _flashColor.b, _flash * 0.55f));
+            _material.SetVector("_Split", new Vector4(t.SplitHighlights.r, t.SplitHighlights.g, t.SplitHighlights.b, t.SplitStrength));
+            // الجوال: بدون تموج (عينة إضافية لكل بكسل ما تستاهل على الشاشة الصغيرة)
+            float haze = Game.Presentation.Match.DeviceTier.Low ? 0f : t.HeatHaze;
+            _material.SetVector("_Haze", new Vector4(haze, 0.9f, _impact > 0f ? 0.85f : 0f, 0f));
 
             // سلسلة التوهج: استخلاص الساطع بنص الدقة، تصغير لين 5 مستويات، ثم تكبير وجمع
             // الجوال: يبدأ بربع الدقة و3 مستويات بس (نفس الشكل تقريباً، أخف بكثير)

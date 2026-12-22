@@ -19,6 +19,7 @@ Shader "Game/Pitch"
         _RockA ("Rock A", Color) = (0.16, 0.13, 0.13, 1)
         _RockB ("Rock B", Color) = (0.11, 0.09, 0.1, 1)
         _SeamGlow ("Lava seams glow", Range(0, 3)) = 1
+        _SeamCalm ("Lava in the middle of the pitch (x of the edge)", Range(0, 1)) = 0.55
     }
     SubShader
     {
@@ -32,10 +33,11 @@ Shader "Game/Pitch"
             // _LOW: الجوال. بدون طبقة التفاصيل الدقيقة وحواف الألواح، والشقوق قرب الجدار بس (نفس الشكل، حساب أقل بكثير)
             #pragma multi_compile_local _ _LOW
             #include "UnityCG.cginc"
+            #include "ArenaLighting.cginc"
 
             fixed4 _GrassA, _GrassB, _LineColor, _EmberColor, _RockA, _RockB;
             fixed4 _Home, _Away;
-            half _SeamGlow;
+            half _SeamGlow, _SeamCalm;
             float4 _Half, _Box, _Circle;
             half _Scorch, _LineGlow, _Rock;
 
@@ -79,22 +81,6 @@ Shader "Game/Pitch"
                 return d2 - d1;
             }
 
-            // ألواح صخر (Voronoi): xy = هوية اللوح (لونه)، z = المسافة لحافته
-            float3 plates(float2 p)
-            {
-                float2 i = floor(p), f = frac(p);
-                float d1 = 8, d2 = 8; float2 id = 0;
-                for (int y = -1; y <= 1; y++)
-                    for (int x = -1; x <= 1; x++)
-                    {
-                        float2 g = float2(x, y);
-                        float2 o = float2(hash(i + g), hash(i + g + 17.3)) * 0.85 + 0.075;
-                        float d = length(g + o - f);
-                        if (d < d1) { d2 = d1; d1 = d; id = i + g; } else if (d < d2) d2 = d;
-                    }
-                return float3(id, d2 - d1);
-            }
-
             // قطرة نار: نص دائرة تحت (نصف قطر r) وتستدق لفوق لين ارتفاع h. سالب = داخل
             float tear(float2 u, float r, float h)
             {
@@ -111,6 +97,40 @@ Shader "Game/Pitch"
                 d = min(d, tear(rot(u - float2(0.44, -0.3), 0.4), 0.21, 0.75));     // لهب يمين
                 d = max(d, -tear(u - float2(0, -0.30), 0.16, 0.5));                  // فراغ داخلي
                 return d;
+            }
+
+            // ألواح Voronoi مع التدرج التحليلي لمسافة الحافة (اتجاه الشطفة) بدل fwidth
+            float3 plates2(float2 p, out float2 grad)
+            {
+                float2 i = floor(p), f = frac(p);
+                float d1 = 8, d2 = 8; float2 v1 = 0, v2 = 0, id = 0;
+                for (int y = -1; y <= 1; y++)
+                    for (int x = -1; x <= 1; x++)
+                    {
+                        float2 g = float2(x, y);
+                        float2 o = float2(hash(i + g), hash(i + g + 17.3)) * 0.85 + 0.075;
+                        float2 r = g + o - f;
+                        float d = length(r);
+                        if (d < d1) { d2 = d1; v2 = v1; d1 = d; v1 = r; id = i + g; }
+                        else if (d < d2) { d2 = d; v2 = r; }
+                    }
+                grad = v1 / (d1 + 1e-4) - v2 / (d2 + 1e-4);
+                return float3(id, d2 - d1);
+            }
+
+            // ظل التلامس تحت اللاعبين والكرة (MatchView يرسل المواقع كل إطار): xy مركز، z نصف القطر، w القوة
+            float4 _Casters[10];
+            float ContactShade(float2 p)
+            {
+                float occ = 1;
+                for (int k = 0; k < 10; k++)
+                {
+                    float4 c = _Casters[k];
+                    float2 d = (p - c.xy) / max(c.z, 0.05);
+                    float s = saturate(1 - dot(d, d));
+                    occ *= 1 - c.w * s * s;
+                }
+                return occ;
             }
 
             // مسافة لقطعة مستقيمة
@@ -175,48 +195,84 @@ Shader "Game/Pitch"
                 float3 lava = 0;   // توهج الحمم (يضاف بعد الخطوط عشان الخطوط تبقى فوقه)
                 if (_Rock > 0)
                 {
-                    // ألواح حجر بركاني بحجم ~2م (مثل صورة علي): حجر بني دافي، بين الألواح شقوق حمم مضيئة على الملعب كله
-                    float2 q = p * 0.5 + float2(noise(p * 0.45), noise(p * 0.45 + 9.1)) * 0.45;
-                    float3 pl = plates(q);
-                    float tone = hash(pl.xy);
-                    float3 rock = lerp(_RockB.rgb, _RockA.rgb, tone);
-                    float warm = smoothstep(0.78, 0.95, hash(pl.xy + 17.3));      // ألواح محمّرة من الحرارة
-                    rock = lerp(rock, float3(0.44, 0.215, 0.14), warm * 0.34);
+                    // ألواح حجر بركاني بأحجام مختلفة (D-071): ألواح كبيرة ~3م، وبعضها مكسور لقطع أصغر.
+                    // كل لوح له حافة مشطوفة (ارتفاع ونورمال من مسافة الحافة وتدرجها التحليلي، بدون fwidth)، وميلان خفيف،
+                    // فيلقط ضوء الملعب من جهة ويغمق من جهة، وحافته اللي على الشق تنور من الحمم تحتها.
+                    const float S = 0.34;
+                    float2 q = p * S + float2(noise(p * 0.35), noise(p * 0.35 + 9.1)) * 0.55;
+                    float2 g;
+                    float3 pl = plates2(q, g);
+                    float2 id = pl.xy;
+                    float e = pl.z;
+                    float useS = 0;
+                #if !defined(_LOW)
+                    float2 gs;
+                    float3 sp = plates2(q * 1.9 + 5.7, gs);
+                    float split = step(hash(id + 3.1), 0.30);
+                    useS = split * step(sp.z / 1.9, e);
+                    e = lerp(e, sp.z / 1.9, useS);
+                    g = lerp(g, gs, useS);
+                    id = lerp(id, sp.xy + id * 7.0, split);
+                #endif
+                    float seamHeat = lerp(1.0, 0.3, useS);
+                    float gl = length(g) + 1e-4;
+                    float w = fp * S * max(gl, 0.5) * 1.2;                       // عرض البكسل بوحدات الخلية
+                    float openv = smoothstep(0.3, 0.8, noise(q * 0.9 + float2(3.7, 1.3)));
+                    float seamW = max((0.012 + 0.05 * openv) * lerp(1.0, 0.35, useS), w * 0.75);
+
+                    // الحافة المشطوفة والنورمال
+                    const float bevelW = 0.11;
+                    float tb = saturate((e - seamW) / bevelW);
+                    float h = tb * tb * (3 - 2 * tb);
+                    float dh = 6 * tb * (1 - tb) / bevelW;
+                    float2 slope = (0.16 * S * 0.8) * dh * (g / gl) * min(gl, 1.5);
+                    slope += (float2(hash(id + 1.7), hash(id + 8.3)) - 0.5) * 0.24;
+                    float3 n = normalize(float3(-slope.x, 1, -slope.y));
+                    float3 L = ArenaLightDir();
+                    float shade = 0.3 + 0.7 * saturate(dot(n, L)) / max(L.y, 0.3);
+
+                    // لون الحجر: مناطق كبيرة دافية (بني محمر) وباردة (بازلت رمادي)، وكل لوح بدرجته، وبعضها محمّر من الحرارة
+                    float warmMix = smoothstep(0.25, 0.75, noise(p * 0.07 + float2(2.0, 5.0)));
+                    float3 rock = lerp(_RockB.rgb, _RockA.rgb, warmMix);
+                    rock *= 0.80 + 0.32 * hash(id);
+                    float baked = smoothstep(0.80, 0.97, hash(id + 17.3));
+                    rock = lerp(rock, float3(0.46, 0.21, 0.13), baked * 0.35);
+                    float grain = 0.84 + 0.16 * noise(p * 5.1) + 0.10 * (noise(p * 2.3 + float2(7, 3)) - 0.5);
+                #if !defined(_LOW)
+                    grain += 0.10 * (noise(p * 17.0) - 0.5) * detail + 0.10 * (noise(p * 1.3) - 0.5);
+                #endif
+                    rock *= grain;
+                    // حواف متآكلة: أعلى الشطفة أفتح ومكسرة بالضجيج
+                    float wear = smoothstep(0.45, 0.8, h) * (1 - smoothstep(0.85, 1.0, h)) * smoothstep(0.35, 0.7, noise(p * 7.3));
+                    rock *= 1 + wear * 0.30;
                     // Broad pools of stadium light give motion cues without extra texture lookups.
                     float2 uvPitch = p / _Half.xy;
                     rock *= 1.10 - 0.155 * dot(uvPitch, uvPitch);
                     float goalArea = max(hl - _Box.x - abs(p.x), abs(p.y) - _Box.y);
                     float3 team = lerp(_Home.rgb, _Away.rgb, step(0, p.x));
                     rock = lerp(rock, team, 0.135 * (1 - smoothstep(-0.08, 0.08, goalArea)));
-                #if defined(_LOW)
-                    rock *= 0.86 + 0.24 * noise(p * 2.3);
-                #else
-                    rock *= 0.84 + 0.2 * noise(p * 2.3) + 0.1 * lerp(0.5, noise(p * 9.0), detail);   // خشونة السطح
-                    // تشققات رفيعة داخل اللوح (حجر مكسور، مو بلاط)
-                    [branch] if (detail > 0.01)   // بعيد ما تبين أصلاً: نوفر حسابها
-                    {
-                        float fine = cracks(p * 1.7 + pl.xy * 3.1);
-                        rock *= 1 - (1 - smoothstep(0.0, 0.05 + fwidth(fine), fine)) * 0.35 * detail;
-                    }
-                    // حافة اللوح مرفوعة شوي (فاتحة) قبل الشق
-                    float rim = smoothstep(0.09, 0.12, pl.z) * (1 - smoothstep(0.12, 0.22, pl.z));
-                    rock *= 1 + rim * 0.18 * detail;
-                #endif
-                    // الشق: حافة غامقة، وفي وسطه حمم (أصفر في القلب، برتقالي، أحمر للأطراف). عرضه ما يقل عن بكسل ونص
-                    float fw = fwidth(pl.z) * 1.5;
-                    float gap = 1 - smoothstep(0.03, max(0.09, 0.03 + fw), pl.z);
-                    rock *= 1 - gap * 0.65;
-                    float coreW = max(0.045, fw);
-                    float core = (1 - smoothstep(0.0, coreW, pl.z)) * (0.045 / coreW);
-                    float halo = 1 - smoothstep(0.0, 0.16, pl.z);
-                    // كل شق يلمع بقوة مختلفة (مو شبكة متساوية)، ونبض بطيء
-                    float vary = 0.4 + 0.6 * smoothstep(0.25, 0.75, noise(q * 0.8 + float2(3.7, 1.3)));
-                    float pulse = 0.75 + 0.25 * sin(_Time.y * 1.6 + noise(q * 0.6) * 6.28);
-                    float3 hot = lerp(float3(1.0, 0.3, 0.05), float3(1.0, 0.72, 0.22), core * core);
-                    // وسط الملعب الحمم أهدى شوي (الكرة والقمصان البرتقالية تبان)، وتقوى قرب الجدار
+                    rock *= shade * (1 - 0.35 * (1 - h));
+
+                    // الحمم: شقوق بعرض مختلف (بعضها مفتوح ونهر حمم، وبعضها شبه مقفول)، "أنهار" حرارة كبيرة تمشي بالملعب كله،
+                    // ونبض بطيء. الوسط أهدى شوي (_SeamCalm) عشان الكرة والقمصان تبان.
                     float wallDist = min(_Half.x - abs(p.x), _Half.y - abs(p.y));
-                    float calm = lerp(1.0, 0.31, smoothstep(0.35, 6.2, wallDist));
-                    lava = hot * (core * 1.1 + halo * halo * 0.35) * vary * pulse * calm * _SeamGlow;
+                    float calm = lerp(1.0, _SeamCalm, smoothstep(0.35, 6.2, wallDist));
+                    float river = smoothstep(0.55, 0.8, 1 - abs(noise(p * 0.09 + float2(1.1, 4.2)) * 2 - 1));
+                    float vary = (0.25 + 0.45 * smoothstep(0.25, 0.75, noise(q * 0.8 + float2(3.7, 1.3)))) * (0.55 + 0.9 * river);
+                    float pulse = 0.8 + 0.2 * sin(_Time.y * 1.6 + noise(q * 0.6) * 6.28);
+                    float heat = vary * pulse * calm * seamHeat * (0.6 + 0.4 * openv) * _SeamGlow;
+                    float gap = 1 - smoothstep(seamW - w, seamW + w, e);
+                    float core = 1 - smoothstep(0, seamW * 0.55 + w, e);
+                    float crust = 0;
+                #if !defined(_LOW)
+                    crust = smoothstep(0.55, 0.8, noise(p * 2.2 + _Time.y * float2(0.15, 0.1))) * (1 - openv) * 0.7;   // قشرة تمشي على الحمم
+                #endif
+                    float3 hot = lerp(float3(1.0, 0.28, 0.04), float3(1.0, 0.78, 0.3), core);
+                    lava = hot * (gap * (0.9 + 1.6 * core * core) * (1 - crust) * heat * 1.1);
+                    rock *= 1 - gap * 0.8 * lerp(1.0, 0.45, useS);
+                    // ضوء الحمم على الحجر: الشطفة اللي تطالع الشق تنور برتقالي، وهالة خفيفة حوله
+                    float halo = 1 - smoothstep(0, 0.28, e);
+                    rock += float3(1.0, 0.38, 0.10) * ((1 - h) * (1 - gap) * heat * 0.22 + halo * halo * heat * 0.10);
                     grass = rock;
 
                     // شعار النار في دائرة النص (لون حمم، يلمع شوي). يتحسب قرب الوسط بس.
@@ -247,7 +303,9 @@ Shader "Game/Pitch"
                 }
                 // A dark inlay separates the paint from any crack running beneath it.
                 float groove = 1 - smoothstep(lw + 0.025 - aa, lw + 0.055 + aa, d);
-                float3 c = (grass + lava) * (1 - 0.45 * groove * _Rock);
+                // ظل التلامس: الحجر يغمق تحت القدم، والحمم تخف (اللاعب واقف عليها)
+                float occ = ContactShade(p);
+                float3 c = (grass * occ + lava * lerp(1.0, occ, 0.6)) * (1 - 0.45 * groove * _Rock);
 
                 // ظل خفيف قرب الجدران (عمق)
                 float edge = min(hl - abs(p.x), hw - abs(p.y));
@@ -268,7 +326,7 @@ Shader "Game/Pitch"
                     float amount = (nearEdge * 1.1 + burnt * nearEdge * 0.4 + 0.05 * burnt) * (1 - lineMask);
                     c += _EmberColor.rgb * crackLine * saturate(amount) * _Scorch * pulse * 1.5;
                 }
-                c = lerp(c, _LineColor.rgb * _LineGlow, lineMask * 0.94);
+                c = lerp(c, _LineColor.rgb * _LineGlow * lerp(1.0, occ, 0.7), lineMask * 0.94);
                 return fixed4(c, 1);
             }
             ENDCG

@@ -41,6 +41,10 @@ namespace Game.Presentation.View.Art
         public Color ShadowTint;
         public float ShadowTintStrength;
         public float Vignette;
+        // تدريج منقسم (إضاءات دافية) وتموج الحرارة فوق الحمم (D-071)
+        public Color SplitHighlights = Color.white;
+        public float SplitStrength;
+        public float HeatHaze;
 
         /// <summary>الملعب الليلي المحايد (نفس شكل النموذج قبل الثيمات، مع توهج خفيف).</summary>
         public static readonly ArenaTheme Classic = new ArenaTheme
@@ -67,15 +71,16 @@ namespace Game.Presentation.View.Art
             Kind = ArenaKind.Fire, Name = "Volcano",
             LightDirection = new Vector3(-0.3f, 1f, -0.45f), LightColor = new Color(1.07f, 0.99f, 0.93f),
             AmbientSky = new Color(0.48f, 0.53f, 0.70f), AmbientGround = new Color(0.47f, 0.25f, 0.24f),
-            RimColor = new Color(1f, 0.63f, 0.27f), RimStrength = 0.79f,
+            RimColor = new Color(1f, 0.63f, 0.27f), RimStrength = 0.9f,
             FogColor = new Color(0.21f, 0.095f, 0.15f), FogStrength = 0.65f,
-            UnderGlow = new Color(1f, 0.42f, 0.12f), UnderGlowStrength = 0.31f,
+            UnderGlow = new Color(1f, 0.42f, 0.12f), UnderGlowStrength = 0.36f,
             SkyTop = new Color(0.075f, 0.048f, 0.15f), SkyHorizon = new Color(0.39f, 0.09f, 0.065f),
             SkyGlow = new Color(0.9f, 0.28f, 0.05f), SkySmoke = 0.85f,
             Background = new Color(0.12f, 0.03f, 0.02f),
             BloomThreshold = 1.09f, BloomStrength = 0.37f,
             Saturation = 1.14f, Contrast = 1.075f, Exposure = 1.035f,
             ShadowTint = new Color(0.58f, 0.52f, 0.81f), ShadowTintStrength = 0.17f, Vignette = 0.31f,
+            SplitHighlights = new Color(1f, 0.86f, 0.70f), SplitStrength = 0.22f, HeatHaze = 0.0026f,
         };
 
         public static ArenaTheme For(ArenaKind kind) => kind == ArenaKind.Fire ? Fire : Classic;
@@ -100,6 +105,7 @@ namespace Game.Presentation.View.Art
             m.SetColor("_Horizon", SkyHorizon);
             m.SetColor("_GlowColor", SkyGlow);
             m.SetFloat("_Clouds", SkySmoke);
+            m.SetFloat("_Ridge", Kind == ArenaKind.Fire ? 1f : 0f);
             return m;
         }
     }

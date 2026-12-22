@@ -16,6 +16,10 @@ Shader "Game/CharacterToon"
         _RimColor ("Rim", Color) = (1, 0.97, 0.9, 1)
         _KeyTarget ("Recolor target", Color) = (1, 1, 1, 1)
         _KeyHue ("Recolor hue center (0..1), half width, min saturation, amount", Vector) = (0.12, 0.06, 0.5, 0)
+        _Surface ("Surface: 0 cloth, 1 skin, 2 hair, 3 gloss, 4 eye, -1 from texture", Float) = 0
+        _TrimGlow ("Kit trim emission", Range(0, 2)) = 0.18
+        _Outline ("Outline width (px at 1080p)", Range(0, 4)) = 1.9
+        _OutlineColor ("Outline", Color) = (0.07, 0.035, 0.06, 1)
     }
     SubShader
     {
@@ -32,7 +36,8 @@ Shader "Game/CharacterToon"
             #include "ArenaLighting.cginc"
 
             fixed4 _Color, _Trim;
-            float _Garment, _Jersey;
+            float _Garment, _Jersey, _Surface;
+            half _TrimGlow;
             fixed4 _RimColor;
             fixed4 _KeyTarget;
             float4 _KeyHue;
@@ -83,14 +88,15 @@ Shader "Game/CharacterToon"
                 return max(d, a.x + a.y - 0.18);
             }
 
-            float3 kitPrint(float3 baseColor, float3 p)
+            float3 kitPrint(float3 baseColor, float3 p, inout float trimMask)
             {
                 float ax = abs(p.x);
                 float aa = max(0.001, 0.55 * max(fwidth(p.x), fwidth(p.y)));
                 if (abs(_Garment) > 2.5)
                 {
                     float band = min(abs(p.y - 0.446) - 0.023, abs(p.y - 0.393) - 0.008);
-                    return lerp(baseColor, _Trim.rgb, 1 - smoothstep(-aa, aa, band));
+                    trimMask = 1 - smoothstep(-aa, aa, band);
+                    return lerp(baseColor, _Trim.rgb, trimMask);
                 }
                 bool keeper = abs(_Garment) > 1.5;
                 float front = smoothstep(0.02, 0.07, p.z);
@@ -99,17 +105,21 @@ Shader "Game/CharacterToon"
                 float3 cloth = baseColor * lerp(0.70, 1.09, smoothstep(1.04, 1.46, p.y));
                 #if defined(_LOW)
                 float lowTrim = min(abs(ax - cuff) - 0.018, abs(p.y - 1.051) - 0.012);
-                return lerp(cloth, _Trim.rgb, 1 - smoothstep(-aa, aa, lowTrim));
+                trimMask = 1 - smoothstep(-aa, aa, lowTrim);
+                return lerp(cloth, _Trim.rgb, trimMask);
                 #endif
                 // Wind: swept twin wings. Fire: asymmetric sash and a dark shoulder.
                 float motif = _Garment > 0 ? p.y - 1.308 - ax * 0.64 : p.y - 1.343 - p.x * 0.86;
                 float field = min(abs(motif) - 0.031, abs(motif + 0.064) - 0.009);
                 float shoulder = smoothstep(1.463 - aa, 1.463 + aa, p.y + 0.23 * ax);
                 cloth = lerp(cloth, _Garment > 0 ? baseColor * 0.55 : ink, shoulder * 0.81);
-                cloth = lerp(cloth, _Trim.rgb, front * (1 - smoothstep(-aa, aa, field)));
+                float motifMask = front * (1 - smoothstep(-aa, aa, field));
+                cloth = lerp(cloth, _Trim.rgb, motifMask);
                 float collar = abs(p.y - 1.487 - 0.48 * ax) - 0.014;
                 float trim = min(min(collar, abs(ax - cuff) - 0.018), abs(p.y - 1.051) - 0.012);
-                cloth = lerp(cloth, _Trim.rgb, 1 - smoothstep(-aa, aa, trim));
+                float edgeMask = 1 - smoothstep(-aa, aa, trim);
+                cloth = lerp(cloth, _Trim.rgb, edgeMask);
+                trimMask = max(motifMask, edgeMask);
                 if (_Jersey > 0)
                 {
                     float d = digitDistance(p.xy - float2(0, 1.294), _Jersey);
@@ -123,9 +133,9 @@ Shader "Game/CharacterToon"
             fixed4 frag (v2f i) : SV_Target
             {
                 float3 albedo = tex2D(_MainTex, i.uv).rgb;
+                float3 hsv = rgb2hsv(albedo);
                 if (_KeyHue.w > 0)
                 {
-                    float3 hsv = rgb2hsv(albedo);
                     float dh = abs(frac(hsv.x - _KeyHue.x + 0.5) - 0.5);
                     float k = (1 - smoothstep(_KeyHue.y * 0.7, _KeyHue.y, dh)) * smoothstep(_KeyHue.z - 0.1, _KeyHue.z, hsv.y);
                     // نحافظ على الإضاءة المرسومة: لون الفريق × سطوع البكسل
@@ -133,25 +143,94 @@ Shader "Game/CharacterToon"
                     albedo = lerp(albedo, recolored, k * _KeyHue.w);
                 }
                 albedo *= _Color.rgb;
-                if (abs(_Garment) > 0.5) albedo = kitPrint(albedo, i.rest);
+                float trimMask = 0;
+                if (abs(_Garment) > 0.5) albedo = kitPrint(albedo, i.rest, trimMask);
+
+                // نوع السطح (D-071): قماش، جلد، شعر، لامع (أحذية وقفازات)، عين. الشخصيات المرسومة (-1): الجلد من لون الخامة
+                float skin = step(0.5, _Surface) * step(_Surface, 1.5);
+                float hair = step(1.5, _Surface) * step(_Surface, 2.5);
+                float gloss = step(2.5, _Surface) * step(_Surface, 3.5);
+                float eye = step(3.5, _Surface);
+                if (_Surface < -0.5)
+                {
+                    float hueSkin = 1 - smoothstep(0.02, 0.06, abs(hsv.x - 0.065));
+                    skin = hueSkin * smoothstep(0.18, 0.28, hsv.y) * (1 - smoothstep(0.62, 0.75, hsv.y)) * smoothstep(0.28, 0.4, hsv.z);
+                }
+
                 float3 L = ArenaLightDir();
                 float3 n = normalize(i.n);
+                float3 view = normalize(i.v);
                 float ndl = dot(n, L);
-                // درجتين مع حافة ناعمة بينهم (ستايل كرتوني نظيف)
-                float lit = smoothstep(-0.13, 0.09, ndl) * 0.42 + smoothstep(0.52, 0.72, ndl) * 0.18;
+                // درجتين مع حافة ناعمة (كرتوني نظيف). الجلد: حد الظل ألين ومزاح (ضوء يلف)، ولونه دافي (تحت الجلد)
+                float wrap = skin * 0.22;
+                float lit = smoothstep(-0.13 - wrap, 0.09 + wrap * 0.6, ndl) * 0.42 + smoothstep(0.52, 0.72, ndl) * 0.18;
                 float3 ambient = 0.24 + ArenaAmbient(n) * 0.46;
                 float3 c = albedo * (ambient + lit * _ArenaLightColor.rgb + ArenaUnderGlow(n) * 0.55);
+                float terminator = 1 - abs(ndl * 2.2 - 0.1);
+                c += albedo * float3(0.42, 0.10, 0.05) * skin * saturate(terminator) * 0.55;
+
+                // لمعة: شريط حاد على اللامع، ناعم وخفيف على الجلد، وحلقة على الشعر. القماش بدون لمعة (لمعان قماش خفيف على الحافة)
+                float3 hv = normalize(L + view);
+                float ndh = saturate(dot(n, hv));
+                float specGloss = smoothstep(0.93, 0.95, ndh) * 0.55 + smoothstep(0.80, 0.9, ndh) * 0.10;
+                float specSkin = smoothstep(0.90, 0.97, ndh) * 0.10;
+                float specHair = smoothstep(0.80, 0.84, ndh) * (1 - smoothstep(0.92, 0.96, ndh)) * 0.22;
+                float specEye = smoothstep(0.96, 0.975, ndh) * 0.9;
+                float spec = specGloss * gloss + specSkin * skin + specHair * hair + specEye * eye;
+                c += _ArenaLightColor.rgb * spec * saturate(ndl * 4);
+
                 // A cool bounce on the shadow side separates dark hair from the stands.
-                float3 view = normalize(i.v);
                 float glance = 1.0 - saturate(dot(n, view));
                 c += float3(0.12, 0.21, 0.32) * glance * glance * saturate(0.45 - ndl);
-                // الحافة: في الكلاسيكي ضوء أبيض خفيف من فوق، وفي ملعب النار حافة برتقالية قوية من الحمم حوله
+                float cloth = (1 - skin) * (1 - hair) * (1 - gloss) * (1 - eye);
+                c += albedo * glance * glance * cloth * 0.22;   // لمعان القماش على الحافة
+                // الحافة: في الكلاسيكي ضوء أبيض خفيف من فوق، وفي ملعب النار حافة برتقالية قوية من الحمم تحت
                 float fres = glance * glance * glance;
                 float rim = fres * lerp(saturate(ndl + 0.6), 1.0, saturate(_ArenaRim.a - 0.35));
-                c += _RimColor.rgb * _ArenaRim.rgb * rim * _ArenaRim.a;
+                float fromBelow = 0.65 + 0.7 * saturate(-n.y * 0.8 + 0.25);
+                c += _RimColor.rgb * _ArenaRim.rgb * rim * _ArenaRim.a * fromBelow;
+                // حافة باردة خفيفة من فوق (السماء) تفصل الرأس والكتوف عن الخلفية
+                c += _ArenaSky.rgb * fres * saturate(n.y) * 0.22;
                 c *= 1.0 - 0.48 * smoothstep(0.82, 1.0, glance);
+                // خطوط الطقم تتوهج شوي (تبان من بعيد، وتلقط التوهج في ملعب النار)
+                c += _Trim.rgb * trimMask * _TrimGlow;
                 c = lerp(c, float3(1, 1, 1), _Flash);
                 return fixed4(c, 1);
+            }
+            ENDCG
+        }
+        // خط حول الشخصية (D-071): نسخة مكبرة من المجسم بوجوه خلفية بلون غامق. الاتجاه من النورمال الناعم
+        // اللي يحطه CharacterModelImport في الـtangent (ما ينكسر عند الحواف الحادة)، والعرض بالبكسل ثابت على أي مسافة.
+        Pass
+        {
+            Name "OUTLINE"
+            Cull Front
+            CGPROGRAM
+            #pragma target 3.0
+            #pragma vertex vertOutline
+            #pragma fragment fragOutline
+            #include "UnityCG.cginc"
+            half _Outline;
+            fixed4 _OutlineColor, _Color;
+            half _Flash;
+            struct a2v { float4 vertex : POSITION; float3 normal : NORMAL; float4 tangent : TANGENT; };
+            struct v2o { float4 pos : SV_POSITION; };
+            v2o vertOutline (a2v v)
+            {
+                v2o o;
+                float3 dir = v.tangent.w > 1.5 ? v.tangent.xyz : v.normal;   // w = 2: نورمال ناعم من الاستيراد، غيره tangent عادي
+                o.pos = UnityObjectToClipPos(v.vertex);
+                float3 nw = UnityObjectToWorldNormal(dir);
+                float2 nc = mul((float3x3)UNITY_MATRIX_VP, nw).xy;
+                float len = length(nc);
+                nc = len > 1e-5 ? nc / len : float2(0, 0);
+                float px = _Outline * (_ScreenParams.y / 1080.0);
+                o.pos.xy += nc * (2.0 * px / _ScreenParams.xy) * o.pos.w;
+                return o;
+            }
+            fixed4 fragOutline (v2o i) : SV_Target
+            {
+                return fixed4(lerp(_OutlineColor.rgb, float3(1, 1, 1), _Flash), 1);
             }
             ENDCG
         }

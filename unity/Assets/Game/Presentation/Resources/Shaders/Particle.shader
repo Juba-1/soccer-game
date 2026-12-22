@@ -1,5 +1,5 @@
 // جزيئات المؤثرات (ParticleSystem وTrailRenderer): لون الجزيء من الرؤوس، والشكل يترسم رياضياً بدون خامات.
-// _Shape: 0 = نقطة ناعمة (توهج، شرار، غبار)، 1 = حلقة (موجة صدمة)، 2 = نجمة ضربة، 3 = خط (أثر وسرعة، التلاشي من ألوان الأثر).
+// _Shape: 0 = نقطة ناعمة (توهج، شرار، غبار)، 1 = حلقة (موجة صدمة)، 2 = نجمة ضربة، 3 = خط (أثر وسرعة، التلاشي من ألوان الأثر)، 4 = شق أرض.
 // _Additive: 1 = يجمع الضوء (نار وشرار وتوهج)، 0 = شفافية عادية (غبار ودخان).
 Shader "Game/Particle"
 {
@@ -47,11 +47,22 @@ Shader "Game/Particle"
                     float star = saturate(1 - abs(p.x * p.y) * 18) * saturate(1 - r);
                     a = saturate(star * 1.4 + pow(saturate(1 - r * 1.8), 2));
                 }
-                else
+                else if (_Shape < 3.5)
                 {
                     // خط: ناعم بالعرض، والتلاشي بالطول يجي من تدرج ألوان الأثر
                     a = 1 - abs(p.y);
                     a = a * a;
+                }
+                else
+                {
+                    // شق على الأرض: 7 شقوق متعرجة من نقطة الضربة بأطوال مختلفة، وقلب حار (الدوران العشوائي يغير شكله)
+                    float ang = atan2(p.y, p.x) * (7.0 / 6.2832);
+                    float k = floor(ang + 0.5);
+                    float wob = sin(r * 13.0 + k * 2.7) * 0.18;
+                    float dLin = abs(frac(ang + wob + 0.5) - 0.5) * (6.2832 / 7.0) * r;
+                    float len = 0.55 + 0.45 * frac(sin(k * 12.9898) * 43758.55);
+                    float line = (1 - smoothstep(0.012, 0.04, dLin)) * (1 - smoothstep(len * 0.75, len, r));
+                    a = saturate(line * (1 - r * 0.5) + pow(saturate(1 - r * 3.2), 2));
                 }
                 float3 c = i.color.rgb * _Intensity;
                 // في وضع الجمع: الشفافية تضرب اللون. في العادي: ألفا عادية

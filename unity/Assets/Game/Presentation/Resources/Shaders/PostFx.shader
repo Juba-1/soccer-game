@@ -13,6 +13,8 @@ Shader "Hidden/Game/PostFx"
     float4 _Tint;           // rgb: صبغة الظلال، a: قوتها
     float4 _Vignette;       // x: القوة، y: النعومة
     float4 _Flash;          // rgb: لون الوميض، a: قوته (ضربة قوية / هدف)
+    float4 _Split;          // rgb: لون الإضاءات العالية (تدريج منقسم: ظلال باردة وإضاءات دافية)، a: قوته
+    float4 _Haze;           // x: قوة تموج الحرارة (بوحدات الشاشة)، y: السرعة، z: لحظة الصدمة (0..1 صورة معكوسة)
 
     struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
     v2f vert (appdata_img v) { v2f o; o.pos = UnityObjectToClipPos(v.vertex); o.uv = v.texcoord; return o; }
@@ -66,24 +68,43 @@ Shader "Hidden/Game/PostFx"
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            half hazeNoise(float2 p)
+            {
+                float2 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f);
+                float a = frac(sin(dot(i, float2(127.1, 311.7))) * 43758.55);
+                float b = frac(sin(dot(i + float2(1, 0), float2(127.1, 311.7))) * 43758.55);
+                float c = frac(sin(dot(i + float2(0, 1), float2(127.1, 311.7))) * 43758.55);
+                float d = frac(sin(dot(i + 1, float2(127.1, 311.7))) * 43758.55);
+                return lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y);
+            }
             half4 frag (v2f i) : SV_Target
             {
-                half3 c = tex2D(_MainTex, i.uv).rgb;
                 half3 bloom = tex2D(_BloomTex, i.uv).rgb;
+                // تموج الحرارة (D-071): الصورة تتموج شوي فوق الأشياء الحارة بس (الحمم والنار)، والتوهج نفسه خريطة الحرارة
+                float2 uv = i.uv;
+                half heat = saturate(dot(bloom, half3(0.5, 0.35, 0.15)) * 1.6);
+                float2 hp = i.uv * float2(38, 22) + float2(0, _Time.y * _Haze.y);
+                uv += (float2(hazeNoise(hp), hazeNoise(hp + 17.3)) - 0.5) * _Haze.x * heat;
+                half3 c = tex2D(_MainTex, uv).rgb;
                 c += bloom * _Grade.w;
                 c *= _Grade.z;
-                // تعريض ناعم (يمنع الاحتراق الأبيض ويحافظ على الألوان المشبعة)
-                c = c / (1 + max(c - 1, 0) * 0.35);
+                // منحنى فيلمي ناعم: يحافظ على الألوان المشبعة ويخلي الساطع يلين بدل ما يحترق أبيض
+                c = c / (1 + max(c - 0.85, 0) * 0.42);
                 half luma = dot(c, half3(0.2126, 0.7152, 0.0722));
                 c = lerp(luma.xxx, c, _Grade.x);
                 c = (c - 0.5) * _Grade.y + 0.5;
-                // صبغة الظلال (جو الملعب: أحمر للنار، أزرق للثلج)
+                // صبغة الظلال (جو الملعب: أحمر للنار، أزرق للثلج)، وإضاءات دافية (تدريج منقسم)
                 c = lerp(c, c * _Tint.rgb * 1.6, _Tint.a * saturate(1 - luma * 1.5));
+                c = lerp(c, c * _Split.rgb * 1.25, _Split.a * smoothstep(0.35, 0.95, luma));
                 float2 d = i.uv - 0.5;
                 half vig = 1 - _Vignette.x * smoothstep(0.2, 0.2 + _Vignette.y, dot(d, d) * 2.2);
                 c *= vig;
                 c = lerp(c, _Flash.rgb, _Flash.a);
-                return half4(saturate(c), 1);
+                // لحظة الصدمة: إطار معكوس عالي التباين (ضربة خارقة، هدف). يحترم إيقاف الاهتزاز
+                c = saturate(c);
+                half inv = saturate((1 - dot(c, half3(0.3, 0.55, 0.15))) * 1.6 - 0.25);
+                c = lerp(c, half3(inv, inv * 0.93, inv * 0.86), _Haze.z);
+                return half4(c, 1);
             }
             ENDCG
         }

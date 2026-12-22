@@ -56,6 +56,8 @@ namespace Game.Editor
                 PlayerSettings.defaultScreenHeight = 720;
                 PlayerSettings.resizableWindow = true;
             }
+            // الشخصيات تقرأ قنوات إضافية (UV3 للطقم، والنورمال الناعم في الـtangent للخط، D-071): ما نخلي Unity يشيلها
+            PlayerSettings.stripUnusedMeshComponents = false;
             string path = GetArg("-customBuildPath") ?? Path.Combine("Builds", target.ToString(), "Game");
 
             if (target == BuildTarget.WebGL)

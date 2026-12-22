@@ -58,12 +58,14 @@ namespace Game.Presentation.View.Art
                 // أرض صخر بركاني (ألواح بازلت مكسرة) بدل العشب: الشخصيات تبان فاتحة عليها، والخطوط دافية تلمع، والجمر في الأطراف بس
                 pitchMat.SetFloat("_Rock", 1f);
                 if (Game.Presentation.Match.DeviceTier.Low) pitchMat.EnableKeyword("_LOW");
-                pitchMat.SetColor("_RockA", new Color(0.335f, 0.295f, 0.328f));
-                pitchMat.SetColor("_RockB", new Color(0.205f, 0.182f, 0.232f));
+                // A: الحجر الدافي (بني محمر)، B: البازلت البارد. مناطق كبيرة تخلط بينهم (D-071)
+                pitchMat.SetColor("_RockA", new Color(0.42f, 0.29f, 0.22f));
+                pitchMat.SetColor("_RockB", new Color(0.25f, 0.215f, 0.235f));
                 pitchMat.SetColor("_LineColor", new Color(1f, 0.925f, 0.79f));
                 pitchMat.SetFloat("_LineGlow", 1.02f);
-                pitchMat.SetFloat("_Scorch", 0.48f);   // الشقوق الكبيرة عند الجدار أخف: الحمم صارت في كل الشقوق
-                pitchMat.SetFloat("_SeamGlow", 1.13f);
+                pitchMat.SetFloat("_Scorch", 0.35f);   // الشقوق الكبيرة عند الجدار أخف: الحمم صارت في كل الشقوق
+                pitchMat.SetFloat("_SeamGlow", 1.05f);
+                pitchMat.SetFloat("_SeamCalm", 0.55f);
             }
             pitchMat.SetColor("_Home", kits[0].Primary);
             pitchMat.SetColor("_Away", kits[1].Primary);
@@ -138,6 +140,8 @@ namespace Game.Presentation.View.Art
             float x = side * hl, back = side * (hl + goalD);
             const float r = 0.12f;
             var postMat = ArtMaterials.Get(ArtMaterials.Toon, _theme.Kind == ArenaKind.Fire ? new Color(1f, 0.93f, 0.85f) : PostColor);
+            postMat.SetFloat("_Surface", 3f);   // قوائم مطلية لامعة
+            postMat.SetFloat("_Outline", 1.3f);
             void Bar(Vector3 a, Vector3 b, float radius)
             {
                 var t = shapes.Create(PrototypeShapes.Kind.Cylinder, "Bar", g, Vector3.one, PostColor);
@@ -280,7 +284,7 @@ namespace Game.Presentation.View.Art
         private Color StepColor(int row)
         {
             if (_theme.Kind != ArenaKind.Fire) return Concrete * (0.85f + 0.03f * (row & 1));
-            float v = 0.092f + 0.019f * (row & 1);
+            float v = 0.122f + 0.021f * (row & 1);   // أفتح شوي: المدرجات كانت تبان سواد من كاميرا القائمة
             return new Color(v, v * 0.91f, v * 1.32f, row % 4 == 3 ? 0.17f : 0.025f);
         }
 

@@ -22,7 +22,12 @@ namespace Game.Presentation.View
 
         private static readonly Color[] ControllerColors = { new Color(1f, 0.92f, 0.25f), new Color(0.35f, 0.95f, 1f) };
         private static readonly Color KillerColor = new Color(0.3f, 1f, 0.4f);
-        private static readonly Color ShadowColor = new Color(0.012f, 0.008f, 0.04f, 0.78f);
+        private static readonly Color ShadowColor = new Color(0.012f, 0.008f, 0.04f, 0.5f);
+        // ظل التلامس في شيدر الأرضية (_Casters): 8 لاعبين + الكرة، بنفس حجم المصفوفة في Pitch.shader
+        private const int CasterSlots = 10;
+        private static readonly int CastersId = Shader.PropertyToID("_Casters");
+        private readonly Vector4[] _casters = new Vector4[CasterSlots];
+        private readonly Vector2 _shadowLean;
 
         private readonly Transform _root;
         private readonly MatchConfig _config;
@@ -57,6 +62,9 @@ namespace Game.Presentation.View
             _lineup = initial.Clone();
             _root = new GameObject("MatchView").transform;
             theme.ApplyLighting();
+            // الظل يميل عكس الضوء شوي (الضوء من فوق-يسار-قدام)
+            Vector3 light = theme.LightDirection.normalized;
+            _shadowLean = new Vector2(-light.x, -light.z) / Mathf.Max(0.3f, light.y) * 0.22f;
             var stadium = new StadiumBuilder(_root);
             stadium.Build(config.Pitch, _kits, theme);
             _crowd = stadium.CrowdMaterial;
@@ -158,6 +166,7 @@ namespace Game.Presentation.View
             }
 
             DrawBall(previous, current, alpha, deltaTime);
+            PushCasters();
             DrawSpotlight(previous, current, alpha);
             DrawKillerCircle(current);
 
@@ -208,6 +217,7 @@ namespace Game.Presentation.View
             _ballShadow.position = new Vector3(-.08f, .014f, -.59f);
             _ballShadow.localScale = Vector3.one;
             _ball.rotation = Quaternion.Euler(18f, 15f + t * 9f, 7f);
+            PushCasters();
             cam.fieldOfView = 31f;
             float distance = Mathf.Max(5.25f, 8.15f / cam.aspect) + .12f * Mathf.Cos(t*.43f);
             float shift = .212f * 2f * distance * Mathf.Tan(cam.fieldOfView * Mathf.Deg2Rad * .5f) * cam.aspect;
@@ -234,6 +244,30 @@ namespace Game.Presentation.View
                 _shadows[i].gameObject.SetActive(true);
             }
             foreach (var ring in _controlMarkers) ring.gameObject.SetActive(true);
+        }
+
+        /// <summary>
+        /// ظل التلامس: يرسل مواقع اللاعبين الظاهرين والكرة لشيدر الأرضية، فيغمق الحجر وتخف الحمم تحت القدم
+        /// (أنعم وأثبت من قرص شفاف لحاله). نفس المصفوفة كل إطار بدون تخصيص ذاكرة.
+        /// </summary>
+        private void PushCasters()
+        {
+            int k = 0;
+            for (int i = 0; i < _shadows.Length && k < CasterSlots - 1; i++)
+            {
+                var t = _shadows[i];
+                bool on = t.gameObject.activeInHierarchy;
+                Vector3 c = t.position;
+                _casters[k++] = new Vector4(c.x + _shadowLean.x, c.z + _shadowLean.y, 0.95f, on ? 0.62f : 0f);
+            }
+            {
+                Vector3 c = _ballShadow.position;
+                float s = _ballShadow.localScale.x;   // 1 على الأرض، 0.5 عالية
+                bool on = _ballShadow.gameObject.activeInHierarchy;
+                _casters[k++] = new Vector4(c.x + _shadowLean.x * 0.4f, c.z + _shadowLean.y * 0.4f, _ballRadius * 2.4f * s, on ? 0.7f * (s * 2f - 1f) : 0f);
+            }
+            while (k < CasterSlots) _casters[k++] = Vector4.zero;
+            Shader.SetGlobalVectorArray(CastersId, _casters);
         }
 
         private Vector3 _lastBallPos;

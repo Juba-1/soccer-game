@@ -13,11 +13,52 @@ namespace Game.Editor
     {
         private const string Folder = "/Resources/Characters/";
 
-        public override uint GetVersion() => 4;
+        public override uint GetVersion() => 5;
 
         // Keep the kit print in the bind pose. UV3 follows skinned vertices through every
         // clip, including keeper dives. Only the modular player's clothes use this channel.
         private void OnPostprocessModel(GameObject root)
+        {
+            if (!assetPath.Contains(Folder)) return;
+            ShapeFootballer(root);
+            // Smooth outline directions for every character mesh (after any reshaping above).
+            foreach (var skinned in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                if (skinned.sharedMesh != null) StoreSmoothNormals(skinned.sharedMesh);
+            foreach (var filter in root.GetComponentsInChildren<MeshFilter>(true))
+                if (filter.sharedMesh != null) StoreSmoothNormals(filter.sharedMesh);
+        }
+
+        /// <summary>
+        /// خط الشخصية (CharacterToon، D-071) يكبّر المجسم على اتجاه النورمال. المجسمات فيها حواف حادة (نورمال مختلف لنفس النقطة)
+        /// فالخط ينكسر عندها، فنحسب نورمال ناعم (متوسط كل النقاط في نفس المكان) ونحطه في الـtangent (Unity يحركه مع العظام)
+        /// وw = 2 علامة إنه نورمال مو tangent. الشيدر ما يستخدم الـtangent لشي ثاني.
+        /// </summary>
+        private static void StoreSmoothNormals(Mesh mesh)
+        {
+            var vertices = mesh.vertices;
+            var normals = mesh.normals;
+            if (normals == null || normals.Length != vertices.Length || vertices.Length == 0) return;
+            var sums = new Dictionary<Vector3Int, Vector3>(vertices.Length);
+            var keys = new Vector3Int[vertices.Length];
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                var v = vertices[i] * 10000f;
+                var key = new Vector3Int(Mathf.RoundToInt(v.x), Mathf.RoundToInt(v.y), Mathf.RoundToInt(v.z));
+                keys[i] = key;
+                sums.TryGetValue(key, out var sum);
+                sums[key] = sum + normals[i];
+            }
+            var tangents = new Vector4[vertices.Length];
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                var n = sums[keys[i]];
+                n = n.sqrMagnitude > 1e-8f ? n.normalized : normals[i];
+                tangents[i] = new Vector4(n.x, n.y, n.z, 2f);
+            }
+            mesh.tangents = tangents;
+        }
+
+        private void ShapeFootballer(GameObject root)
         {
             if (!assetPath.EndsWith(Folder + "Footballer.fbx", System.StringComparison.OrdinalIgnoreCase)) return;
             foreach (var part in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Game.Presentation.View.Fx
 {
     /// <summary>شكل الجزيء في شيدر Game/Particle (يترسم رياضياً، بدون خامات).</summary>
-    public enum ParticleShape { Soft = 0, Ring = 1, Star = 2, Streak = 3 }
+    public enum ParticleShape { Soft = 0, Ring = 1, Star = 2, Streak = 3, Crack = 4 }
 
     /// <summary>
     /// يصنع أنظمة جزيئات (ParticleSystem) جاهزة من الكود بشيدرنا. كل المؤثرات (الملعب والضربات) تمر من هنا،
@@ -108,12 +108,12 @@ namespace Game.Presentation.View.Fx
         }
 
         /// <summary>جزيء واحد ثابت (وميض، حلقة صدمة).</summary>
-        public static void One(ParticleSystem ps, Vector3 position, float size, float life, Color color, Vector3 velocity = default)
+        public static void One(ParticleSystem ps, Vector3 position, float size, float life, Color color, Vector3 velocity = default, float rotation = 0f)
         {
             var p = new ParticleSystem.EmitParams
             {
                 position = position, velocity = velocity, startSize = size, startLifetime = life, startColor = color,
-                applyShapeToPosition = false,
+                applyShapeToPosition = false, rotation = rotation,
             };
             ps.Emit(p, 1);
         }
