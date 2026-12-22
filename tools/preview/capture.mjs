@@ -132,7 +132,7 @@ try {
 }
 // مفاتيح المؤثرات (D-078): نفس المشهد مع كل مؤثر مطفي، ونقيس متوسط زمن الإطار (rAF) 8 ثواني بعد التحميل.
 // المتصفح هنا يرسم بالمعالج (SwiftShader)، فالأرقام نسبية: الفرق بين الحالات هو المهم، مو الرقم نفسه.
-try {
+if (process.env.FX_PERF === 'true') try {
   const measure = async (page) => page.evaluate(() => new Promise((done) => {
     const t = []; let last = performance.now(); const end = last + 8000;
     const tick = (now) => { t.push(now - last); last = now; if (now < end) requestAnimationFrame(tick); else { t.sort((a, b) => a - b); done({ avg: t.reduce((a, b) => a + b, 0) / t.length, p95: t[Math.floor(t.length * 0.95)], n: t.length }); } };

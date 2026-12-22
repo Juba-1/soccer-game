@@ -109,9 +109,11 @@ jobs:
           name: unity-test-results
           path: artifacts
 
+  # يبني بالتوازي مع اختبارات Unity (يوفر ~6 دقايق). نتيجة الاختبارات تبان لحالها، والمعاينة تحتاج البناء بس.
   build-webgl:
     name: Build WebGL
-    needs: [unity-tests]
+    needs: [sim-tests, unity-check]
+    if: needs.unity-check.outputs.ready == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Free disk space (Unity image is large)
@@ -202,7 +204,8 @@ jobs:
           # نفس خادم الـCodespace: يعرض اللعبة ويمرر الأونلاين (الصور تجرب مباراة أونلاين بين صفحتين)
           node tools/netserver/server.mjs "$GAME_DIR" 8080 > shots_server.log 2>&1 &
           sleep 2
-          node tools/preview/capture.mjs http://localhost:8080/index.html shots
+          # قياس كل مؤثر (D-078) ياخذ ~15 دقيقة: بس لما رسالة الدفعة فيها [fxperf]
+          FX_PERF="${{ contains(github.event.head_commit.message, '[fxperf]') }}" node tools/preview/capture.mjs http://localhost:8080/index.html shots
           if [ -f shots/clip.webm ]; then ffmpeg -y -loglevel error -i shots/clip.webm -vf "scale=1280:-2" -c:v libx264 -pix_fmt yuv420p -crf 23 -movflags +faststart shots/fire_arena_clip.mp4 && rm shots/clip.webm; fi
           echo "GAME_DIR=$GAME_DIR" >> "$GITHUB_ENV"
       - name: Publish to preview branch

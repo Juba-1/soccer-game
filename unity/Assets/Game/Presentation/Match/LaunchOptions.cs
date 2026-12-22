@@ -37,6 +37,9 @@ namespace Game.Presentation.Match
         /// <summary>يجبر نسخة المؤثرات الخفيفة (مثل الجوال).</summary>
         public static bool Low => Get("low") == "1";
 
+        /// <summary>?fps=1: يعرض زمن الإطار في الزاوية.</summary>
+        public static bool ShowFps => Get("fps") == "1";
+
         /// <summary>?fxoff=cel,rim,bloom,squash,anticipation,particles (أو all): مؤثرات مطفية لهذا التشغيل (مقارنة وقياس).</summary>
         public static VisualFx FxOff
         {

@@ -177,6 +177,7 @@ namespace Game.Presentation.Match
 
         private void Update()
         {
+            TickFrameTime();
             if (_menu.IsOpen || Portrait) _touch.Reset(); else _touch.Poll();
             if (!Portrait && HandleMenu()) return;   // المشهد يتحمّل من جديد
             if (_menu.IsOpen) _touch.Reset();
@@ -385,6 +386,27 @@ namespace Game.Presentation.Match
             _touch.DrawRotateHint();
             if (_showDebug) _overlay.Draw(State, Config.TicksPerSecond);
             if (IsOnline && _online.StalledSeconds > 0.5f && !_menu.IsOpen) _hud.DrawWaiting();
+            if (LaunchOptions.ShowFps && Event.current.type == EventType.Repaint) DrawFrameTime();
+        }
+
+        // ?fps=1: متوسط زمن الإطار لكل ثانية في الزاوية (لقياس كل مؤثر على جوال حقيقي، D-078)
+        private float _fpsAccum; private int _fpsFrames; private string _fpsText = "";
+        private GUIStyle _fpsStyle;
+        private void TickFrameTime()
+        {
+            if (!LaunchOptions.ShowFps) return;
+            _fpsAccum += Time.unscaledDeltaTime; _fpsFrames++;
+            if (_fpsAccum >= 1f)
+            {
+                float ms = _fpsAccum * 1000f / _fpsFrames;
+                _fpsText = $"{ms:0.0} ms  {1000f / ms:0} fps";
+                _fpsAccum = 0f; _fpsFrames = 0;
+            }
+        }
+        private void DrawFrameTime()
+        {
+            _fpsStyle ??= new GUIStyle { fontSize = Mathf.RoundToInt(Screen.height * 0.03f), normal = { textColor = Color.yellow } };
+            GUI.Label(new Rect(Screen.width * 0.42f, Screen.height * 0.93f, Screen.width * 0.3f, Screen.height * 0.06f), _fpsText, _fpsStyle);
         }
     }
 }
