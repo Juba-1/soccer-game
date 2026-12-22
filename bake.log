@@ -1,0 +1,39 @@
+[mocap] 21 source clips found
+[mocap] source rig: parents=['EMPTY'] world_scale=0.0100 dropped_start_frames=1 samples=267 rest_hips=0.940
+[mocap] kick: foot=Left toe_peak=11.5m/s contact=2.567s top=2.383s window=2.23-2.92s
+[mocap] Mocap_Shot: {'length': 0.6833, 'top': 0.15, 'contact': 0.3333} {'scale': 1.089, 'ground_shift': -0.005, 'max_lift': 0.002, 'ground_err': 0.0, 'frames': 42}
+[mocap] source rig: parents=['EMPTY'] world_scale=0.0100 dropped_start_frames=1 samples=271 rest_hips=0.940
+[mocap] kick: foot=Right toe_peak=5.2m/s contact=1.367s top=1.233s window=1.08-1.72s
+[mocap] Mocap_Pass: {'length': 0.6333, 'top': 0.15, 'contact': 0.2833} {'scale': 1.089, 'ground_shift': 0.001, 'max_lift': 0.001, 'ground_err': 0.0, 'frames': 39}
+[mocap] source rig: parents=['EMPTY'] world_scale=0.0100 dropped_start_frames=1 samples=209 rest_hips=0.940
+[mocap] celebrate: window=0.00-2.60s
+[mocap] Mocap_Celebrate1: {'length': 2.6} {'scale': 1.089, 'ground_shift': 0.029, 'max_lift': 0.045, 'ground_err': 0.0, 'frames': 157}
+[mocap] source rig: parents=['EMPTY'] world_scale=0.0100 dropped_start_frames=1 samples=212 rest_hips=0.940
+[mocap] celebrate: window=0.00-2.60s
+[mocap] Mocap_Celebrate2: {'length': 2.6} {'scale': 1.089, 'ground_shift': -0.001, 'max_lift': 0.005, 'ground_err': 0.0, 'frames': 157}
+[mocap] source rig: parents=['EMPTY'] world_scale=0.0100 dropped_start_frames=1 samples=191 rest_hips=0.940
+[mocap] celebrate: window=0.00-2.60s
+[mocap] Mocap_Celebrate3: {'length': 2.6} {'scale': 1.089, 'ground_shift': -0.003, 'max_lift': 0.006, 'ground_err': 0.0, 'frames': 157}
+[mocap] source rig: parents=['EMPTY'] world_scale=0.0100 dropped_start_frames=1 samples=375 rest_hips=0.940
+[mocap] kick: foot=Right toe_peak=8.4m/s contact=4.733s top=4.617s window=4.47-5.08s
+[mocap] tackle: foot reach 0.41m, turned 65deg from the chest
+[mocap] Mocap_Tackle: {'length': 0.6167, 'top': 0.15, 'contact': 0.2667} {'scale': 1.089, 'ground_shift': -0.009, 'max_lift': 0.002, 'ground_err': 0.0, 'frames': 38}
+[mocap] source rig: parents=['EMPTY'] world_scale=0.0100 dropped_start_frames=0 samples=432 rest_hips=0.940
+[mocap] save: dives L lateral=1.55m peak_speed=3.2m/s hips_max=1.12m takeoff=4.85s land=5.83s window=4.65-6.43s
+[mocap] source rig: parents=['EMPTY'] world_scale=0.0100 dropped_start_frames=1 samples=263 rest_hips=0.940
+[mocap] save: dives R lateral=0.25m peak_speed=3.1m/s hips_max=0.84m takeoff=3.23s land=3.68s window=3.03-4.28s
+[mocap] source rig: parents=['EMPTY'] world_scale=0.0100 dropped_start_frames=1 samples=535 rest_hips=0.940
+[mocap] save: dives L lateral=0.29m peak_speed=1.7m/s hips_max=0.81m takeoff=6.07s land=6.37s window=5.87-6.97s
+[mocap] save source: clip 15
+[mocap] Mocap_SaveL: {'length': 1.7833, 'takeoff': 0.2, 'land': 1.1833} {'scale': 1.089, 'ground_shift': -0.02, 'max_lift': 0.002, 'ground_err': 0.0, 'frames': 108}
+[mocap] Mocap_SaveR: {'length': 1.7833, 'takeoff': 0.2, 'land': 1.1833} {'scale': 1.089, 'ground_shift': -0.02, 'max_lift': 0.002, 'ground_err': 0.0, 'frames': 108}
+[mocap] source rig: parents=['EMPTY'] world_scale=0.0100 dropped_start_frames=1 samples=356 rest_hips=0.940
+[mocap] cycle: 3.85-4.43s period=0.583s speed=1.48m/s turn=8.6deg loop_err=1.721 blend=9
+[mocap] source rig: parents=['EMPTY'] world_scale=0.0100 dropped_start_frames=1 samples=542 rest_hips=0.940
+[mocap] cycle: 7.57-8.40s period=0.833s speed=1.08m/s turn=6.0deg loop_err=2.469 blend=9
+[mocap] source rig: parents=['EMPTY'] world_scale=0.0100 dropped_start_frames=0 samples=205 rest_hips=0.940
+[mocap] cycle: 1.47-2.32s period=0.850s speed=0.90m/s turn=2.8deg loop_err=0.941 blend=9
+[mocap] dribble source: clip 03
+[mocap] Mocap_Dribble: {'length': 0.85, 'speed': 0.9802} {'scale': 1.089, 'ground_shift': -0.004, 'max_lift': 0.001, 'ground_err': 0.0, 'frames': 61}
+[mocap] exporting 9 actions: Mocap_Shot, Mocap_Pass, Mocap_Celebrate1, Mocap_Celebrate2, Mocap_Celebrate3, Mocap_Tackle, Mocap_SaveL, Mocap_SaveR, Mocap_Dribble
+[mocap] wrote 9 clips

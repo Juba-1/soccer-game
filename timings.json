@@ -1,0 +1,52 @@
+{
+ "fps": 60,
+ "clips": [
+  {
+   "name": "Mocap_Shot",
+   "length": 0.6833,
+   "top": 0.15,
+   "contact": 0.3333
+  },
+  {
+   "name": "Mocap_Pass",
+   "length": 0.6333,
+   "top": 0.15,
+   "contact": 0.2833
+  },
+  {
+   "name": "Mocap_Celebrate1",
+   "length": 2.6
+  },
+  {
+   "name": "Mocap_Celebrate2",
+   "length": 2.6
+  },
+  {
+   "name": "Mocap_Celebrate3",
+   "length": 2.6
+  },
+  {
+   "name": "Mocap_Tackle",
+   "length": 0.6167,
+   "top": 0.15,
+   "contact": 0.2667
+  },
+  {
+   "name": "Mocap_SaveL",
+   "length": 1.7833,
+   "takeoff": 0.2,
+   "land": 1.1833
+  },
+  {
+   "name": "Mocap_SaveR",
+   "length": 1.7833,
+   "takeoff": 0.2,
+   "land": 1.1833
+  },
+  {
+   "name": "Mocap_Dribble",
+   "length": 0.85,
+   "speed": 0.9802
+  }
+ ]
+}
