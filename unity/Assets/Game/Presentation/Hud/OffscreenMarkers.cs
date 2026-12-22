@@ -19,6 +19,12 @@ namespace Game.Presentation.Hud
 
         public OffscreenMarkers(TeamKit[] kits) { _kits = kits; }
 
+        /// <summary>أزرار اللمس ظاهرة: المؤشرات تبعد عن مجموعة الأزرار تحت يمين.</summary>
+        public bool TouchMode { get; set; }
+
+        // الشريط اللي فوق (النتيجة وزر الإيقاف) ما تنحط فيه مؤشرات: تنزل تحته
+        private const float TopBand = 0.17f;
+
         public void Draw(Camera camera, MatchState state, MatchView view)
         {
             if (camera == null || Event.current.type != EventType.Repaint) return;
@@ -32,7 +38,9 @@ namespace Game.Presentation.Hud
                 if (!behind && vp.x > 0f && vp.x < 1f && vp.y > 0f && vp.y < 1f) continue;
                 if (behind) { vp.x = 1f - vp.x; vp.y = 1f - vp.y; }
                 float x = Mathf.Clamp(vp.x, Margin, 1f - Margin);
-                float y = Mathf.Clamp(vp.y, Margin, 1f - Margin);
+                float y = Mathf.Clamp(vp.y, Margin, 1f - TopBand);
+                // أزرار اللمس تحت يمين (تقريباً ربع الشاشة): المؤشر يطلع فوقها
+                if (TouchMode && x > 0.6f && y < 0.52f) y = 0.52f;
                 var rect = new Rect(x * Screen.width - size * 0.5f, (1f - y) * Screen.height - size * 0.5f, size, size);
                 Color team = _kits[state.Players[i].Team % _kits.Length].Primary;
                 bool controlled = System.Array.IndexOf(state.ControlledPlayer, i) >= 0;

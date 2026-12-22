@@ -76,6 +76,16 @@ const menu = await open('');
 await shoot(menu, 'menu_main.png');
 await menu.close();
 // مباراة حقيقية بأزرار اللمس (على الكمبيوتر نجبرها تطلع)
+// مفاتيح المؤثرات بنفس اللحظة تقريباً (D-078): صورة، F1 يطفي كلها، صورة، F1 يرجعها
+try {
+  const fx = await open('demo=1&arena=fire&cam=arena&fxkeys=1');
+  await shoot(fx, 'fx_same_on.png');
+  await fx.keyboard.press('F1');
+  await sleep(1200);
+  await shoot(fx, 'fx_same_off.png');
+  await fx.keyboard.press('F1');
+  await fx.close();
+} catch (e) { console.log('fx same-moment shots failed', e.message); }
 const touch = await open('play=1&arena=fire&touch=1');
 await shoot(touch, 'touch_controls.png');
 await touch.close();

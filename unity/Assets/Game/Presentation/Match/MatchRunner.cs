@@ -85,6 +85,8 @@ namespace Game.Presentation.Match
         private void Awake()
         {
             GameSession.ApplyFxGlobals();   // مفاتيح المؤثرات للشيدرات (D-078)
+            // تنعيم الحواف (MSAA 4x) على الكمبيوتر: خط حول الشخصيات كان يطلع مسنن. الجوال بدونه (الدقة العالية تكفي، والذاكرة أهم)
+            QualitySettings.antiAliasing = DeviceTier.Low ? 0 : 4;
             useGUILayout = false;   // ما نستخدم GUILayout: نوفر مرور Layout كل إطار
 #if !UNITY_WEBGL
             QualitySettings.vSyncCount = 0;
@@ -377,7 +379,10 @@ namespace Game.Presentation.Match
             if (!menuScreen)
             {
                 if (State.Phase == MatchPhase.Playing || State.Phase == MatchPhase.Kickoff)
+                {
+                    _markers.TouchMode = _touch.Active;
                     _markers.Draw(Camera.main, State, _view);
+                }
                 _hud.TouchMode = _touch.Active;
                 _hud.Draw(State, Config, !IsOnline && !_input.SecondPlayerPresent);
                 if (!_menu.IsOpen) _touch.Draw();
@@ -394,6 +399,13 @@ namespace Game.Presentation.Match
         private GUIStyle _fpsStyle;
         private void TickFrameTime()
         {
+            // ?fxkeys=1: F1 يقلب كل المؤثرات (مقارنة نفس اللحظة بالصور، D-078)
+            if (LaunchOptions.FxKeys)
+            {
+                var kb = UnityEngine.InputSystem.Keyboard.current;
+                if (kb != null && kb.f1Key.wasPressedThisFrame)
+                    GameSession.Effects = GameSession.Effects == VisualFx.None ? VisualFx.All : VisualFx.None;
+            }
             if (!LaunchOptions.ShowFps) return;
             _fpsAccum += Time.unscaledDeltaTime; _fpsFrames++;
             if (_fpsAccum >= 1f)
