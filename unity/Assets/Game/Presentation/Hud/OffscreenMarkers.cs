@@ -41,7 +41,7 @@ namespace Game.Presentation.Hud
                 // مع اللمس زر الإيقاف أكبر، فالحد أنزل شوي
                 float y = Mathf.Clamp(vp.y, Margin, 1f - (TouchMode ? TopBand + 0.05f : TopBand));
                 // أزرار اللمس تحت يمين (تقريباً ربع الشاشة): المؤشر يطلع فوقها
-                if (TouchMode && x > 0.6f && y < 0.52f) y = 0.52f;
+                if (TouchMode && x > 0.6f && y < 0.6f) y = 0.6f;
                 var rect = new Rect(x * Screen.width - size * 0.5f, (1f - y) * Screen.height - size * 0.5f, size, size);
                 Color team = _kits[state.Players[i].Team % _kits.Length].Primary;
                 bool controlled = System.Array.IndexOf(state.ControlledPlayer, i) >= 0;
