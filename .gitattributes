@@ -28,3 +28,6 @@
 *.otf filter=lfs diff=lfs merge=lfs -text
 # مجسمات الملاعب صغيرة (أقل من 300KB) وتتولد من tools/art/build_fire_arena.py، فتنحفظ في git العادي بدل LFS
 unity/Assets/Game/Presentation/Resources/Arenas/**/*.fbx -filter -diff -merge binary
+# New character art is stored as normal git files (this cloud session can't upload to LFS storage)
+unity/Assets/Game/Presentation/Resources/Characters/Portraits/** -filter -diff -merge binary
+unity/Assets/Game/Presentation/Resources/Characters/Roster/** -filter -diff -merge binary
