@@ -40,7 +40,7 @@ namespace Game.Presentation.Match
         /// <summary>?fps=1: يعرض زمن الإطار في الزاوية.</summary>
         public static bool ShowFps => Get("fps") == "1";
 
-        /// <summary>?fxkeys=1: F1 يشغل/يطفي كل مؤثرات الشكل (للمقارنة).</summary>
+        /// <summary>?fxkeys=1: F8 يجمد اللقطة ويشغل/يطفي كل مؤثرات الشكل (للمقارنة).</summary>
         public static bool FxKeys => Get("fxkeys") == "1";
 
         /// <summary>?fxoff=cel,rim,bloom,squash,anticipation,particles (أو all): مؤثرات مطفية لهذا التشغيل (مقارنة وقياس).</summary>

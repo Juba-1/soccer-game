@@ -77,7 +77,8 @@ namespace Game.Presentation.Match
         private MatchState _scratch;
         /// <summary>أي قائمة مفتوحة وسط مباراة (إيقاف، إعدادات، أزرار) توقف اللعب.</summary>
         /// <summary>الأونلاين ما يوقف أبداً (الخصم يكمل): القائمة تفتح فوق اللعب واللاعب يوقف مكانه.</summary>
-        private bool Paused => !InMenuScreen && !IsOnline && ((_menu.IsOpen && _menu.Current != GameMenu.Page.FullTime) || Portrait);
+        private bool Paused => !InMenuScreen && !IsOnline && ((_menu.IsOpen && _menu.Current != GameMenu.Page.FullTime) || Portrait || _fxFrozen);
+        private bool _fxFrozen;   // ?fxkeys=1 بعد أول F8: اللقطة تتجمد عشان نقارن المؤثرات على نفس الإطار
 
         /// <summary>جوال واقف: اللعبة توقف لين يلفه بالعرض.</summary>
         private bool Portrait => (_touch.Active || DeviceTier.Low) && Screen.height > Screen.width;
@@ -399,12 +400,15 @@ namespace Game.Presentation.Match
         private GUIStyle _fpsStyle;
         private void TickFrameTime()
         {
-            // ?fxkeys=1: F1 يقلب كل المؤثرات (مقارنة نفس اللحظة بالصور، D-078)
+            // ?fxkeys=1: F8 يجمد اللقطة ويقلب كل المؤثرات (مقارنة نفس الإطار بالصور، D-078). F1 للمطور.
             if (LaunchOptions.FxKeys)
             {
                 var kb = UnityEngine.InputSystem.Keyboard.current;
-                if (kb != null && kb.f1Key.wasPressedThisFrame)
+                if (kb != null && kb.f8Key.wasPressedThisFrame)
+                {
+                    _fxFrozen = true;
                     GameSession.Effects = GameSession.Effects == VisualFx.None ? VisualFx.All : VisualFx.None;
+                }
             }
             if (!LaunchOptions.ShowFps) return;
             _fpsAccum += Time.unscaledDeltaTime; _fpsFrames++;

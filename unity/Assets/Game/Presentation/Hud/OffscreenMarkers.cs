@@ -38,7 +38,8 @@ namespace Game.Presentation.Hud
                 if (!behind && vp.x > 0f && vp.x < 1f && vp.y > 0f && vp.y < 1f) continue;
                 if (behind) { vp.x = 1f - vp.x; vp.y = 1f - vp.y; }
                 float x = Mathf.Clamp(vp.x, Margin, 1f - Margin);
-                float y = Mathf.Clamp(vp.y, Margin, 1f - TopBand);
+                // مع اللمس زر الإيقاف أكبر، فالحد أنزل شوي
+                float y = Mathf.Clamp(vp.y, Margin, 1f - (TouchMode ? TopBand + 0.05f : TopBand));
                 // أزرار اللمس تحت يمين (تقريباً ربع الشاشة): المؤشر يطلع فوقها
                 if (TouchMode && x > 0.6f && y < 0.52f) y = 0.52f;
                 var rect = new Rect(x * Screen.width - size * 0.5f, (1f - y) * Screen.height - size * 0.5f, size, size);
