@@ -47,6 +47,17 @@ namespace Game.Editor
             UseInputSystemPackage();
 
             var target = EditorUserBuildSettings.activeBuildTarget;
+            if (target == BuildTarget.StandaloneWindows64)
+            {
+                // Isolate this edition's local preferences from older builds.
+                PlayerSettings.productName = "Volcano Arena";
+                PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+                PlayerSettings.defaultScreenWidth = 1280;
+                PlayerSettings.defaultScreenHeight = 720;
+                PlayerSettings.resizableWindow = true;
+            }
+            // الشخصيات تقرأ قنوات إضافية (UV3 للطقم، والنورمال الناعم في الـtangent للخط، D-071): ما نخلي Unity يشيلها
+            PlayerSettings.stripUnusedMeshComponents = false;
             string path = GetArg("-customBuildPath") ?? Path.Combine("Builds", target.ToString(), "Game");
 
             if (target == BuildTarget.WebGL)
@@ -70,6 +81,36 @@ namespace Game.Editor
             {
                 EditorApplication.Exit(1);
             }
+            if (target == BuildTarget.WebGL) LimitMobilePixelRatio(path);
+        }
+
+        /// <summary>
+        /// صفحة الويب على الجوال: نرسم بدقة أقصاها 1.5× بدل 3× (شاشات الجوال)، فرق ما يبين والرسم أخف بكثير.
+        /// القالب الافتراضي من Unity فيه السطر معلق، فنفعّله في الصفحة الناتجة.
+        /// </summary>
+        private static void LimitMobilePixelRatio(string buildPath)
+        {
+            string index = Path.Combine(buildPath, "index.html");
+            if (!File.Exists(index)) { Debug.LogWarning($"LimitMobilePixelRatio: {index} not found"); return; }
+            string html = File.ReadAllText(index);
+            const string from = "// config.devicePixelRatio = 1;";
+            const string to = "config.devicePixelRatio = Math.min(window.devicePixelRatio, 1.5);";
+            if (html.Contains(from)) html = html.Replace(from, to);
+            else Debug.LogWarning("LimitMobilePixelRatio: template line not found.");
+            // Keep native scroll, text selection and callout gestures off the play surface.
+            // Use the visible viewport after the address bar moves or the phone rotates.
+            const string gameStyle = @"<style>
+html,body{overscroll-behavior:none;background:#090d19}
+#unity-canvas{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;outline:0}
+@media (pointer:coarse){
+  body{overflow:hidden;margin:0}
+  #unity-container,#unity-canvas{position:fixed!important;inset:0!important;transform:none!important;width:100%!important;height:100%!important;height:100dvh!important}
+  #unity-footer{display:none}
+}
+</style>";
+            html = html.Replace("</head>", gameStyle + "</head>");
+            File.WriteAllText(index, html);
+            Debug.Log("Mobile viewport and touch surface configured.");
         }
 
         /// <summary>

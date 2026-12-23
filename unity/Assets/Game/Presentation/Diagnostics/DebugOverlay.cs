@@ -31,12 +31,12 @@ namespace Game.Presentation.Diagnostics
                 _style = new GUIStyle(GUI.skin.label) { fontSize = 14 };
                 _style.normal.textColor = Color.white;
             }
-            GUILayout.BeginArea(new Rect(16, Screen.height - 84, 1200, 80));
-            GUILayout.Label($"FPS {_fps} (uncapped)   Tick {state.Tick} ({ticksPerSecond}/s)   Hash {state.ComputeHash():X16}", _style);
+            // GUI عادي (بدون GUILayout): MatchRunner يطفي مرور Layout
+            float y = Screen.height - 84;
+            GUI.Label(new Rect(16, y, 1200, 24), $"FPS {_fps} (uncapped)   Tick {state.Tick} ({ticksPerSecond}/s)   Hash {state.ComputeHash():X16}", _style);
             string carrier = state.Ball.IsCarried ? $"P{state.Ball.CarrierIndex}" : "free";
-            GUILayout.Label($"Ball: {carrier}   Pad: A/Cross pass·switch  X/Square shoot·hit  B/Circle deke·slide  Y/Triangle spin·dodge  RT/R2 turbo  LT/L2 power  R-stick switch", _style);
-            GUILayout.Label("Keys: WASD move  J pass·switch  K shoot·hit  L deke·slide  I spin·dodge  Shift turbo  Space power  arrows switch", _style);
-            GUILayout.EndArea();
+            GUI.Label(new Rect(16, y + 24, 1200, 24), $"Ball: {carrier}   Pad: A/Cross pass·switch  X/Square shoot·hit  B/Circle deke·slide  Y/Triangle spin·dodge  RT/R2 turbo  LT/L2 power  R-stick switch", _style);
+            GUI.Label(new Rect(16, y + 48, 1200, 24), "Keys: WASD move  J pass·switch  K shoot·hit  L deke·slide  I spin·dodge  Shift turbo  Space power  arrows switch", _style);
         }
     }
 }

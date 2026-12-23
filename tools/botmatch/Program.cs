@@ -19,6 +19,8 @@ internal static class BotMatch
     private static int Main(string[] args)
     {
         if (args.Length > 0 && args[0] == "shots") return ShotLab.Run();
+        if (args.Length > 0 && args[0] == "feel") return FeelLab.Run(args);
+        if (args.Length > 0 && args[0] == "move") return MoveLab.Run();
         int matches = args.Length > 0 ? int.Parse(args[0]) : 20;
         var levelA = (CpuLevel)(args.Length > 1 ? int.Parse(args[1]) : 1);
         var levelB = (CpuLevel)(args.Length > 2 ? int.Parse(args[2]) : 1);

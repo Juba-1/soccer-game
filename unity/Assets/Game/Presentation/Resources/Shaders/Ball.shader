@@ -10,12 +10,34 @@ Shader "Game/Ball"
     SubShader
     {
         Tags { "RenderType" = "Opaque" "Queue" = "Geometry" }
+        // Screen-space keyline stays legible over hot seams and pale pitch markings.
+        Pass
+        {
+            Cull Front
+            ZWrite On
+            CGPROGRAM
+            #pragma vertex outlineVert
+            #pragma fragment outlineFrag
+            #include "UnityCG.cginc"
+            float4 outlineVert(appdata_base v) : SV_POSITION
+            {
+                float4 clipPos = UnityObjectToClipPos(v.vertex);
+                float2 normal = mul((float3x3)UNITY_MATRIX_IT_MV, v.normal).xy;
+                float width = clamp(_ScreenParams.y * 0.0018, 1.1, 3.2);
+                clipPos.xy += normal * rsqrt(max(dot(normal, normal), 1e-6)) * width * 2 * clipPos.w / _ScreenParams.xy;
+                return clipPos;
+            }
+            fixed4 outlineFrag() : SV_Target { return fixed4(0.025, 0.035, 0.085, 1.0); }
+            ENDCG
+        }
         Pass
         {
             CGPROGRAM
+            #pragma target 3.0
             #pragma vertex vert
             #pragma fragment frag
             #include "UnityCG.cginc"
+            #include "ArenaLighting.cginc"
             fixed4 _Color, _Spot, _Glow;
             struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; };
             struct v2f { float4 pos : SV_POSITION; float3 on : TEXCOORD0; float3 wn : TEXCOORD1; float3 v : TEXCOORD2; };
@@ -33,18 +55,30 @@ Shader "Game/Ball"
                 const float t = 1.618034;
                 float3 ico[6] = { float3(-1, t, 0), float3(1, t, 0), float3(0, -1, t), float3(0, 1, t), float3(t, 0, -1), float3(t, 0, 1) };
                 float3 n = normalize(i.on);
-                float best = 0;
-                for (int k = 0; k < 6; k++) best = max(best, abs(dot(n, normalize(ico[k]))));
-                // الخماسي: حواف مضلعة تقريبية، حادة بالمشتقات
-                float aa = fwidth(best) * 1.5;
-                float spot = smoothstep(0.915 - aa, 0.915 + aa, best);
-                float seam = 1 - smoothstep(0.0, aa * 2 + 0.004, abs(best - 0.80)) * 0.35;
-                float3 c = lerp(_Color.rgb, _Spot.rgb, spot) * seam;
-                const float3 L = normalize(float3(-0.4, 1.0, -0.6));
+                // Sort the nearest icosahedron directions. The first pair bounds each
+                // pentagon. Ties for third place trace the adjoining hexagon seams.
+                float4 nearest = 0;
+                [unroll] for (int k = 0; k < 6; k++)
+                {
+                    float score = abs(dot(n, ico[k])) * 0.5257311;
+                    nearest = max(nearest, min(float4(score, score, score, score), float4(1.0, nearest.xyz)));
+                }
+                float panel = nearest.y - 0.705 * nearest.x;
+                float aa = max(fwidth(panel) * 0.55, 0.001);
+                float spot = 1 - smoothstep(-aa, aa, panel);
+                float seam = nearest.z - nearest.w;
+                float sw = max(fwidth(seam), 0.001);
+                float stitch = (1 - smoothstep(0, 0.013 + sw, seam)) * saturate(0.028 / sw);
+                float3 leather = _Color.rgb * (1 - 0.24 * stitch);
+                float piping = (1 - smoothstep(0, 0.018 + aa, abs(panel + 0.043))) * saturate(0.025 / aa);
+                float3 c = lerp(leather, _Spot.rgb + float3(0.04, 0.45, 0.63) * piping, spot);
+                float3 L = ArenaLightDir();
                 float3 wn = normalize(i.wn);
-                float lit = 0.55 + 0.45 * smoothstep(-0.1, 0.4, dot(wn, L));
+                float lit = 0.74 + 0.30 * smoothstep(-0.3, 0.6, dot(wn, L));
                 float spec = pow(saturate(dot(reflect(-L, wn), normalize(i.v))), 24) * 0.35;
-                c = c * lit + spec + _Glow.rgb * (0.6 + 0.4 * pow(1 - saturate(dot(wn, normalize(i.v))), 2));
+                float rim = 1 - saturate(dot(wn, normalize(i.v)));
+                c = c * lit + spec + float3(0.62, 0.85, 1.0) * smoothstep(0.48, 0.91, rim);
+                c += _Glow.rgb * (0.3 + 0.65 * rim) * (1 - 0.45 * spot);
                 return fixed4(c, 1);
             }
             ENDCG

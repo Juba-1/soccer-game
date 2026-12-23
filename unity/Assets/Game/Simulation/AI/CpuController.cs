@@ -27,7 +27,7 @@ namespace Game.Simulation.AI
         private readonly MatchConfig _config;
         private readonly int _controller;
         private readonly int _team;
-        private readonly CpuLevelConfig _level;
+        private CpuLevelConfig _level;
         private DeterministicRandom _rng;
 
         private Plan _plan;
@@ -43,6 +43,9 @@ namespace Game.Simulation.AI
         private InputButtons _lastButtons;
         private int _volleyAtTick = MatchState.Never; // متى يضغط اللمسة القاتلة (توقيت إنسان بخطأ حسب المستوى)
         private PlayerInput _last;
+
+        /// <summary>يغير المستوى وسط المباراة بدون ما يضيع خطته أو شحنته (من قائمة الإيقاف).</summary>
+        public void SetLevel(CpuLevel level) => _level = _config.Ai.Cpu.Levels[(int)level];
 
         public CpuController(MatchConfig config, int controller, CpuLevel level, ulong seed)
         {
@@ -148,6 +151,14 @@ namespace Game.Simulation.AI
                 if (a == PlayerAction.Hit) { _plan = Plan.Counter; _counterButton = InputButtons.Protect; return; }
                 if (a == PlayerAction.Slide) { _plan = Plan.Counter; _counterButton = InputButtons.Deke; return; }
             }
+            // قراءة مسبقة (D-072): مدافع لاصق ووجهه لي وحر = بيضرب غالباً، ألف قبلها (والزحلقة تعاقب اللي يبالغ فيها)
+            if (nearest >= 0 && pressure <= _config.Contact.HitRange && state.Players[nearest].Action == PlayerAction.None
+                && Faces(state.Players[nearest], p.Position) && Roll(_level.ReadChance))
+            {
+                _plan = Plan.Counter;
+                _counterButton = InputButtons.Protect;
+                return;
+            }
 
             // الضوء: داخله = تسديدة الضوء. زميل أقرب له وخطه مفتوح = مرر له. وإلا الحق الضوء.
             if (state.Specials.SpotlightActive && state.Specials.SpotlightTeam == _team)
@@ -226,6 +237,13 @@ namespace Game.Simulation.AI
             // الحامل يلف (حماية) = زحلقة تغلبها. غير كذا: ضربة لو قريب ووجهي له.
             if (c.Action == PlayerAction.Protect && dist <= cpu.SlideRange) { _plan = Plan.Tackle; _counterButton = InputButtons.Deke; return; }
             if (dist <= _config.Contact.HitRange * cpu.HitRangeFactor && facing) { _plan = Plan.Tackle; _counterButton = InputButtons.Shoot; return; }
+            // برا مدى الضربة وداخل مدى الزحلقة وهو قدامي: زحلقة أحياناً (مخاطرة حسب المستوى)، ودائماً لو يجهز تسديدة/تمريرة (ما يقدر يقفز)
+            if (dist <= cpu.SlideRange && facing && (KickSystem.IsKickWindup(c.Action) || Roll(_level.SlideChance)))
+            {
+                _plan = Plan.Tackle;
+                _counterButton = InputButtons.Deke;
+                return;
+            }
             _plan = Plan.Press;
         }
 
@@ -580,6 +598,10 @@ namespace Game.Simulation.AI
             Fixed x = _config.Pitch.HalfLength - m, y = _config.Pitch.HalfWidth - m;
             return new FixedVector2(Fixed.Clamp(p.X, -x, x), Fixed.Clamp(p.Y, -y, y));
         }
+
+        /// <summary>اللاعب p وجهه باتجاه النقطة (داخل مخروط الضربة)؟</summary>
+        private bool Faces(PlayerState p, FixedVector2 point) =>
+            FixedVector2.Dot(p.Facing, (point - p.Position).Normalized) >= FixedMath.Cos(FixedMath.DegreesToRadians(_config.Contact.HitConeHalfAngleDegrees));
 
         private int ReactionTicks() =>
             _config.TicksFor(_level.ReactionTime) + _rng.NextInt(_config.TicksFor(_level.ReactionJitter) + 1);

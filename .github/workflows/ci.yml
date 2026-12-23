@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  UNITY_VERSION: 6000.3.29f1
+  UNITY_VERSION: 6000.7.0f1
   PROJECT_PATH: unity
   # نثبت نسخة أداة GameCI: الافتراضي "latest" يسأل GitHub API وينحظر (403)
   GAMECI_CLI: v0.1.65
@@ -72,11 +72,24 @@ jobs:
       - uses: actions/checkout@v4
         with:
           lfs: true
+      - name: Licensed mocap pack (downloaded, never committed)
+        env:
+          MOCAP_PACK5_URL: ${{ secrets.MOCAP_PACK5_URL }}
+          MOCAP_PACK5_EMAIL: ${{ secrets.MOCAP_PACK5_EMAIL }}
+        run: tools/thirdparty/fetch_mocap.sh /tmp/mocap
       - uses: actions/cache@v4
         with:
           path: ${{ env.PROJECT_PATH }}/Library
-          key: Library-test-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
-          restore-keys: Library-test-
+          key: Library-test-${{ env.UNITY_VERSION }}-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
+          restore-keys: Library-test-${{ env.UNITY_VERSION }}-
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: tools/thirdparty/requirements-bake.txt
+      # بعد استرجاع Library: الناتج ما يدخل مفتاح الكاش، ويتولد من جديد كل بناء
+      - name: Retarget the mocap clips onto our player (build only, never committed)
+        run: tools/thirdparty/bake_mocap.sh /tmp/mocap
       - uses: game-ci/unity-test-runner@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -86,7 +99,7 @@ jobs:
           projectPath: ${{ env.PROJECT_PATH }}
           unityVersion: ${{ env.UNITY_VERSION }}
           testMode: editmode
-          # صور Unity 6.3 موجودة في السلسلة 4 فقط، والإجراء يدوّر افتراضياً على السلسلة 3
+          # صور Unity 6 موجودة في السلسلة 4 فقط، والإجراء يدوّر افتراضياً على السلسلة 3
           customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-base-4
           cliVersion: ${{ env.GAMECI_CLI }}
           githubToken: ${{ secrets.GITHUB_TOKEN }}
@@ -96,9 +109,11 @@ jobs:
           name: unity-test-results
           path: artifacts
 
+  # يبني بالتوازي مع اختبارات Unity (يوفر ~6 دقايق). نتيجة الاختبارات تبان لحالها، والمعاينة تحتاج البناء بس.
   build-webgl:
     name: Build WebGL
-    needs: [unity-tests]
+    needs: [sim-tests, unity-check]
+    if: needs.unity-check.outputs.ready == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Free disk space (Unity image is large)
@@ -109,11 +124,24 @@ jobs:
       - uses: actions/checkout@v4
         with:
           lfs: true
+      - name: Licensed mocap pack (downloaded, never committed)
+        env:
+          MOCAP_PACK5_URL: ${{ secrets.MOCAP_PACK5_URL }}
+          MOCAP_PACK5_EMAIL: ${{ secrets.MOCAP_PACK5_EMAIL }}
+        run: tools/thirdparty/fetch_mocap.sh /tmp/mocap
       - uses: actions/cache@v4
         with:
           path: ${{ env.PROJECT_PATH }}/Library
-          key: Library-webgl-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
-          restore-keys: Library-webgl-
+          key: Library-webgl-${{ env.UNITY_VERSION }}-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
+          restore-keys: Library-webgl-${{ env.UNITY_VERSION }}-
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: tools/thirdparty/requirements-bake.txt
+      # بعد استرجاع Library: الناتج ما يدخل مفتاح الكاش، ويتولد من جديد كل بناء
+      - name: Retarget the mocap clips onto our player (build only, never committed)
+        run: tools/thirdparty/bake_mocap.sh /tmp/mocap
       - uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -132,3 +160,109 @@ jobs:
           name: webgl-build
           path: build/WebGL
           retention-days: 14
+
+  # يشغل نسخة الويب في Chrome بدون شاشة ويصوّرها (صور + مقطع)، ويرفع الصور والنسخة لفرع preview/<الفرع>
+  # عشان نشوف النتيجة بدون تحميل الملفات من Actions. الفرع يتكتب من جديد كل مرة (تاريخه ما يهم).
+  # لو بناء Unity ما اشتغل في هذا الدفع (بدون [unity])، ياخذ آخر نسخة ويب ناجحة لنفس الفرع: كذا نعدل التصوير بدون بناء 25 دقيقة.
+  preview:
+    name: Preview shots
+    needs: [build-webgl]
+    if: ${{ always() && (needs.build-webgl.result == 'success' || needs.build-webgl.result == 'skipped') && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the web build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILT: ${{ needs.build-webgl.result }}
+        run: |
+          # أحدث تشغيل فيه نسخة ويب، حتى لو فشلت فيه وظيفة ثانية (مثل التصوير نفسه)
+          if [ "$BUILT" = "success" ]; then RUN=${{ github.run_id }}; else
+            RUN=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?branch=${GITHUB_REF_NAME}&per_page=30" --jq '.workflow_runs[].id' | while read id; do
+              if gh api "repos/${GITHUB_REPOSITORY}/actions/runs/$id/artifacts" --jq '.artifacts[].name' | grep -qx webgl-build; then echo $id; break; fi; done)
+          fi
+          if [ -z "$RUN" ]; then echo "::notice::No web build for this branch yet; skipping preview."; echo "SKIP=1" >> "$GITHUB_ENV"; exit 0; fi
+          echo "Using web build from run $RUN"
+          gh run download "$RUN" -n webgl-build -D webgl -R "$GITHUB_REPOSITORY"
+      - uses: actions/setup-node@v4
+        if: env.SKIP != '1'
+        with:
+          node-version: '22'
+      - name: Capture
+        if: env.SKIP != '1'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          cd tools/preview && npm install --no-audit --no-fund && cd ../..
+          cd tools/netserver && npm install --no-audit --no-fund && cd ../..
+          GAME_DIR=$(dirname "$(find webgl -name index.html | head -1)")
+          # الجوال: دقة رسم أخف (شاشات الجوال 3x تخلي الرسم ثقيل بدون فرق يبين)
+          sed -i 's#// config.devicePixelRatio = 1;#config.devicePixelRatio = Math.min(window.devicePixelRatio, 1.5);#' "$GAME_DIR/index.html"
+          grep -q "config.devicePixelRatio = Math.min" "$GAME_DIR/index.html" || echo "::warning::mobile DPR line not found in index.html"
+          # نفس خادم الـCodespace: يعرض اللعبة ويمرر الأونلاين (الصور تجرب مباراة أونلاين بين صفحتين)
+          node tools/netserver/server.mjs "$GAME_DIR" 8080 > shots_server.log 2>&1 &
+          sleep 2
+          # قياس كل مؤثر (D-078) ياخذ ~15 دقيقة: بس لما رسالة الدفعة فيها [fxperf]
+          FX_PERF="${{ contains(github.event.head_commit.message, '[fxperf]') }}" node tools/preview/capture.mjs http://localhost:8080/index.html shots
+          if [ -f shots/clip.webm ]; then ffmpeg -y -loglevel error -i shots/clip.webm -vf "scale=1280:-2" -c:v libx264 -pix_fmt yuv420p -crf 23 -movflags +faststart shots/fire_arena_clip.mp4 && rm shots/clip.webm; fi
+          echo "GAME_DIR=$GAME_DIR" >> "$GITHUB_ENV"
+      - name: Publish to preview branch
+        if: env.SKIP != '1'
+        run: |
+          BRANCH="preview/${GITHUB_REF_NAME}"
+          mkdir -p /tmp/pub && cp -r shots /tmp/pub/shots && cp -r "$GAME_DIR" /tmp/pub/game
+          cp shots_server.log /tmp/pub/shots/server.log 2>/dev/null || true
+          mkdir -p /tmp/pub/server && cp tools/netserver/server.mjs tools/netserver/package.json tools/netserver/package-lock.json /tmp/pub/server/
+          # Codespace على هذا الفرع يشغل اللعبة لحاله ويفتحها في المتصفح (رابط خاص بصاحب الحساب)
+          mkdir -p /tmp/pub/.devcontainer
+          # الخادم يعرض اللعبة ويمرر الأونلاين بين جهازين (نفس الرابط على الجوال والكمبيوتر)
+          printf '%s\n' '{' '  "name": "soccer-game preview",' '  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",' \
+            '  "postCreateCommand": "cd server && npm ci --no-audit --no-fund",' \
+            '  "postStartCommand": "nohup node server/server.mjs game 8080 > /tmp/game-server.log 2>&1 &",' \
+            '  "postAttachCommand": "pgrep -f server.mjs > /dev/null || node server/server.mjs game 8080",' \
+            '  "forwardPorts": [8080],' '  "portsAttributes": { "8080": { "label": "Game", "onAutoForward": "openBrowser" } }' '}' > /tmp/pub/.devcontainer/devcontainer.json
+          cd /tmp/pub
+          git init -q && git checkout -q -b "$BRANCH"
+          git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
+          git add -A && git commit -qm "Preview for ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$BRANCH"
+
+  # يوصف ملفات حزمة الحركات (أسماء العظام والأطوال فقط، بدون بيانات الحركة) في فرع preview/mocap-probe
+  mocap-probe:
+    name: Mocap pack probe
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[probe]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Fetch and describe
+        env:
+          MOCAP_PACK5_URL: ${{ secrets.MOCAP_PACK5_URL }}
+          MOCAP_PACK5_EMAIL: ${{ secrets.MOCAP_PACK5_EMAIL }}
+        run: |
+          tools/thirdparty/fetch_mocap.sh /tmp/mocap
+          mkdir -p /tmp/pub
+          if [ -d /tmp/mocap ]; then
+            (cd /tmp/mocap && find . -type f | sort | while read f; do echo "$(stat -c %s "$f") $f"; done) > /tmp/pub/files.txt
+            pip install -q bpy==5.3.1 && python tools/thirdparty/probe_mocap.py /tmp/mocap /tmp/pub/probe.txt || echo "probe failed" >> /tmp/pub/probe.txt
+            # وصف رقمي للمقاطع + تجربة النقل (أرقام وأسماء بس) + صور فحص للاعبنا (مو ملفات حركة)
+            python tools/thirdparty/bake_mocap.py --pack /tmp/mocap --analyze /tmp/pub/analysis.txt > /tmp/an.log 2>&1 || grep -A25 Traceback /tmp/an.log >> /tmp/pub/analysis.txt
+            mkdir -p /tmp/bake
+            python tools/thirdparty/bake_mocap.py --pack /tmp/mocap --target unity/Assets/Game/Presentation/Resources/Characters/Footballer.fbx \
+              --out /tmp/bake/FootballerMocap.fbx --timings /tmp/pub/timings.json 2>&1 | grep -E '^\[mocap\]|Error|Traceback' > /tmp/pub/bake.log || true
+            [ -s /tmp/bake/FootballerMocap.fbx ] && python tools/thirdparty/render_mocap_sheet.py -- unity/Assets/Game/Presentation/Resources/Characters/Footballer.fbx \
+              /tmp/bake/FootballerMocap.fbx /tmp/pub/timings.json /tmp/pub/sheets > /dev/null 2>&1 || echo "sheets failed" >> /tmp/pub/bake.log
+            rm -rf /tmp/bake /tmp/mocap
+          else echo "no pack (secret missing)" > /tmp/pub/files.txt; fi
+          cd /tmp/pub && git init -q && git checkout -q -b preview/mocap-probe
+          git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
+          git add -A && git commit -qm "Mocap probe for ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" preview/mocap-probe

@@ -76,6 +76,7 @@ namespace Game.Simulation.Systems
                     p.PickupLockUntilTick = MatchState.Never;
                     p.QueuedKick = InputButtons.None;
                     p.GkAlertTick = MatchState.Never;
+                    p.GuardUntilTick = MatchState.Never;
                 }
             }
 

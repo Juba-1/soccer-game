@@ -19,6 +19,7 @@ namespace Game.Simulation.Systems
             Fixed dt = config.DeltaTime;
             Fixed accelPerTick = config.PerTick(move.RunSpeed, move.AccelTime);
             Fixed decelPerTick = config.PerTick(move.RunSpeed, move.StopTime);
+            Fixed gripPerTick = config.PerTick(move.RunSpeed, move.TurnGripTime);
 
             for (int i = 0; i < state.Players.Length; i++)
             {
@@ -56,10 +57,29 @@ namespace Game.Simulation.Systems
                 if (p.Powered) topSpeed = topSpeed * config.Scoring.PowerSpeedFactor;
 
                 FixedVector2 targetVelocity = p.Facing * (stick.Magnitude * topSpeed);
-                Fixed maxChange = playerInput.HasMove ? accelPerTick : decelPerTick;
-                p.Velocity = p.Velocity + (targetVelocity - p.Velocity).ClampMagnitude(maxChange);
+                p.Velocity = p.Velocity + VelocityChange(p.Velocity, targetVelocity, playerInput.HasMove, accelPerTick, decelPerTick, gripPerTick);
                 p.Position = p.Position + p.Velocity * dt;
             }
+        }
+
+        /// <summary>
+        /// تغيير السرعة في خطوة (D-074). بدون عصا: يوقف بقوة الفرملة. مع العصا: الجزء باتجاه الجري يتسارع
+        /// (أو يفرمل لو المطلوب أبطأ أو عكسه)، والجزء العرضي يتبنى بقوة التماسك. فالقطع يحس حاد
+        /// بدل ما يتزحلق، والتيربو يبقى له ثمن (لفه أبطأ وفرملته من سرعة أعلى).
+        /// </summary>
+        public static FixedVector2 VelocityChange(FixedVector2 velocity, FixedVector2 target, bool hasMove, Fixed accel, Fixed brake, Fixed grip)
+        {
+            FixedVector2 delta = target - velocity;
+            Fixed speed = velocity.Magnitude;
+            if (!hasMove) return delta.ClampMagnitude(brake);
+            if (speed < Fixed.FromRatio(1, 2)) return delta.ClampMagnitude(accel);
+            FixedVector2 along = velocity / speed;
+            Fixed parallel = FixedVector2.Dot(delta, along);
+            FixedVector2 lateral = delta - along * parallel;
+            // ماشي على نفس الخط تقريباً (العرضي داخل التماسك): تسارع أو فرملة مباشرة، توصل الهدف بالضبط بدون كسور المحورين
+            if (lateral.SqrMagnitude <= grip * grip) return delta.ClampMagnitude(parallel > Fixed.Zero ? accel : brake);
+            Fixed limited = parallel > Fixed.Zero ? Fixed.Min(parallel, accel) : Fixed.Max(parallel, -brake);
+            return along * limited + lateral.ClampMagnitude(grip);
         }
 
         /// <summary>

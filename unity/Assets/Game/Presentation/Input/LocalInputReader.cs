@@ -47,6 +47,17 @@ namespace Game.Presentation.Input
             return false;
         }
 
+        /// <summary>زر الإيقاف: Esc في الكيبورد، أو Start/Options/Menu في أي يد.</summary>
+        public bool PausePressed()
+        {
+            var kb = Keyboard.current;
+            // P كمان: في ملء الشاشة المتصفح ياخذ Esc لنفسه
+            if (kb != null && (kb.escapeKey.wasPressedThisFrame || kb.pKey.wasPressedThisFrame)) return true;
+            foreach (var pad in Gamepad.all)
+                if (pad.startButton.wasPressedThisFrame) return true;
+            return false;
+        }
+
         private static PlayerInput ReadGamepad(Gamepad pad)
         {
             // العصي فيها منطقة ميتة افتراضية من النظام، فاللمسة الخفيفة ما تحرك اللاعب
@@ -80,7 +91,7 @@ namespace Game.Presentation.Input
         }
 
         /// <summary>كيبورد + يد على نفس اللاعب: الأزرار تنجمع، والعصا الأقوى تفوز.</summary>
-        private static PlayerInput Combine(PlayerInput a, PlayerInput b)
+        public static PlayerInput Combine(PlayerInput a, PlayerInput b)
         {
             bool useB = b.MoveX * b.MoveX + b.MoveY * b.MoveY > a.MoveX * a.MoveX + a.MoveY * a.MoveY;
             bool aimB = b.SwitchX * b.SwitchX + b.SwitchY * b.SwitchY > a.SwitchX * a.SwitchX + a.SwitchY * a.SwitchY;

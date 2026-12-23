@@ -7,6 +7,8 @@ namespace Game.Presentation.View.Art
     public sealed class MoveSet
     {
         public string Idle, Run, Kick, Punch, Death, Wave, Disappointed, Dodge, Hold;
+        // اختيارات إضافية إذا كانت موجودة في ملف الشخصية، مع بقاء حركة الجري كبديل.
+        public string Walk, StrafeLeft, StrafeRight, Backpedal;
         /// <summary>حركة خاصة للزحلقة (فاضي = الركلة مايلة بالكود).</summary>
         public string Slide;
         /// <summary>حركة خاصة للمراوغة فوق المدافع (فاضي = الجري مع قفزة بالكود).</summary>
@@ -24,11 +26,32 @@ namespace Game.Presentation.View.Art
         /// <summary>جزء حركة المراوغة اللي ينعرض على طول المراوغة.</summary>
         public float DekeFrom, DekeTo;
 
+        // حركات الموشن كابتشر (MocapLibrary، تنضاف وقت البناء). فاضية = نفس الحركات القديمة.
+        /// <summary>أعلى نقطة لتحضير الركلة (القدم أبعد ما تكون ورا). صفر = التحضير القديم (نسبة من اللمسة).</summary>
+        public float KickTop;
+        /// <summary>الضربة (التدخل) حركة حقيقية: بدون اندفاعة الجذع بالكود.</summary>
+        public bool RealHit;
+        /// <summary>تمريرة بباطن القدم بحركة خاصة (فاضي = نفس الركلة).</summary>
+        public string Pass;
+        public float PassTop, PassContact, PassLength;
+        /// <summary>احتفالات كاملة (تنعرض مرة وحدة، بدون تحريك الذراعين بالكود).</summary>
+        public string[] Celebrations;
+        public float[] CelebrationLengths;
+        /// <summary>غطسة الحارس لليسار ولليمين (يمين/يسار اللاعب نفسه): الانطلاق، والوصول للأرض، والطول.</summary>
+        public string SaveLeft, SaveRight;
+        public float SaveTakeoff, SaveLand, SaveLength;
+        /// <summary>جري بالكورة (دورة لمسات): طولها وسرعة الجسم فيها (م/ث بحجم الملف).</summary>
+        public string Carry;
+        public float CarryCycle, CarrySpeed;
+
+        public MoveSet Clone() => (MoveSet)MemberwiseClone();
+
         /// <summary>لاعبنا (Quaternius): tools/art/footballer.json.</summary>
         public static readonly MoveSet Footballer = new MoveSet
         {
             Idle = "Idle", Run = "Run", Kick = "Kick_Right", Punch = "Punch_Right", Death = "Death",
             Wave = "Wave", Disappointed = "Idle_Neutral", Dodge = "Run_Right", Hold = "Idle_Gun",
+            Walk = "Walk", StrafeLeft = "Run_Left", StrafeRight = "Run_Right", Backpedal = "Run_Back",
             IdleCycle = 1.66f, RunCycle = 0.8f, CelebrateCycle = 1.66f, RunFootSpeed = 3.03f,
             KickContact = 0.583f, KickLength = 0.917f, PunchImpact = 0.583f, PunchLength = 0.833f, DeathFallEnd = 0.75f,
         };

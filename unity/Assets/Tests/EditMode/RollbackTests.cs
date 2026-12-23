@@ -123,7 +123,11 @@ namespace Game.Tests.EditMode
             {
                 if (rng.NextInt(100) < net.LossPercent) continue; // ضاعت
                 int delay = net.LatencyTicks + (net.JitterTicks > 0 ? rng.NextInt(net.JitterTicks + 1) : 0);
-                inFlight.Add((tick + delay, toA, p));
+                // كل حزمة تمر بالبايتات زي الشبكة الحقيقية (InputPacketCodec)
+                byte[] wire = InputPacketCodec.Encode(p);
+                var decoded = InputPacketCodec.Read(wire, wire.Length, FrameInput.MaxControllers - 1);
+                Assert.IsNotNull(decoded, "packet failed to round-trip through the codec");
+                inFlight.Add((tick + delay, toA, decoded));
             }
             from.Outbox.Clear();
         }
