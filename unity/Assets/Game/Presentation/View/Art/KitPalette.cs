@@ -19,6 +19,7 @@ namespace Game.Presentation.View.Art
             { "FxWhite", C(0xEEF3F8) }, { "FxGrey", C(0x9FADBB) }, { "FxBlue", C(0x52AEE6) }, { "FxCream", C(0xEDE3D2) },
             { "FxFur", C(0xD6CBB6) }, { "FxMaskRed", C(0xD02A2A) }, { "FxGlowFlame", C(0xFF7A1A) }, { "FxGlowEmber", C(0xFFC23A) },
             { "FxGlowIce", C(0xA8E8FF) }, { "FxIce", C(0xDDF3FF) }, { "FxGlass", C(0x7FD4FF) }, { "FxRope", C(0xB81E2A) },
+            { "FxGoldDark", C(0xA8741C) },
         };
 
         public static bool TryGet(string material, out Color color) => Colors.TryGetValue(material, out color);
@@ -29,7 +30,7 @@ namespace Game.Presentation.View.Art
             if (material.StartsWith("FxGlow", System.StringComparison.Ordinal)) return 5;
             if (material == "FxFur") return 2;
             if (material.StartsWith("FxLeather", System.StringComparison.Ordinal) || material == "FxGold" || material == "FxMetal"
-                || material == "FxGlass" || material == "FxIce") return 3;
+                || material == "FxGoldDark" || material == "FxGlass" || material == "FxIce") return 3;
             return 0;
         }
     }

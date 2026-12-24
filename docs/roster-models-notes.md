@@ -10,5 +10,10 @@
 - Unity: Look.Kit، PlayerAvatar يختار القطع، KitPalette، سطح متوهج، import للملف، اختبارات RosterKitTests، ?showcase=.
 - CI: build_roster.sh في وظيفتي unity (والصور في build-webgl ← shots/roster).
 
+## سجل
+- CI 1 (cb2f232): ملف الأطقم انبنى في CI (13MB، 16 ث) وصور Blender انرفعت؛ Unity فشل بخطأ تجميع في الاختبار (HeadFor كان داخل RosterCharacter). انصلح.
+- بعدها: أوزان ثابتة للقطع على الذراع والساق (الأوزان المنقولة لوت بوت سليت وحطت كفوف ماجمو على الكوع)، مركز الساق من العظام،
+  واقي الساق نص وزنه مع القدم تحت (حركات Quaternius تلف عظمة الساق)، واقي الركبة بنفس أوزان جلد الركبة، شيل حلقات الواقي.
+
 ## الخطوة الجاية
-- أشوف نتيجة أول CI بـ[unity] (الاختبارات، البناء، roster_*.png و shots/roster).
+- أشوف CI 2 بـ[unity]: الاختبارات، البناء، roster_*.png (داخل اللعبة) و shots/roster (Blender).

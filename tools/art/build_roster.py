@@ -34,7 +34,7 @@ PALETTE = {
     'FxRed': 0xC9202B, 'FxRedDark': 0x7E141C, 'FxBlack': 0x1E1B22, 'FxNavy': 0x1F2D4C,
     'FxWhite': 0xEEF3F8, 'FxGrey': 0x9FADBB, 'FxBlue': 0x52AEE6, 'FxCream': 0xEDE3D2,
     'FxFur': 0xD6CBB6, 'FxMaskRed': 0xD02A2A, 'FxGlowFlame': 0xFF7A1A, 'FxGlowEmber': 0xFFC23A,
-    'FxGlowIce': 0xA8E8FF, 'FxIce': 0xDDF3FF, 'FxGlass': 0x7FD4FF, 'FxRope': 0xB81E2A,
+    'FxGlowIce': 0xA8E8FF, 'FxIce': 0xDDF3FF, 'FxGlass': 0x7FD4FF, 'FxRope': 0xB81E2A, 'FxGoldDark': 0xA8741C,
 }
 KIT_PREVIEW = {'Skin': 0xD3A27C, 'Shirt': 0xFA343D, 'ShirtTrim': 0xFFC858, 'Shorts': 0x24182D, 'ShortsTrim': 0xFFC858,
                'Socks': 0xDF243E, 'Boots': 0xFFF0CB, 'BootsTrim': 0xFFC858, 'Hair': 0x3A2416, 'Eyebrows': 0x2A1A10,
@@ -334,7 +334,9 @@ class Builder:
         for n in self.mats: me.materials.append(material(n))
         o.parent = rig
         mod = o.modifiers.new('Armature', 'ARMATURE'); mod.object = rig
-        if skin == 'transfer':
+        if callable(skin):
+            set_weights(o, skin)
+        elif skin == 'transfer':
             transfer_weights(o, allow=bones)
         else:
             for i, b in enumerate(vb):
@@ -393,6 +395,27 @@ def transfer_weights(o, allow=None, deny_fingers=True):
             g = o.vertex_groups.get(b) or o.vertex_groups.new(name=b)
             g.add([v.index], w / s, 'REPLACE')
 
+def arm_weights(co):
+    """أوزان ثابتة للقطع على الذراع (كفوف، لفايف، أساور، كفة الكم) والياقة: عظمة وحدة حسب المكان، وخلط قصير عند الرسغ.
+    (الأوزان المنقولة من القميص كانت تجيب عظمة الزند للكف وتلويه.)"""
+    ax = abs(co.x); s = 'L' if co.x > 0 else 'R'
+    if ax < 0.13: return {'Chest': 1.0}
+    if ax < 0.334: return {'UpperArm.' + s: 1.0}
+    k = smoothstep(0.56, 0.6, ax)
+    return {'LowerArm.' + s: 1.0 - k + 1e-4, 'Wrist.' + s: k + 1e-4}
+
+def shin_weights(co):
+    """البوت الطويل وواقي الساق: مع الساق، وتحت يميل شوي مع القدم. حركات Quaternius تلف عظمة الساق على نفسها
+    (الركلة: الساق ملفوفة 75° والقدم قدام)، فالواقي كان يطلع على جنب الساق؛ نص وزن القدم تحت يرجعه للقدام."""
+    s = 'L' if co.x > 0 else 'R'
+    k = 0.45 * (1 - smoothstep(0.15, 0.45, co.z))
+    return {'LowerLeg.' + s: 1 - k, 'Foot.' + s: k + 1e-4}
+
+def knee_weights(co):
+    """واقي الركبة على المفصل: نفس خلط الفخذ والساق اللي في جلد الركبة، فيلصق فيها وهي منثنية."""
+    s = 'L' if co.x > 0 else 'R'
+    return {'UpperLeg.' + s: 0.28, 'LowerLeg.' + s: 0.72}   # نفس أوزان جلد الركبة تحته
+
 def set_weights(o, fn):
     """fn(co) -> {bone: weight}"""
     for g in list(o.vertex_groups): o.vertex_groups.remove(g)
@@ -448,14 +471,31 @@ HEAD_TOP = 1.86
 # ───────────────────────── قياسات الجسم ─────────────────────────
 SHIRT, SHORTS, BOOTS = STOCK['Shirt'], STOCK['Shorts'], STOCK['Boots']
 
+KNEE, ANKLE, HIP = 0.533, 0.101, 0.964
+
+def leg_axis(z, side):
+    """مركز الساق على خط العظام (الورك ← الركبة ← الكاحل) عند ارتفاع z."""
+    if z >= KNEE:
+        t = (z - KNEE) / (HIP - KNEE); y = -0.087 + (-0.045 + 0.087) * t
+    else:
+        t = (z - ANKLE) / (KNEE - ANKLE); y = -0.066 + (-0.087 + 0.066) * t
+    return Vector((0.121 * side, y, z))
+
 def leg_section(z, side, mats=None):
-    s = None
-    for tol in (0.015, 0.03, 0.06):
-        s = section(SHORTS, z, side, tol=tol, mats=mats) or section(BOOTS, z, side, tol=tol)
-        if s: break
-    lo, hi = s
-    c = (lo + hi) * 0.5
-    return Vector((c.x, c.y, z)), (hi.x - lo.x) * 0.5, (hi.y - lo.y) * 0.5
+    """(المركز، نص العرض، نص العمق) للساق عند z: المركز من العظام، والحجم من نقاط الشورت/الحذاء القريبة من الخط
+    (أصابع الحذاء والساق الثانية برا الحساب، كانت تلوي الأنابيب)."""
+    c = leg_axis(z, side)
+    rx = ry = 0.0
+    for tol in (0.015, 0.03, 0.05):
+        for o in (SHORTS, BOOTS):
+            for v in o.data.vertices:
+                p = v.co
+                if abs(p.z - z) > tol: continue
+                d = p - c
+                if abs(d.x) > 0.11 or abs(d.y) > 0.11: continue
+                rx = max(rx, abs(d.x)); ry = max(ry, abs(d.y))
+        if rx > 0: break
+    return c, max(rx, 0.03), max(ry, 0.03)
 
 def arm_section(x, side):
     for tol in (0.012, 0.025, 0.05):
@@ -559,10 +599,9 @@ def shin_guards(b, m, strap=None, z0=0.20, z1=0.45, depth=0.03):
         front = c.y - ry
         b.box(Vector((c.x, front - depth * 0.15, (z0 + z1) / 2)), (rx * 2 + 0.01, depth + 0.02, z1 - z0), m,
               bevel=0.6, bone=LEG_BONE[side], segments=2, smooth=True)
-        if strap:
-            for zz in (z0 + 0.03, z1 - 0.03):
-                c2, rx2, ry2 = leg_section(zz, side)
-                b.ring(c2, rx2 + 0.012, ry2 + 0.012, 0.012, strap, segs=10, height=0.018, bone=LEG_BONE[side])
+        if strap:   # حافة غامقة فوق الواقي (الحلقات حول الساق كانت تطلع مثل الأطواق)
+            b.box(Vector((c.x, front - depth * 0.15 - 0.004, z1 - 0.012)), (rx * 2 + 0.016, depth + 0.026, 0.026), strap,
+                  bevel=0.5, bone=LEG_BONE[side], smooth=True)
 
 def knee_pads(b, m, size=(0.11, 0.05, 0.1)):
     for side in (1, -1):
@@ -646,7 +685,7 @@ def kindle():
     b = Builder()
     for side in (1, -1):
         limb_tube(b, 'arm', 0.50, 0.585, side, 'FxCream', pad=0.009, sides=8)
-    wraps = b.build('Acc_kindle_Wraps', skin='transfer')
+    wraps = b.build('Acc_kindle_Wraps', skin=arm_weights)
     b = Builder()
     for side in (1, -1):
         c, ry, rz = arm_section(0.64, side)
@@ -696,10 +735,10 @@ def flint():
     for side in (1, -1):
         limb_tube(b, 'arm', 0.505, 0.555, side, 'FxBlack', pad=0.012, sides=10)
         limb_tube(b, 'arm', 0.522, 0.538, side, 'FxRed', pad=0.016, sides=10)
-    bands = b.build('Acc_flint_Wristbands', skin='transfer')
+    bands = b.build('Acc_flint_Wristbands', skin=arm_weights)
     b = Builder()
     shin_guards(b, 'FxRed', strap='FxBlack', z0=0.22, z1=0.46)
-    guards = b.build('Acc_flint_ShinGuards', skin='rigid')
+    guards = b.build('Acc_flint_ShinGuards', skin=shin_weights)
     boots = boots_copy(cid, 'FxRed', 'FxGold')
     finish(cid, [h, hair, band, body, bands, guards, boots])
 
@@ -735,7 +774,8 @@ def magmo():
     front = cy - ryw - 0.012
     b.box(Vector((0, front, 1.05)), (0.17, 0.035, 0.12), 'FxGold', bevel=0.5, bone='Hips', segments=2)
     b.ellipsoid(Vector((0, front - 0.022, 1.05)), (0.038, 0.014, 0.038), 'FxWhite', segs=8, rings=5, bone='Hips')
-    b.ellipsoid(Vector((0, front - 0.034, 1.05)), (0.014, 0.006, 0.014), 'FxBlack', segs=5, rings=3, bone='Hips')
+    b.ring(Vector((0, front - 0.02, 1.05)), 0.045, 0.045, 0.008, 'FxGoldDark', segs=10, sides=4, bone='Hips', axis='x',
+           tilt=Euler((0, 0, math.radians(90))).to_quaternion())
     for s in (1, -1):
         b.box(Vector((0.13 * s, front + 0.03, 1.05)), (0.05, 0.03, 0.07), 'FxGold', bevel=0.5, bone='Hips',
               rot=Euler((0, 0, math.radians(-28 * s))).to_quaternion())
@@ -772,21 +812,21 @@ def magmo():
     # كفوف جلد بمسامير
     b = Builder()
     for side in (1, -1):
-        limb_tube(b, 'arm', 0.43, 0.575, side, 'FxLeather', pad=0.022, sides=10, scale_end=1.1)
-        for xx in (0.46, 0.54):
+        limb_tube(b, 'arm', 0.47, 0.6, side, 'FxLeather', pad=0.032, sides=10, scale_end=1.12)
+        for xx in (0.5, 0.575):
             c, ry, rz = arm_section(xx, side)
-            for a in range(0, 360, 72):
+            for a in range(0, 360, 60):
                 ar = math.radians(a)
-                off = Vector((0, math.cos(ar) * (ry + 0.03), math.sin(ar) * (rz + 0.03)))
-                b.ellipsoid(c + off, (0.011, 0.011, 0.011), 'FxMetal', segs=5, rings=3, bone='LowerArm.L' if side > 0 else 'LowerArm.R')
-    cuffs = b.build('Acc_magmo_Cuffs', skin='transfer', bones=None)
+                off = Vector((0, math.cos(ar) * (ry + 0.04), math.sin(ar) * (rz + 0.04)))
+                b.ellipsoid(c + off, (0.014, 0.014, 0.014), 'FxMetal', segs=5, rings=3, bone='LowerArm.L' if side > 0 else 'LowerArm.R')
+    cuffs = b.build('Acc_magmo_Cuffs', skin=arm_weights)
     b = Builder()
     knee_pads(b, 'FxBlack', size=(0.12, 0.055, 0.11))
-    pads = b.build('Acc_magmo_KneePads', skin='rigid')
+    pads = b.build('Acc_magmo_KneePads', skin=knee_weights)
     # بوت جلد طويل برباط
     b = Builder()
     boot_shaft(b, 'FxLeather', z1=0.39, pad=0.02, cuff='FxLeatherDark')
-    shaft = b.build('Acc_magmo_BootShaft', skin='transfer')
+    shaft = b.build('Acc_magmo_BootShaft', skin=shin_weights)
     b = Builder()
     for side in (1, -1):
         for zz in (0.18, 0.24, 0.30, 0.35):
@@ -838,14 +878,14 @@ def sleet():
         limb_tube(b, 'arm', 0.515, 0.54, side, 'FxWhite', pad=0.014, sides=10)
     # ياقة عالية
     b.ring(Vector((0, -0.035, 1.505)), 0.085, 0.075, 0.016, 'FxWhite', segs=14, height=0.06, bone='Chest')
-    trims = b.build('Acc_sleet_Trims', skin='transfer')
+    trims = b.build('Acc_sleet_Trims', skin=arm_weights)
     legs = legs_copy(cid, recol=lambda c, n, m: ('FxNavy' if m in ('Skin', 'Socks') else None))
     b = Builder()
     knee_pads(b, 'FxWhite', size=(0.1, 0.045, 0.09))
-    pads = b.build('Acc_sleet_KneePads', skin='rigid')
+    pads = b.build('Acc_sleet_KneePads', skin=knee_weights)
     b = Builder()
     boot_shaft(b, 'FxWhite', z1=0.41, pad=0.02, cuff='FxBlue')
-    shaft = b.build('Acc_sleet_BootShaft', skin='transfer')
+    shaft = b.build('Acc_sleet_BootShaft', skin=shin_weights)
     boots = boots_copy(cid, 'FxWhite', 'FxBlue')
     finish(cid, [h, tails, goggles, body, trims, legs, pads, shaft, boots])
 
@@ -865,10 +905,10 @@ def tundra():
     b = Builder()
     c, hx, hy = head_ring(h, 1.78)
     top = hi.z
-    b.ellipsoid(Vector((c.x, c.y + 0.01, 1.775)), (hx + 0.03, hy + 0.03, top - 1.775 + 0.045), 'FxNavy', segs=12, rings=6, zmin=0.0, bone='Head')
+    b.ellipsoid(Vector((c.x, c.y + 0.01, 1.775)), (hx + 0.03, hy + 0.03, top - 1.775 + 0.075), 'FxNavy', segs=12, rings=6, zmin=0.0, bone='Head')
     # حافة فرو سميكة، والطرف الأمامي مرفوع فرو فوق الجبهة
-    b.ring(Vector((c.x, c.y + 0.01, 1.78)), hx + 0.04, hy + 0.04, 0.045, 'FxFur', segs=14, sides=6, bone='Head')
-    b.ellipsoid(Vector((0, c.y - hy - 0.035, 1.86)), (hx + 0.045, 0.045, 0.085), 'FxFur', segs=10, rings=5, bone='Head',
+    b.ring(Vector((c.x, c.y + 0.01, 1.775)), hx + 0.038, hy + 0.038, 0.036, 'FxFur', segs=14, sides=6, bone='Head')
+    b.ellipsoid(Vector((0, c.y - hy - 0.03, 1.83)), (hx + 0.03, 0.035, 0.058), 'FxFur', segs=10, rings=5, bone='Head',
                 rot=Euler((math.radians(-14), 0, 0)).to_quaternion())
     for s in (1, -1):
         # الأذان: كحلي بحافة فرو، متدلية لتحت الأذن ومايلة لبرا
@@ -883,10 +923,12 @@ def tundra():
     legs = legs_copy(cid, bulk=0.014)
     b = Builder()
     knee_pads(b, 'FxNavy', size=(0.12, 0.055, 0.1))
+    pads = b.build('Acc_tundra_KneePads', skin=knee_weights)
+    b = Builder()
     shin_guards(b, 'FxGrey', strap='FxNavy', z0=0.2, z1=0.45, depth=0.035)
-    pads = b.build('Acc_tundra_Pads', skin='rigid')
+    guards = b.build('Acc_tundra_ShinGuards', skin=shin_weights)
     boots = boots_copy(cid, 'FxNavy', 'FxWhite')
-    finish(cid, [h, tash, hat, body, gloves, legs, pads, boots])
+    finish(cid, [h, tash, hat, body, gloves, legs, pads, guards, boots])
 
 def rime():
     cid = 'rime'
@@ -922,7 +964,7 @@ def rime():
     legs = legs_copy(cid, bulk=0.01, recol=lambda c, n, m: ('FxNavy' if m == 'Skin' else None))
     b = Builder()
     shin_guards(b, 'FxGrey', strap='FxNavy', z0=0.2, z1=0.45, depth=0.035)
-    pads = b.build('Acc_rime_ShinGuards', skin='rigid')
+    pads = b.build('Acc_rime_ShinGuards', skin=shin_weights)
     boots = boots_copy(cid, 'FxNavy', 'FxWhite')
     finish(cid, [h, beanie, scarf, body, gloves, legs, pads, boots])
 

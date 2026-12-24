@@ -49,17 +49,9 @@ namespace Game.Presentation.View.Art
                 string kit = Skins[skin].Kit;
                 look.Kit = kit;
                 look.AltHead = Fallback.Head;
-                look.Head = HeadFor(kit);
+                look.Head = CharacterRoster.HeadFor(kit);
             }
             return look;
-        }
-
-        /// <summary>اسم رأس الشخصية في ملف الأطقم: kindle ← Head_Kindle (tools/art/build_roster.py).</summary>
-        public static string HeadFor(string kit)
-        {
-            int bar = kit.IndexOf('_');
-            string id = bar > 0 ? kit.Substring(0, bar) : kit;
-            return "Head_" + char.ToUpperInvariant(id[0]) + id.Substring(1);
         }
     }
 
@@ -95,6 +87,14 @@ namespace Game.Presentation.View.Art
                 Tagline = "Wraps the game in a deep freeze.", Portrait = "Characters/Portraits/rime",
                 Skins = Base("rime"), Fallback = new TeamKit.Look("Head_Hoodie", C(0xE0B08C), C(0x9FD8FF)), Bulk = 1.05f },
         };
+
+        /// <summary>اسم رأس الشخصية في ملف الأطقم: kindle ← Head_Kindle (tools/art/build_roster.py).</summary>
+        public static string HeadFor(string kit)
+        {
+            int bar = kit.IndexOf('_');
+            string id = bar > 0 ? kit.Substring(0, bar) : kit;
+            return "Head_" + char.ToUpperInvariant(id[0]) + id.Substring(1);
+        }
 
         public static RosterCharacter Find(string id)
         {
