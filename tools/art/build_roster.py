@@ -485,7 +485,7 @@ def leg_section(z, side, mats=None):
     """(المركز، نص العرض، نص العمق) للساق عند z: المركز من العظام، والحجم من نقاط الشورت/الحذاء القريبة من الخط
     (أصابع الحذاء والساق الثانية برا الحساب، كانت تلوي الأنابيب)."""
     c = leg_axis(z, side)
-    rx = ry = 0.0
+    rx, ylo, yhi = 0.0, 1.0, -1.0
     for tol in (0.015, 0.03, 0.05):
         for o in (SHORTS, BOOTS):
             for v in o.data.vertices:
@@ -493,9 +493,11 @@ def leg_section(z, side, mats=None):
                 if abs(p.z - z) > tol: continue
                 d = p - c
                 if abs(d.x) > 0.11 or abs(d.y) > 0.11: continue
-                rx = max(rx, abs(d.x)); ry = max(ry, abs(d.y))
+                rx = max(rx, abs(d.x)); ylo = min(ylo, p.y); yhi = max(yhi, p.y)
         if rx > 0: break
-    return c, max(rx, 0.03), max(ry, 0.03)
+    if rx <= 0: return c, 0.05, 0.05
+    # x من العظم، والعمق من الجلد نفسه (الساق مو في نص العظم من قدام لورا)
+    return Vector((c.x, (ylo + yhi) / 2, z)), max(rx, 0.03), max((yhi - ylo) / 2, 0.03)
 
 def arm_section(x, side):
     for tol in (0.012, 0.025, 0.05):
