@@ -9,7 +9,7 @@ Shader "Game/CharacterToon"
     {
         _Color ("Color", Color) = (1, 1, 1, 1)
         _MainTex ("Texture", 2D) = "white" {}
-        _Garment ("Wind / fire kit (+/-), shirt 1, keeper 2, socks 3", Float) = 0
+        _Garment ("Wind / fire kit (+/-), ice kit +10; shirt 1, keeper 2, socks 3", Float) = 0
         _Jersey ("Squad number", Float) = 0
         _Trim ("Jersey trim", Color) = (1,1,1,1)
         _Flash ("Flash", Range(0, 1)) = 0
@@ -18,7 +18,7 @@ Shader "Game/CharacterToon"
         _KeyHue ("Recolor hue center (0..1), half width, min saturation, amount", Vector) = (0.12, 0.06, 0.5, 0)
         _Surface ("Surface: 0 cloth, 1 skin, 2 hair, 3 gloss, 4 eye, -1 from texture", Float) = 0
         _TrimGlow ("Kit trim emission", Range(0, 2)) = 0.18
-        _Outline ("Outline width (px at 1080p)", Range(0, 4)) = 2.6
+        _Outline ("Outline width (px at 1080p)", Range(0, 4)) = 2.15
         _OutlineColor ("Outline", Color) = (0.07, 0.035, 0.06, 1)
     }
     SubShader
@@ -95,13 +95,16 @@ Shader "Game/CharacterToon"
             {
                 float ax = abs(p.x);
                 float aa = max(0.001, 0.55 * max(fwidth(p.x), fwidth(p.y)));
-                if (abs(_Garment) > 2.5)
+                // طقم الثلج (D-080): _Garment + 10. الباقي نفس الأرقام (1 قميص، 2 حارس، 3 جوارب)
+                float iceKit = step(9.5, _Garment);
+                float garment = abs(_Garment) - 10 * iceKit;
+                if (garment > 2.5)
                 {
                     float band = min(abs(p.y - 0.446) - 0.023, abs(p.y - 0.393) - 0.008);
                     trimMask = 1 - smoothstep(-aa, aa, band);
                     return lerp(baseColor, _Trim.rgb, trimMask);
                 }
-                bool keeper = abs(_Garment) > 1.5;
+                bool keeper = garment > 1.5;
                 float front = smoothstep(0.02, 0.07, p.z);
                 float cuff = keeper ? 0.544 : 0.248;
                 float3 ink = float3(0.055, 0.085, 0.18);
@@ -112,11 +115,26 @@ Shader "Game/CharacterToon"
                 return lerp(cloth, _Trim.rgb, trimMask);
                 #endif
                 // Wind: swept twin wings. Fire: asymmetric sash and a dark shoulder.
-                float motif = _Garment > 0 ? p.y - 1.308 - ax * 0.64 : p.y - 1.343 - p.x * 0.86;
+                // Ice: a frosted chest above a jagged ice line (like the concept sheets) and dark navy shoulders.
+                bool wind = _Garment > 0 && iceKit < 0.5;
+                float motif = wind ? p.y - 1.308 - ax * 0.64 : p.y - 1.343 - p.x * 0.86;
                 float field = min(abs(motif) - 0.031, abs(motif + 0.064) - 0.009);
                 float shoulder = smoothstep(1.463 - aa, 1.463 + aa, p.y + 0.23 * ax);
-                cloth = lerp(cloth, _Garment > 0 ? baseColor * 0.55 : ink, shoulder * 0.81);
-                float motifMask = front * (1 - smoothstep(-aa, aa, field));
+                float motifMask;
+                if (iceKit > 0.5)
+                {
+                    float teeth = abs(frac(p.x * 8.5 + 0.25) - 0.5) * 0.085;
+                    float frostLine = p.y - 1.255 - teeth - 0.06 * ax;
+                    float frosted = front * smoothstep(-aa, aa, frostLine);
+                    cloth = lerp(cloth, lerp(cloth, float3(0.95, 0.98, 1.0), 0.62), frosted);
+                    cloth = lerp(cloth, float3(0.07, 0.11, 0.22), shoulder * 0.85);
+                    motifMask = front * (1 - smoothstep(-aa, aa, abs(frostLine) - 0.011));
+                }
+                else
+                {
+                    cloth = lerp(cloth, wind ? baseColor * 0.55 : ink, shoulder * 0.81);
+                    motifMask = front * (1 - smoothstep(-aa, aa, field));
+                }
                 cloth = lerp(cloth, _Trim.rgb, motifMask);
                 float collar = abs(p.y - 1.487 - 0.48 * ax) - 0.014;
                 float trim = min(min(collar, abs(ax - cuff) - 0.018), abs(p.y - 1.051) - 0.012);
@@ -167,13 +185,20 @@ Shader "Game/CharacterToon"
                 // درجتين مع حافة ناعمة (كرتوني نظيف). الجلد: حد الظل ألين ومزاح (ضوء يلف)، ولونه دافي (تحت الجلد)
                 albedo = lerp(dot(albedo, float3(0.333, 0.333, 0.334)).xxx, albedo, 1 + 0.25 * skin) * (1 - 0.06 * skin);   // الجلد ما يطلع باهت
                 float wrap = skin * 0.15;
-                float lit = smoothstep(-0.13 - wrap, 0.09 + wrap * 0.6, ndl) * 0.42 + smoothstep(0.52, 0.72, ndl) * 0.18;
+                // ستايل رسومات علي (D-080): درجتين بحافة أنعم (مثل الفرشاة)، الظل يميل للبارد والضوء للدافي،
+                // والدرجات الوسطى مشبعة أكثر. الحساب نفسه تقريباً، فما يثقل الجوال.
+                float lit = smoothstep(-0.2 - wrap, 0.15 + wrap * 0.6, ndl) * 0.42 + smoothstep(0.46, 0.78, ndl) * 0.17;
                 // بدون الكرتوني: إضاءة ناعمة متدرجة (نفس الكمية تقريباً) بدل الدرجتين
                 lit = lerp(lit, saturate(ndl * 0.5 + 0.5) * 0.6 * saturate(ndl + 0.35 + wrap), _FxCelOff);
                 float3 ambient = 0.24 + ArenaAmbient(n) * 0.46;
+                float shade = 1 - saturate(lit / 0.5);
                 float3 c = albedo * (ambient + lit * _ArenaLightColor.rgb + ArenaUnderGlow(n) * 0.55);
+                c *= lerp(float3(1.035, 1.0, 0.95), float3(0.86, 0.9, 1.07), shade);
                 float terminator = 1 - abs(ndl * 2.2 - 0.1);
                 c += albedo * float3(0.42, 0.10, 0.05) * skin * saturate(terminator) * 0.35;
+                // الدرجات الوسطى (حد الظل) مشبعة أكثر: لون مرسوم بدل رمادي
+                float cl = dot(c, float3(0.299, 0.587, 0.114));
+                c = max(0, lerp(cl.xxx, c, 1.08 + 0.22 * saturate(terminator)));
 
                 // لمعة: شريط حاد على اللامع، ناعم وخفيف على الجلد، وحلقة على الشعر. القماش بدون لمعة (لمعان قماش خفيف على الحافة)
                 float3 hv = normalize(L + view);
@@ -195,12 +220,14 @@ Shader "Game/CharacterToon"
                 float rim = fres * lerp(saturate(ndl + 0.6), 1.0, saturate(_ArenaRim.a - 0.35));
                 float fromBelow = 0.65 + 0.7 * saturate(-n.y * 0.8 + 0.25);
                 float rimOn = 1 - _FxRimOff;
-                c += _RimColor.rgb * _ArenaRim.rgb * rim * _ArenaRim.a * fromBelow * rimOn;
+                c += _RimColor.rgb * _ArenaRim.rgb * rim * _ArenaRim.a * fromBelow * rimOn * 0.8;   // حافة أخف شوي: الشخصية نفسها هي النجمة
                 // حافة باردة خفيفة من فوق (السماء) تفصل الرأس والكتوف عن الخلفية
                 c += _ArenaSky.rgb * fres * saturate(n.y) * 0.22 * rimOn;
                 c *= 1.0 - 0.48 * smoothstep(0.82, 1.0, glance);
                 // خطوط الطقم تتوهج شوي (تبان من بعيد، وتلقط التوهج في ملعب النار)
                 c += _Trim.rgb * trimMask * _TrimGlow;
+                // تدرج مرسوم: الرجول أغمق شوي من الكتوف (مثل الرسومات). بس للمجسمات اللي لها إحداثيات الوقفة
+                c *= lerp(1.0, lerp(0.88, 1.04, saturate(i.rest.y / 1.6)), step(0.02, abs(i.rest.y)));
                 c = lerp(c, float3(1, 1, 1), _Flash);
                 return fixed4(c, 1);
             }

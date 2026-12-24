@@ -45,6 +45,8 @@ namespace Game.Presentation.Match
         private MatchHud _hud;
         private GameMenu _menu;
         private VfxDirector _vfx;
+        /// <summary>?fxdemo=: لقطة مؤثرات مبرمجة للصور (D-080). المحاكاة واقفة طول ما هي شغالة.</summary>
+        private FxDemo _fxDemo;
         private MatchAudio _audio;
         private OffscreenMarkers _markers;
         private double _accumulator;
@@ -77,7 +79,7 @@ namespace Game.Presentation.Match
         private MatchState _scratch;
         /// <summary>أي قائمة مفتوحة وسط مباراة (إيقاف، إعدادات، أزرار) توقف اللعب.</summary>
         /// <summary>الأونلاين ما يوقف أبداً (الخصم يكمل): القائمة تفتح فوق اللعب واللاعب يوقف مكانه.</summary>
-        private bool Paused => !InMenuScreen && !IsOnline && ((_menu.IsOpen && _menu.Current != GameMenu.Page.FullTime) || Portrait || _fxFrozen);
+        private bool Paused => !InMenuScreen && !IsOnline && ((_menu.IsOpen && _menu.Current != GameMenu.Page.FullTime) || Portrait || _fxFrozen || _fxDemo != null);
         private bool _fxFrozen;   // ?fxkeys=1 بعد أول F8: اللقطة تتجمد عشان نقارن المؤثرات على نفس الإطار
 
         /// <summary>جوال واقف: اللعبة توقف لين يلفه بالعرض.</summary>
@@ -114,6 +116,7 @@ namespace Game.Presentation.Match
             _camera.ShakeStrength = GameSession.Shake ? 1f : 0f;
             cam.backgroundColor = theme.Background;
             _vfx = new VfxDirector(_view.Root, _view, _view.Kits, theme, post, config.Pitch.HalfLength.ToFloat(), config);
+            if (LaunchOptions.Demo) _fxDemo = FxDemo.TryCreate(LaunchOptions.FxDemo, _view, _vfx, State);
             if (!InMenuScreen) _audio = new MatchAudio(cam, _view.Root, State.Players.Length, config.Pitch.HalfLength.ToFloat());
             _markers = new OffscreenMarkers(_view.Kits);
             _overlay = new DebugOverlay();
@@ -223,7 +226,7 @@ namespace Game.Presentation.Match
                 }
                 if (ticks == MaxTicksPerFrame) _accumulator = 0;
             }
-            Time.timeScale = Paused ? 0f : 1f;   // الجزيئات تتجمد مع الإيقاف
+            Time.timeScale = Paused && (_fxDemo == null || _fxDemo.Frozen) ? 0f : 1f;   // الجزيئات تتجمد مع الإيقاف
 
             float alpha = Mathf.Clamp01((float)(_accumulator / _tickDuration));
             if (InMenuScreen && _menu.IdleSeconds < 12f)
@@ -233,12 +236,13 @@ namespace Game.Presentation.Match
                 return;
             }
             _view.EndLineup();
-            _view.Render(_previous, State, alpha, Paused ? 0f : Time.unscaledDeltaTime);
+            _view.Render(_previous, State, alpha, _fxDemo != null ? _fxDemo.Delta : Paused ? 0f : Time.unscaledDeltaTime);
             _audio?.Update(State, Paused || (IsOnline && !onlineLive), Time.unscaledDeltaTime);
-            if (!Paused) _vfx.Update(State, Time.unscaledDeltaTime);
+            if (_fxDemo != null) _fxDemo.Update();
+            else if (!Paused) _vfx.Update(State, Time.unscaledDeltaTime);
             if (!_menu.IsOpen && _input.CameraCyclePressed()) CycleCamera();
             if (Keyboard.current != null && Keyboard.current.f1Key.wasPressedThisFrame) _showDebug = !_showDebug;
-            _camera.Update(State, _view, Paused ? 0f : Time.unscaledDeltaTime);
+            _camera.Update(State, _view, _fxDemo != null ? _fxDemo.CameraDelta : Paused ? 0f : Time.unscaledDeltaTime);
             if (InMenuScreen) _camera.FrameAttractMode(_view);
             _overlay.CountFrame(Time.unscaledDeltaTime);
         }

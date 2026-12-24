@@ -1,5 +1,7 @@
 // جزيئات المؤثرات (ParticleSystem وTrailRenderer): لون الجزيء من الرؤوس، والشكل يترسم رياضياً بدون خامات.
 // _Shape: 0 = نقطة ناعمة (توهج، شرار، غبار)، 1 = حلقة (موجة صدمة)، 2 = نجمة ضربة، 3 = خط (أثر وسرعة، التلاشي من ألوان الأثر)، 4 = شق أرض.
+// عناصر الفرق (D-080): 5 = شظية جليد (معين حاد بحافة لامعة)، 6 = صقيع على الأرض (ريش ثلج من نقطة)، 7 = ندفة ثلج،
+// 8 = لسان نار (قطرة مقلوبة بقلب أفتح)، 9 = شريط صقيع للأثر الأرضي (حواف متعرجة مثل الثلج).
 // _Additive: 1 = يجمع الضوء (نار وشرار وتوهج)، 0 = شفافية عادية (غبار ودخان).
 Shader "Game/Particle"
 {
@@ -52,6 +54,58 @@ Shader "Game/Particle"
                     // خط: ناعم بالعرض، والتلاشي بالطول يجي من تدرج ألوان الأثر
                     a = 1 - abs(p.y);
                     a = a * a;
+                }
+                else if (_Shape > 8.5)
+                {
+                    // شريط صقيع (TrailRenderer): العرض ينبض بالطول بأسنان ثلج، وخط لامع في النص
+                    float cell = floor(i.uv.x * 7.0);
+                    float h1 = frac(sin(cell * 12.9898) * 43758.55);
+                    float saw = abs(frac(i.uv.x * 7.0) - 0.5) * 2.0;
+                    float w = 0.42 + 0.5 * h1 * (1 - saw);
+                    a = (1 - smoothstep(w - 0.18, w, abs(p.y))) * 0.75 + (1 - smoothstep(0.0, 0.12, abs(p.y))) * 0.5;
+                }
+                else if (_Shape > 7.5)
+                {
+                    // لسان نار: قاعدة مدورة تحت، ورأس مدبب فوق، وقلب أصفر أبيض داخله
+                    float y = p.y * 0.5 + 0.5;
+                    float wid = pow(saturate(1 - y), 0.75) * (0.62 + 0.2 * sin(y * 9.0 + p.x * 3.0)) * saturate(y * 4.0 + 0.25);
+                    float outer = 1 - smoothstep(wid * 0.55, wid, abs(p.x + 0.12 * y * y));
+                    float core = 1 - smoothstep(wid * 0.15, wid * 0.42, abs(p.x)) * 1.0;
+                    core *= 1 - smoothstep(0.25, 0.7, y);
+                    a = saturate(outer);
+                    float3 hot = i.color.rgb * (1 + core * 1.8) + core * float3(0.5, 0.45, 0.25);
+                    return _DstBlend > 1.5 ? fixed4(hot * _Intensity, a * i.color.a) : fixed4(hot * _Intensity * a * i.color.a, a * i.color.a);
+                }
+                else if (_Shape > 6.5)
+                {
+                    // ندفة ثلج: 6 أذرع، وفروع صغيرة على كل ذراع
+                    float ang = atan2(p.y, p.x);
+                    float sector = 1.0472;
+                    float la = abs(frac(ang / sector + 0.5) - 0.5) * sector;
+                    float2 q = float2(cos(la), sin(la)) * r;
+                    float arm = (1 - smoothstep(0.03, 0.07, abs(q.y))) * (1 - smoothstep(0.82, 0.95, q.x));
+                    float2 b = float2(q.x - 0.5, abs(q.y));
+                    float twig = (1 - smoothstep(0.025, 0.06, abs(b.y - abs(b.x) * 0.9) )) * step(abs(b.x), 0.2) * step(0, b.x + 0.2);
+                    a = saturate(arm + twig * 0.8 + pow(saturate(1 - r * 4), 2));
+                }
+                else if (_Shape > 5.5)
+                {
+                    // صقيع على الأرض: ريش ثلج يطلع من النقطة (أطوال مختلفة حسب الدوران العشوائي)، وقلب أبيض ناعم
+                    float ang = atan2(p.y, p.x) * (9.0 / 6.2832);
+                    float k = floor(ang + 0.5);
+                    float local = (frac(ang + 0.5) - 0.5) * (6.2832 / 9.0) * r;
+                    float len = 0.5 + 0.5 * frac(sin(k * 78.233) * 43758.55);
+                    float spine = (1 - smoothstep(0.01, 0.035, abs(local))) * (1 - smoothstep(len * 0.8, len, r));
+                    float fern = (1 - smoothstep(0.02, 0.05, abs(abs(local) - frac(r * 9.0) * 0.08))) * (1 - smoothstep(len * 0.5, len * 0.9, r)) * 0.55;
+                    a = saturate(spine + fern + pow(saturate(1 - r * 1.6), 2) * 0.55) * (1 - smoothstep(0.85, 1.0, r));
+                }
+                else if (_Shape > 4.5)
+                {
+                    // شظية جليد: معين طويل حاد، حافته أفتح من قلبه (يبان زجاجي)
+                    float d = abs(p.x) * 2.2 + abs(p.y);
+                    float body = 1 - smoothstep(0.86, 0.94, d);
+                    float edge = smoothstep(0.62, 0.86, d) * body;
+                    a = saturate(body * 0.55 + edge * 0.9);
                 }
                 else
                 {

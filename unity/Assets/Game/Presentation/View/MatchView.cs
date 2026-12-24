@@ -330,6 +330,15 @@ namespace Game.Presentation.View
         /// <summary>موقع الكرة المرسوم (للكاميرا).</summary>
         public Vector3 BallPosition => _ball.position;
 
+        /// <summary>لقطة المؤثرات المبرمجة (?fxdemo=، D-080): الكرة من سكربت عرض بدل المحاكاة، بعد Render. عرض فقط.</summary>
+        public void OverrideBall(Vector3 groundPoint, Color glow)
+        {
+            _ball.position = groundPoint + Vector3.up * _ballRadius;
+            _ballShadow.position = new Vector3(groundPoint.x, 0.014f, groundPoint.z);
+            _ballShadow.localScale = Vector3.one * Mathf.Lerp(1f, 0.5f, Mathf.Clamp01(groundPoint.y / 6f));
+            _ballMaterial.SetColor("_Glow", glow);
+        }
+
         /// <summary>موقع اللاعب المرسوم على الأرض (للكاميرا).</summary>
         public Vector3 PlayerPosition(int index)
         {
