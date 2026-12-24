@@ -23,7 +23,18 @@ namespace Game.Presentation.View.Art
 
         // أرقام قصيرة وواضحة على ظهر القميص من كاميرا المباراة. الرقم ١ للحارس.
         private static readonly int[] SquadNumbers = { 7, 8, 4, 9, 6, 2, 3, 5 };
-        public int NumberFor(int slot) => SquadNumbers[slot % SquadNumbers.Length];
+        /// <summary>أرقام خاصة لكل خانة (من اختيار الشخصيات، D-079). فاضي = الأرقام العامة.</summary>
+        public int[] Numbers;
+        public int NumberFor(int slot) => Numbers != null && slot >= 0 && slot < Numbers.Length ? Numbers[slot] : SquadNumbers[slot % SquadNumbers.Length];
+
+        /// <summary>نسخة من الطقم بأشكال وأرقام تشكيلة مختارة (قائمة اختيار الشخصيات، D-079).</summary>
+        public TeamKit WithSquad(Look[] looks, int[] numbers)
+        {
+            var k = (TeamKit)MemberwiseClone();
+            k.Looks = looks;
+            k.Numbers = numbers;
+            return k;
+        }
 
         public struct Look
         {

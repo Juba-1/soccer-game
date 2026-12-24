@@ -83,6 +83,72 @@ namespace Game.Presentation.Hud
             GUI.Label(r, text, _text);
         }
 
+        /// <summary>نص بحد غامق سميك (شكل ملصق كرتوني مثل رسومات الشخصيات). الجوال: 4 اتجاهات بدل 8.</summary>
+        public void TextOutlined(Rect r, string text, int size, Color fill, Color outline, float thickness, TextAnchor anchor = TextAnchor.MiddleCenter)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            _text.fontSize = size;
+            _text.alignment = anchor;
+            _text.normal.textColor = outline;
+            int dirs = DeviceTier.Low ? 4 : 8;
+            for (int i = 0; i < dirs; i++)
+            {
+                float a = i * Mathf.PI * 2f / dirs + (dirs == 4 ? Mathf.PI / 4f : 0f);
+                GUI.Label(new Rect(r.x + Mathf.Cos(a) * thickness, r.y + Mathf.Sin(a) * thickness, r.width, r.height), text, _text);
+            }
+            // ظل تحت (عمق)
+            GUI.Label(new Rect(r.x, r.y + thickness * 1.8f, r.width, r.height), text, _text);
+            _text.normal.textColor = fill;
+            GUI.Label(r, text, _text);
+        }
+
+        /// <summary>نص بلونين: النص الفوقي لون والتحتي لون (تدرج كرتوني بدرجتين)، بحد غامق.</summary>
+        public void TextTwoTone(Rect r, string text, int size, Color top, Color bottom, Color outline, float thickness, float split = 0.52f, TextAnchor anchor = TextAnchor.MiddleCenter)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            TextOutlined(r, text, size, bottom, outline, thickness, anchor);
+            _text.fontSize = size;
+            _text.alignment = anchor;
+            _text.normal.textColor = top;
+            // نقص النص عند خط وسط الحروف: نحسب ارتفاع السطر الفعلي من الخط
+            float lineH = _text.CalcHeight(new GUIContent(text), r.width);
+            float top0 = r.y + (r.height - lineH) * (anchor == TextAnchor.UpperLeft || anchor == TextAnchor.UpperCenter || anchor == TextAnchor.UpperRight ? 0f : anchor == TextAnchor.LowerLeft || anchor == TextAnchor.LowerCenter || anchor == TextAnchor.LowerRight ? 1f : 0.5f);
+            float cut = top0 + lineH * split;
+            GUI.BeginClip(new Rect(r.x - 40f, r.y - 40f, r.width + 80f, cut - r.y + 40f));
+            GUI.Label(new Rect(40f, 40f, r.width, r.height), text, _text);
+            GUI.EndClip();
+        }
+
+        /// <summary>عرض النص بالبكسل المرجعي (للتوسيط اليدوي والشارات).</summary>
+        public float TextWidth(string text, int size)
+        {
+            Ensure();
+            _text.fontSize = size;
+            return _text.CalcSize(new GUIContent(text)).x;
+        }
+
+        /// <summary>صورة بلون، مع جزء من الخامة (uv: x,y,w,h من 0 لـ1، الأصل تحت).</summary>
+        public void Image(Rect r, Texture tex, Color tint, Rect? uv = null)
+        {
+            if (tex == null || Event.current.type != EventType.Repaint) return;
+            var old = GUI.color;
+            GUI.color = tint;
+            if (uv.HasValue) GUI.DrawTextureWithTexCoords(r, tex, uv.Value, true);
+            else GUI.DrawTexture(r, tex, ScaleMode.StretchToFill, true);
+            GUI.color = old;
+        }
+
+        /// <summary>صورة تغطي المستطيل كامل (تنقص من الأطراف وما تتمطط)، مع إزاحة للنقطة المهمة (0..1).</summary>
+        public void ImageCover(Rect r, Texture tex, Color tint, float focusX = 0.5f, float focusY = 0.5f)
+        {
+            if (tex == null) return;
+            float ta = (float)tex.width / tex.height, ra = r.width / r.height;
+            Rect uv;
+            if (ra > ta) { float hh = ta / ra; uv = new Rect(0f, (1f - hh) * (1f - focusY), 1f, hh); }
+            else { float ww = ra / ta; uv = new Rect((1f - ww) * focusX, 0f, ww, 1f); }
+            Image(r, tex, tint, uv);
+        }
+
         private void Draw(Rect r, Color c, GUIStyle style)
         {
             if (Event.current.type != EventType.Repaint) return;

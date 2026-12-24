@@ -5,9 +5,8 @@ namespace Game.Presentation.Hud
     // A small set of original, resolution-independent team marks and sports broadcast shapes.
     internal static class BroadcastArt
     {
-        private static Texture2D falcon, volcano, tab, curtain, fade;
+        private static Texture2D falcon, volcano, tab;
         internal static readonly Color Ink = new Color(.026f,.038f,.078f,.97f);
-        internal static readonly Color Citrus = new Color(1f,.84f,.19f);
         internal static readonly Color Ice = new Color(.33f,.86f,1f);
         internal static readonly Color Flare = new Color(1f,.39f,.19f);
 
@@ -23,15 +22,6 @@ namespace Game.Presentation.Hud
         {
             if (tab == null) tab = Texture(512, 128, (x,y) => Mathf.Clamp01(500f * Mathf.Min(x-(1-y)*.043f, 1f-x-y*.043f)));
             Draw(r, c, tab);
-        }
-        public static void Scrim(float w, float h)
-        {
-            if (curtain == null)
-                curtain = Texture(512, 128, (x,y) => 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.48f,.98f,x+.16f*y)));
-            if (fade == null)
-                fade = Texture(4, 160, (x,y) => Mathf.Pow(y, 3f));
-            Draw(new Rect(0,0,w*.75f,h), new Color(.021f,.026f,.065f,.99f), curtain);
-            Draw(new Rect(0,h*.58f,w,h*.42f), new Color(.014f,.019f,.057f,.87f), fade);
         }
         public static void Crest(Rect rect, int team, Color c)
         {

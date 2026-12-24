@@ -18,8 +18,13 @@ namespace Game.Presentation.Input
     {
         private int _lastPadCount = -1;
 
+        /// <summary>
+        /// "فيرسس" محلي بيد وحدة (D-079): الكيبورد للاعب الأول واليد للثاني. بدونه الكيبورد وأول يد للاعب الأول.
+        /// </summary>
+        public static bool SplitKeyboard;
+
         /// <summary>فيه لاعب ثاني (يد ثانية موصولة)؟ لو لا، اليد 1 للكمبيوتر.</summary>
-        public bool SecondPlayerPresent => Gamepad.all.Count > 1;
+        public bool SecondPlayerPresent => Gamepad.all.Count > 1 || (SplitKeyboard && Gamepad.all.Count > 0);
 
         public FrameInput Read()
         {
@@ -28,9 +33,11 @@ namespace Game.Presentation.Input
             ReportDeviceChanges(pads.Count);
 
             PlayerInput p0 = ReadKeyboard(Keyboard.current);
-            if (pads.Count > 0) p0 = Combine(p0, ReadGamepad(pads[0]));
+            bool split = SplitKeyboard && pads.Count == 1;
+            if (pads.Count > 0 && !split) p0 = Combine(p0, ReadGamepad(pads[0]));
             frame[0] = p0;
             if (pads.Count > 1) frame[1] = ReadGamepad(pads[1]);
+            else if (split) frame[1] = ReadGamepad(pads[0]);
             return frame;
         }
 

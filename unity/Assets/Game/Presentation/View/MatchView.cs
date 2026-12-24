@@ -31,7 +31,7 @@ namespace Game.Presentation.View
 
         private readonly Transform _root;
         private readonly MatchConfig _config;
-        private readonly TeamKit[] _kits = TeamKit.Default;
+        private readonly TeamKit[] _kits;
         private readonly PlayerAvatar[] _avatars;
         private readonly Transform[] _fallbacks;
         private readonly Transform[] _shadows;
@@ -56,9 +56,10 @@ namespace Game.Presentation.View
         public TeamKit[] Kits => _kits;
         public Transform Root => _root;
 
-        public MatchView(MatchConfig config, MatchState initial, ArenaTheme theme)
+        public MatchView(MatchConfig config, MatchState initial, ArenaTheme theme, TeamKit[] kits = null)
         {
             _config = config;
+            _kits = kits ?? TeamKit.Default;   // أطقم مختارة من قائمة الشخصيات (D-079)
             _lineup = initial.Clone();
             _root = new GameObject("MatchView").transform;
             theme.ApplyLighting();
@@ -81,7 +82,8 @@ namespace Game.Presentation.View
             {
                 var p = initial.Players[i];
                 var kit = _kits[p.Team % _kits.Length];
-                int slot = p.IsGoalkeeper ? kit.Looks.Length - 1 : slotInTeam[p.Team % 2]++;
+                // الخانة 0 = الحارس، والخانات 1..3 = لاعبين الميدان بنفس ترتيب المحاكاة (الأول = القائد، D-079)
+                int slot = p.IsGoalkeeper ? 0 : 1 + slotInTeam[p.Team % 2]++;
                 _avatars[i] = new PlayerAvatar(_root, $"Player{i}", kit, slot, p.IsGoalkeeper, PlayerHeight);
                 if (!_avatars[i].IsValid)
                 {

@@ -21,6 +21,35 @@ namespace Game.Presentation.Match
     {
         public enum Mode : byte { Menu = 0, Match = 1, Online = 2 }
 
+        /// <summary>نوع المباراة اللي اختارها اللاعب من القائمة (D-079).</summary>
+        public enum PlayMode : byte { Quick = 0, Versus = 1, Online = 2 }
+        public static PlayMode Play = PlayMode.Quick;
+
+        /// <summary>
+        /// تشكيلة كل فريق في المباراة الجاية: [0] = فريق اليد 0 (اللاعب الأول)، [1] = فريق اليد 1 (الثاني أو الكمبيوتر).
+        /// تتعبى من قائمة الاختيار، وMatchRunner يبني منها الأطقم (عرض فقط، D-079).
+        /// </summary>
+        public static readonly SquadPick[] Squads = InitialSquads();
+
+        private static SquadPick[] InitialSquads()
+        {
+            var p1 = SquadPick.LoadSaved();
+            return new[] { p1, SquadPick.Default(SquadPick.Other(p1.Element)) };
+        }
+
+        /// <summary>أطقم المباراة من التشكيلتين.</summary>
+        public static View.Art.TeamKit[] MatchKits => MatchSquads.Build(Squads[0], Squads[1]);
+
+        /// <summary>اتصال اللوبي اللي ينتقل للمباراة الأونلاين بعد ما الاثنين يجهزون (يعيش بين تحميل المشهدين).</summary>
+        public static Net.OnlineMatch PendingOnline;
+
+        /// <summary>الأونلاين من اللوبي: الغرفة، عشان "العب مرة ثانية" يرجع لنفس اللوبي.</summary>
+        public static string LobbyRoom;
+
+        /// <summary>الشاشة اللي تفتح فيها القائمة بعد الرجوع (null = العنوان أول مرة، وبعدها الرئيسية).</summary>
+        public static string FrontEndStart;
+        public static bool TitleSeen;
+
         private const string DifficultyKey = "settings.difficulty";
         private const string ArenaKey = "settings.arena";
         private const string CameraKey = "camera.mode.v2";

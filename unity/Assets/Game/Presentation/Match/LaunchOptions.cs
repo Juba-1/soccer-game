@@ -24,6 +24,15 @@ namespace Game.Presentation.Match
         /// <summary>يدخل المباراة مباشرة بدون القائمة.</summary>
         public static bool Play => Get("play") == "1";
 
+        /// <summary>
+        /// ?screen=title|main|difficulty|online|code|side|select|vs: يفتح شاشة من القائمة مباشرة (لقطات CI، D-079).
+        /// ومع ?play=1: pause|fulltime تفتح قائمة الإيقاف أو نهاية المباراة.
+        /// </summary>
+        public static string Screen => Get("screen");
+
+        /// <summary>أي خيار من الرابط (نص صغير)، أو null.</summary>
+        public static string Value(string key) => Get(key);
+
         /// <summary>يجبر أزرار اللمس تطلع (للتجربة على الكمبيوتر).</summary>
         public static bool ForceTouch => Get("touch") == "1";
 

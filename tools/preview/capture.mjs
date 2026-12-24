@@ -71,10 +71,29 @@ await wide.close();
 const before = await open('demo=1&arena=classic&cam=competitive');
 await shoot(before, 'before_classic_competitive.png');
 await before.close();
-// القائمة الرئيسية (بدون أي خيار في الرابط = تفتح القائمة فوق مباراة عرض)
-const menu = await open('');
-await shoot(menu, 'menu_main.png');
-await menu.close();
+// القوائم (D-079): نمشي الطريق كامل بالكيبورد مثل لاعب: العنوان ← الرئيسية ← الصعوبة ← الجهة ← التشكيلة ← المواجهة ← المباراة ← الإيقاف.
+// الضغطة طويلة شوي (المتصفح هنا بطيء، والضغطة القصيرة ممكن تبدأ وتخلص في نفس الإطار فما تنحسب)
+const key = async (page, k, wait = 1500) => { await page.keyboard.press(k, { delay: 350 }); await sleep(wait); };
+try {
+  const flow = await open('');
+  await shoot(flow, 'menu_title.png');
+  await key(flow, 'Enter'); await shoot(flow, 'menu_main.png');
+  await key(flow, 'Enter'); await shoot(flow, 'menu_difficulty.png');
+  await key(flow, 'Enter'); await shoot(flow, 'menu_side.png');
+  await key(flow, 'Enter', 2500); await shoot(flow, 'menu_squad.png');
+  await key(flow, 'ArrowRight', 600); await key(flow, 'Enter', 2200); await shoot(flow, 'menu_squad_captain.png');
+  await key(flow, 'Enter', 1200); await shoot(flow, 'menu_squad_ready.png');
+  await key(flow, 'Enter', 1800); await shoot(flow, 'menu_vs.png');
+  await sleep(14000); await shoot(flow, 'match_squads_kickoff.png');
+  await sleep(6000); await shoot(flow, 'match_squads_play.png');
+  await key(flow, 'Escape'); await shoot(flow, 'menu_pause.png');
+  await flow.close();
+} catch (e) { fs.appendFileSync(path.join(outDir, 'console.txt'), `[menus] flow error: ${e.message}\n`); }
+// شاشات بعينها من الرابط (?screen=)
+for (const [q, name] of [['screen=online', 'menu_online.png'], ['screen=code', 'menu_code.png'], ['play=1&arena=fire&screen=fulltime', 'menu_fulltime.png'], ['screen=select&mode=versus', 'menu_select_link.png']]) {
+  try { const pg = await open(q); await sleep(1500); await shoot(pg, name); await pg.close(); }
+  catch (e) { fs.appendFileSync(path.join(outDir, 'console.txt'), `[menus] ${q} error: ${e.message}\n`); }
+}
 // مباراة حقيقية بأزرار اللمس (على الكمبيوتر نجبرها تطلع)
 // مفاتيح المؤثرات على نفس الإطار (D-078): F8 يجمد اللقطة ويطفي كلها، صورة، F8 يرجعها، صورة
 try {
@@ -104,6 +123,16 @@ await touch.close();
   await sleep(30000);
   await page.screenshot({ path: path.join(outDir, 'mobile_landscape.png') });
   console.log('shot mobile');
+  // القوائم على الجوال بالعرض (أزرار اللمس، النتوء، حجم النص)
+  for (const [q, name] of [['screen=main', 'mobile_menu_main.png'], ['screen=select', 'mobile_menu_squad.png'], ['screen=side', 'mobile_menu_side.png'], ['screen=vs', 'mobile_menu_vs.png'], ['screen=code', 'mobile_menu_code.png']]) {
+    try {
+      await page.goto(`${base}?${q}`, { waitUntil: 'load', timeout: 180000 });
+      await page.waitForSelector('canvas', { timeout: 180000 });
+      await sleep(26000);
+      await page.screenshot({ path: path.join(outDir, name) });
+      console.log('shot', name);
+    } catch (e) { fs.appendFileSync(path.join(outDir, 'console.txt'), `[mobile] ${q} error: ${e.message}\n`); }
+  }
   await page.close();
 }
 // أونلاين: صفحتين تدخلان نفس الغرفة عبر خادم الترحيل، والكمبيوتر يلعب في الاثنين (?bot=1).
