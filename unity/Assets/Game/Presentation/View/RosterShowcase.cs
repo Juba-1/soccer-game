@@ -11,7 +11,7 @@ namespace Game.Presentation.View
     public sealed class RosterShowcase
     {
         private const float Height = 2.2f;     // نفس طول اللاعب في MatchView
-        private const float Spacing = 2.05f;
+        private const float Spacing = 1.55f;
         private readonly Transform _root;
         private readonly Camera _camera;
         private readonly PlayerAvatar[] _avatars;
@@ -44,14 +44,14 @@ namespace Game.Presentation.View
                 float yaw = back ? 0f : 180f - (i - 2.5f) * 4f + (_pose == "kick" ? 70f : 0f);
                 string clip = mv.Idle;
                 float time = 0.35f;
-                if (_pose == "kick") { clip = mv.Kick; time = mv.KickContact; }
+                if (_pose == "kick") { clip = "Kick_Right"; time = 0.5f; }   // ركلة Quaternius (مقطع الموشن كابتشر يبان كامل بس وهو يتحرك)
                 else if (_pose == "run") { clip = mv.Run; time = mv.RunCycle * 0.3f; }
                 a.Pose(clip, time, new Vector3(x, 0f, 0f), Quaternion.Euler(0f, yaw, 0f));
             }
             // الكاميرا قدامهم، على مستوى الصدر تقريباً، تشوف الست كلهم
-            _camera.transform.position = new Vector3(0f, 2.3f, -12.5f);
-            _camera.transform.rotation = Quaternion.LookRotation(new Vector3(0f, 1.15f, 0f) - _camera.transform.position);
-            _camera.fieldOfView = 42f;
+            _camera.transform.position = new Vector3(0f, 1.7f, -7.6f);
+            _camera.transform.rotation = Quaternion.LookRotation(new Vector3(0f, 1.2f, 0f) - _camera.transform.position);
+            _camera.fieldOfView = 38f;
             if (++_frames == 30) Debug.Log("SHOWCASE_READY " + _pose);
         }
     }
