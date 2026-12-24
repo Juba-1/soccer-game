@@ -33,10 +33,18 @@ namespace Game.Presentation.View.Fx
 
         private Crystal[] _pool;
         private int _count;
-        private readonly List<Vector3>[] _tplPos = new List<Vector3>[Variants];
-        private readonly List<Vector3>[] _tplNormal = new List<Vector3>[Variants];
-        private readonly List<Vector2>[] _tplUv = new List<Vector2>[Variants];
-        private readonly List<Vector3>[] _tplBary = new List<Vector3>[Variants];
+        // أشكال البلورات: تتبنى مرة وحدة لكل اللعبة (بذرة ثابتة)
+        private static List<Vector3>[] _tplPos, _tplNormal, _tplBary;
+        private static List<Vector2>[] _tplUv;
+
+        private static void EnsureTemplates()
+        {
+            if (_tplPos != null) return;
+            _tplPos = new List<Vector3>[Variants]; _tplNormal = new List<Vector3>[Variants];
+            _tplBary = new List<Vector3>[Variants]; _tplUv = new List<Vector2>[Variants];
+            var rng = new System.Random(80);
+            for (int v = 0; v < Variants; v++) BuildTemplate(v, rng);
+        }
 
         private readonly List<Vector3> _pos = new List<Vector3>(4096);
         private readonly List<Vector3> _normals = new List<Vector3>(4096);
@@ -63,8 +71,7 @@ namespace Game.Presentation.View.Fx
             field._renderer.shadowCastingMode = ShadowCastingMode.Off;
             field._renderer.receiveShadows = false;
             field._renderer.enabled = false;
-            var rng = new System.Random(80);   // أشكال ثابتة كل تشغيل (عرض فقط)
-            for (int v = 0; v < Variants; v++) field.BuildTemplate(v, rng);
+            EnsureTemplates();
             return field;
         }
 
@@ -179,10 +186,46 @@ namespace Game.Presentation.View.Fx
         // ---------- الأشكال ----------
 
         /// <summary>
+        /// مجسم ثابت من بلورات (زينة ملعب الثلج): نفس الأشكال، بس تتبنى مرة وحدة.
+        /// كل عنصر: موقع القاعدة، الدوران، والحجم (x,z عرض، y طول).
+        /// </summary>
+        public static Mesh BuildStatic(System.Collections.Generic.IList<(Vector3 pos, Quaternion rot, Vector3 scale)> items, int seed)
+        {
+            EnsureTemplates();
+            var rng = new System.Random(seed);
+            var pos = new List<Vector3>(); var nor = new List<Vector3>(); var uv = new List<Vector2>(); var bary = new List<Vector3>();
+            var col = new List<Color32>(); var idx = new List<int>();
+            for (int i = 0; i < items.Count; i++)
+            {
+                var it = items[i];
+                int variant = rng.Next(Variants);
+                var tp = _tplPos[variant];
+                for (int k = 0; k < tp.Count; k++)
+                {
+                    idx.Add(pos.Count);
+                    pos.Add(it.pos + it.rot * Vector3.Scale(tp[k], it.scale));
+                    nor.Add(it.rot * _tplNormal[variant][k]);
+                    uv.Add(_tplUv[variant][k]);
+                    bary.Add(_tplBary[variant][k]);
+                    col.Add(new Color32(0, 0, 0, 255));
+                }
+            }
+            var mesh = new Mesh { name = "Ice spires" };
+            if (pos.Count > 65000) mesh.indexFormat = IndexFormat.UInt32;
+            mesh.SetVertices(pos);
+            mesh.SetNormals(nor);
+            mesh.SetUVs(0, uv);
+            mesh.SetUVs(1, bary);
+            mesh.SetColors(col);
+            mesh.SetTriangles(idx, 0, true);
+            return mesh;
+        }
+
+        /// <summary>
         /// منشور مدبب: قاعدة (أضلاع 5-6) ← وسط أعرض شوي ومزاح ← رأس حاد. كل وجه له رؤوسه ونورمال مسطح.
         /// الارتفاع 1 والعرض ~1 (يتكبر بـScale). شكل حاد مثل البلورة في رسومات علي.
         /// </summary>
-        private void BuildTemplate(int variant, System.Random rng)
+        private static void BuildTemplate(int variant, System.Random rng)
         {
             float R() => (float)rng.NextDouble();
             int sides = variant % 2 == 0 ? 5 : 6;

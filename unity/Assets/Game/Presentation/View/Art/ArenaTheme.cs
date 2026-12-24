@@ -7,6 +7,7 @@ namespace Game.Presentation.View.Art
     {
         Classic = 0,
         Fire = 1,
+        Ice = 2,   // ملعب الجليديين (D-080)
     }
 
     /// <summary>
@@ -83,7 +84,33 @@ namespace Game.Presentation.View.Art
             SplitHighlights = new Color(1f, 0.86f, 0.70f), SplitStrength = 0.22f, HeatHaze = 0.0026f,
         };
 
-        public static ArenaTheme For(ArenaKind kind) => kind == ArenaKind.Fire ? Fire : Classic;
+        /// <summary>
+        /// ملعب الثلج (ملعب الجليديين، D-080): ضوء أبيض بارد، ارتداد أزرق من الأرض، حافة سماوية على الشخصيات،
+        /// أرض حجر أردوازي غامق بشقوق تتوهج أزرق جليدي (نفس شيدر النار بـ_Frozen)، ثلج يتطاير، وسماء كحلية بجبال تلمع.
+        /// الأرض غامقة ومطفية عشان الفريق الأزرق الفاتح يبان عليها (القراءة أولاً).
+        /// </summary>
+        public static readonly ArenaTheme Ice = new ArenaTheme
+        {
+            Kind = ArenaKind.Ice, Name = "Glacier",
+            LightDirection = new Vector3(-0.35f, 1f, -0.5f), LightColor = new Color(1.0f, 1.01f, 1.06f),
+            AmbientSky = new Color(0.55f, 0.65f, 0.84f), AmbientGround = new Color(0.3f, 0.38f, 0.5f),
+            RimColor = new Color(0.62f, 0.88f, 1f), RimStrength = 0.72f,
+            FogColor = new Color(0.09f, 0.14f, 0.24f), FogStrength = 0.6f,
+            UnderGlow = new Color(0.3f, 0.7f, 1f), UnderGlowStrength = 0.2f,
+            SkyTop = new Color(0.025f, 0.05f, 0.13f), SkyHorizon = new Color(0.1f, 0.24f, 0.38f),
+            SkyGlow = new Color(0.32f, 0.72f, 1f), SkySmoke = 0.55f,
+            Background = new Color(0.035f, 0.065f, 0.12f),
+            BloomThreshold = 1.1f, BloomStrength = 0.36f,
+            Saturation = 1.1f, Contrast = 1.07f, Exposure = 1.03f,
+            ShadowTint = new Color(0.6f, 0.7f, 1f), ShadowTintStrength = 0.16f, Vignette = 0.3f,
+            SplitHighlights = new Color(0.92f, 0.97f, 1.02f), SplitStrength = 0.12f, HeatHaze = 0f,
+        };
+
+        public static ArenaTheme For(ArenaKind kind) => kind == ArenaKind.Fire ? Fire : kind == ArenaKind.Ice ? Ice : Classic;
+
+        /// <summary>ملعب صاحب الأرض حسب عنصره (docs/stadiums.md): النار بركان، الثلج جليد، والباقي الكلاسيكي.</summary>
+        public static ArenaKind HomeArena(TeamKit home) =>
+            home.Element == TeamElement.Fire ? ArenaKind.Fire : home.Element == TeamElement.Ice ? ArenaKind.Ice : ArenaKind.Classic;
 
         /// <summary>يرسل إضاءة الملعب لكل الشيدرات (قيم عامة).</summary>
         public void ApplyLighting()
@@ -105,7 +132,7 @@ namespace Game.Presentation.View.Art
             m.SetColor("_Horizon", SkyHorizon);
             m.SetColor("_GlowColor", SkyGlow);
             m.SetFloat("_Clouds", SkySmoke);
-            m.SetFloat("_Ridge", Kind == ArenaKind.Fire ? 1f : 0f);
+            m.SetFloat("_Ridge", Kind != ArenaKind.Classic ? 1f : 0f);   // جبال بعيدة: بركانية للنار، جليدية للثلج (لونها من SkyGlow)
             return m;
         }
     }

@@ -15,6 +15,7 @@ namespace Game.Presentation.Match
         {
             "classic" => ArenaKind.Classic,
             "fire" => ArenaKind.Fire,
+            "ice" => ArenaKind.Ice,
             _ => (ArenaKind?)null,
         };
 

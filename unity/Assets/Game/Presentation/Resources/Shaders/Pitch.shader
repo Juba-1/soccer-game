@@ -20,6 +20,7 @@ Shader "Game/Pitch"
         _RockB ("Rock B", Color) = (0.11, 0.09, 0.1, 1)
         _SeamGlow ("Lava seams glow", Range(0, 3)) = 1
         _SeamCalm ("Lava in the middle of the pitch (x of the edge)", Range(0, 1)) = 0.55
+        _Frozen ("Ice arena: seams glow ice-blue, frost emblem (D-080)", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -36,6 +37,7 @@ Shader "Game/Pitch"
             #include "ArenaLighting.cginc"
 
             fixed4 _GrassA, _GrassB, _LineColor, _EmberColor, _RockA, _RockB;
+            half _Frozen;
             fixed4 _Home, _Away;
             half _SeamGlow, _SeamCalm;
             float4 _Half, _Box, _Circle;
@@ -148,6 +150,26 @@ Shader "Game/Pitch"
                 d = min(d, seg(p, float2(x0, halfW), float2(x1, halfW)));
                 d = min(d, seg(p, float2(x1, -halfW), float2(x1, halfW)));
                 return d;
+            }
+
+            // ندفة ثلج للشعار (ملعب الثلج): 6 أذرع بفروع، وسداسي في النص. سالب = داخل (نفس اتجاه flame)
+            float snowflake(float2 u)
+            {
+                float r = length(u);
+                float a = atan2(u.y, u.x);
+                float s = 1.0472;
+                float la = abs(frac(a / s + 0.5) - 0.5) * s;
+                float2 q = float2(cos(la), sin(la)) * r;
+                float arm = max(abs(q.y) - 0.075, q.x - 0.98);
+                float2 v = q - float2(0.5, 0);
+                float2 d = float2(0.5, 0.866);
+                float t = clamp(dot(v, d), 0, 0.34);
+                float twig = length(v - d * t) - 0.06;
+                float2 v2 = q - float2(0.78, 0);
+                float t2 = clamp(dot(v2, d), 0, 0.18);
+                float twig2 = length(v2 - d * t2) - 0.05;
+                float hex = r - 0.24;
+                return min(min(arm, hex), min(twig, twig2));
             }
 
             fixed4 frag (v2f i) : SV_Target
@@ -277,7 +299,7 @@ Shader "Game/Pitch"
                     rock *= 1 - gap * 0.8 * lerp(1.0, 0.45, useS);
                     // ضوء الحمم على الحجر: الشطفة اللي تطالع الشق تنور برتقالي، وهالة خفيفة حوله
                     float halo = 1 - smoothstep(0, 0.28, e);
-                    rock += float3(1.0, 0.38, 0.10) * ((1 - h) * (1 - gap) * heat * 0.15 + halo * halo * heat * 0.10);
+                    rock += lerp(float3(1.0, 0.38, 0.10), float3(0.25, 0.68, 1.0), _Frozen) * ((1 - h) * (1 - gap) * heat * 0.15 + halo * halo * heat * 0.10);
                     grass = rock;
 
                     // شعار النار في دائرة النص (لون حمم، يلمع شوي). يتحسب قرب الوسط بس.
@@ -285,7 +307,7 @@ Shader "Game/Pitch"
                     {
                     float uScale = max(_Circle.x * 0.72, 0.01);
                     float2 u = p / uScale;
-                    float fl = flame(u);
+                    float fl = _Frozen > 0.5 ? snowflake(u) : flame(u);   // ملعب الثلج: ندفة بدل الشعلة
                     float fa = aa / uScale + 1e-4;   // عرض البكسل بوحدات الشعار (بدون fwidth داخل الفرع)
                     float mark = 1 - smoothstep(-fa, fa, fl);
                     // Inlaid bronze medallion. Stepped concentric cuts keep the centre
@@ -299,17 +321,20 @@ Shader "Game/Pitch"
                     float tickDist = min(min(octant.x, octant.y), abs(octant.x - octant.y) * 0.7071);
                     float tab = 1 - smoothstep(0.06, 0.085 + aa, max(tickDist * 0.4, abs(ring)));
                     grass = lerp(grass, float3(0.115, 0.098, 0.145), 0.47 * inset);
-                    grass = lerp(grass, float3(0.74, 0.46, 0.225), 0.7 * max(bevel, tab));
+                    grass = lerp(grass, lerp(float3(0.74, 0.46, 0.225), float3(0.62, 0.76, 0.9), _Frozen), 0.7 * max(bevel, tab));
                     grass *= 1.0 - 0.56 * darkEdge;
                     float3 bronze = lerp(float3(0.54, 0.185, 0.105), float3(0.94, 0.61, 0.235), saturate(0.42 + u.y * 0.65 - u.x * 0.29));
+                    bronze = lerp(bronze, lerp(float3(0.3, 0.45, 0.62), float3(0.85, 0.94, 1.0), saturate(0.42 + u.y * 0.65 - u.x * 0.29)), _Frozen);   // فضة ثلجية
                     grass = lerp(grass, bronze, mark * 0.88);
-                    lava = lava * (1 - inset * 0.66) * (1 - mark) + float3(0.12, 0.049, 0.01) * mark * pulse;
+                    lava = lava * (1 - inset * 0.66) * (1 - mark) + lerp(float3(0.12, 0.049, 0.01), float3(0.02, 0.07, 0.14), _Frozen) * mark * pulse;
                     }
                 }
                 // A dark inlay separates the paint from any crack running beneath it.
                 float groove = 1 - smoothstep(lw + 0.025 - aa, lw + 0.055 + aa, d);
                 // ظل التلامس: الحجر يغمق تحت القدم، والحمم تخف (اللاعب واقف عليها)
                 float occ = ContactShade(p);
+                // ملعب الثلج (D-080): نفس الشقوق، بس تتوهج أزرق جليدي (القلب الحار يصير أبيض مزرق)
+                lava = lerp(lava, dot(lava, float3(0.4, 0.42, 0.18)) * float3(0.3, 0.78, 1.5), _Frozen);
                 float3 c = (grass * occ + lava * lerp(1.0, occ, 0.6)) * (1 - 0.45 * groove * _Rock);
 
                 // ظل خفيف قرب الجدران (عمق)
