@@ -1,0 +1,99 @@
+{
+ "characters": {
+  "kindle": {
+   "parts": {
+    "Head_Kindle": 1684,
+    "Acc_kindle_Dreads": 1108,
+    "Acc_kindle_Shirt": 3134,
+    "Acc_kindle_Shorts": 1230,
+    "Acc_kindle_Cuffs": 192,
+    "Acc_kindle_Rope": 392,
+    "Acc_kindle_Wraps": 120,
+    "Acc_kindle_HandWraps": 216,
+    "Acc_kindle_Boots": 552
+   },
+   "visible_tris": 8628
+  },
+  "flint": {
+   "parts": {
+    "Head_Flint": 1684,
+    "Acc_flint_Spikes": 324,
+    "Acc_flint_Headband": 212,
+    "Acc_flint_Shirt": 3066,
+    "Acc_flint_Wristbands": 304,
+    "Acc_flint_ShinGuards": 304,
+    "Acc_flint_Boots": 552
+   },
+   "visible_tris": 7276
+  },
+  "magmo": {
+   "parts": {
+    "Head_Magmo": 1888,
+    "Acc_magmo_Shirt": 3708,
+    "Acc_magmo_Shorts": 1190,
+    "Acc_magmo_Belt": 468,
+    "Acc_magmo_Cape": 220,
+    "Acc_magmo_Collar": 184,
+    "Acc_magmo_Cuffs": 632,
+    "Acc_magmo_KneePads": 216,
+    "Acc_magmo_BootShaft": 344,
+    "Acc_magmo_Laces": 192,
+    "Acc_magmo_Boots": 552
+   },
+   "visible_tris": 9594
+  },
+  "sleet": {
+   "parts": {
+    "Head_Sleet": 2456,
+    "Acc_sleet_Pigtails": 288,
+    "Acc_sleet_Goggles": 452,
+    "Acc_sleet_Shirt": 2946,
+    "Acc_sleet_Trims": 568,
+    "Acc_sleet_Shorts": 830,
+    "Acc_sleet_KneePads": 216,
+    "Acc_sleet_BootShaft": 344,
+    "Acc_sleet_Boots": 552
+   },
+   "visible_tris": 8652
+  },
+  "tundra": {
+   "parts": {
+    "Head_Tundra": 2580,
+    "Acc_tundra_Moustache": 68,
+    "Acc_tundra_Ushanka": 710,
+    "Acc_tundra_Shirt": 1284,
+    "Acc_tundra_Gloves": 784,
+    "Acc_tundra_Shorts": 830,
+    "Acc_tundra_KneePads": 216,
+    "Acc_tundra_ShinGuards": 304,
+    "Acc_tundra_Boots": 552
+   },
+   "visible_tris": 7328
+  },
+  "rime": {
+   "parts": {
+    "Head_Rime": 1684,
+    "Acc_rime_Beanie": 394,
+    "Acc_rime_Scarf": 392,
+    "Acc_rime_Shirt": 1100,
+    "Acc_rime_Gloves": 784,
+    "Acc_rime_Shorts": 830,
+    "Acc_rime_ShinGuards": 304,
+    "Acc_rime_Boots": 552
+   },
+   "visible_tris": 6040
+  }
+ },
+ "stock": {
+  "Boots": 552,
+  "Head_Beach": 2288,
+  "Head_Beard": 3620,
+  "Head_Casual": 1684,
+  "Head_Hoodie": 1888,
+  "Head_Mohawk": 1244,
+  "Head_Neat": 2456,
+  "KeeperShirt": 3048,
+  "Shirt": 2806,
+  "Shorts": 830
+ }
+}
