@@ -5,7 +5,7 @@ namespace Game.Presentation.Hud
     // A small set of original, resolution-independent team marks and sports broadcast shapes.
     internal static class BroadcastArt
     {
-        private static Texture2D falcon, volcano, tab;
+        private static Texture2D falcon, volcano, crystal, tab;
         internal static readonly Color Ink = new Color(.026f,.038f,.078f,.97f);
         internal static readonly Color Ice = new Color(.33f,.86f,1f);
         internal static readonly Color Flare = new Color(1f,.39f,.19f);
@@ -39,6 +39,22 @@ namespace Game.Presentation.Hud
                     new float[]{52,83, 59,69, 68,83});
             }
             Draw(rect, c, team == 0 ? falcon : volcano);
+        }
+        /// <summary>شعار الفريق حسب عنصره: الريح صقر، النار بركان، الثلج بلورة.</summary>
+        public static void Crest(Rect rect, Game.Presentation.View.Art.TeamElement element, Color c)
+        {
+            if (element == Game.Presentation.View.Art.TeamElement.Ice)
+            {
+                if (crystal == null)
+                    // بلورة ثلج: رأس طويل بالنص وبلورتين جانبيات أقصر وقطعة صغيرة تحت
+                    crystal = Emblem(
+                        new float[]{50,4, 64,30, 60,78, 50,92, 40,78, 36,30},
+                        new float[]{22,26, 33,40, 32,72, 24,82, 14,66, 12,40},
+                        new float[]{78,26, 88,40, 86,66, 76,82, 68,72, 67,40});
+                Draw(rect, c, crystal);
+                return;
+            }
+            Crest(rect, element == Game.Presentation.View.Art.TeamElement.Wind ? 0 : 1, c);
         }
         private static Texture2D Emblem(params float[][] outlines)
         {

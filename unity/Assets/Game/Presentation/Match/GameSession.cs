@@ -82,7 +82,7 @@ namespace Game.Presentation.Match
         // القيم محفوظة في الذاكرة (القراءة كل إطار ما تكلف شي)، والتغيير ينكتب في PlayerPrefs على طول.
         // خيار الرابط (?arena= ?cam=) يحدد البداية بس، وبعدها اللاعب يقدر يغيرها من القائمة.
         private static CpuLevel _difficulty = (CpuLevel)Mathf.Clamp(PlayerPrefs.GetInt(DifficultyKey, (int)CpuLevel.Normal), 0, 2);
-        private static ArenaKind _arena = LaunchOptions.ArenaOverride ?? (ArenaKind)Mathf.Clamp(PlayerPrefs.GetInt(ArenaKey, (int)ArenaKind.Fire), 0, 1);
+        private static ArenaKind _arena = LaunchOptions.ArenaOverride ?? (ArenaKind)Mathf.Clamp(PlayerPrefs.GetInt(ArenaKey, (int)ArenaKind.Fire), 0, 2);
         private static CameraMode _camera = CameraProfile.Sanitize(LaunchOptions.CameraOverride ?? PlayerPrefs.GetInt(CameraKey, (int)CameraMode.Arena));
         private static bool _shake = PlayerPrefs.GetFloat(ShakeKey, 1f) > 0.5f;
         private static bool _sound = PlayerPrefs.GetInt(SoundKey, 1) != 0;

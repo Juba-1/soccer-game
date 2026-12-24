@@ -323,10 +323,12 @@ namespace Game.Presentation.Hud
             EnterSide();
         }
 
+        private static string ArenaLabel(ArenaKind a) => a == ArenaKind.Fire ? "VOLCANO" : a == ArenaKind.Ice ? "GLACIER" : "CLASSIC";
+
         private void ChangeOption(int which, int d)
         {
             MenuSfx.Play(MenuSfx.Cue.Move);
-            if (which == 3) GameSession.Arena = (ArenaKind)(((int)GameSession.Arena + d % 2 + 2) % 2);
+            if (which == 3) GameSession.Arena = (ArenaKind)(((int)GameSession.Arena + d % 3 + 3) % 3);
             else
             {
                 int i = System.Array.IndexOf(GameSession.HalfOptions, GameSession.HalfSeconds);
@@ -805,9 +807,12 @@ namespace Game.Presentation.Hud
             MenuArt.Draw(new Rect(0f, h * 0.62f, w, h * 0.38f), MenuArt.VFade, MenuArt.A(MenuArt.Ink, 0.75f));
 
             float s = Mathf.Min(1.15f, w / 1700f) * (DeviceTier.Low ? 1.05f : 1f);
+            // سطري العنوان على لوحة داكنة عشان ما يضيعون فوق وجوه الشخصيات
+            MenuArt.Plate(new Rect(w * 0.5f - 170f, h * 0.17f + 4f, 340f, 42f), MenuArt.A(MenuArt.Ink, 0.72f), 4f);
             _ui.Text(new Rect(0f, h * 0.17f, w, 50f), "ARCADE  SOCCER", F(30), MenuArt.Bone, TextAnchor.MiddleCenter, 2f);
             Wordmark(w * 0.5f, h * 0.36f, s, Since);
-            _ui.Text(new Rect(0f, h * 0.36f + 130f * s, w, 44f), "3 v 3   ELEMENT TEAMS   ONLINE TRIAL", F(24), MenuArt.Mute, TextAnchor.MiddleCenter, 0f);
+            MenuArt.Plate(new Rect(w * 0.5f - 300f, h * 0.36f + 130f * s + 2f, 600f, 40f), MenuArt.A(MenuArt.Ink, 0.72f), 4f);
+            _ui.Text(new Rect(0f, h * 0.36f + 130f * s, w, 44f), "3 v 3   ELEMENT TEAMS   ONLINE TRIAL", F(24), MenuArt.Bone, TextAnchor.MiddleCenter, 0f);
 
             float pulse = 0.55f + 0.45f * Mathf.Sin(t * 3.2f);
             string prompt = Touch ? "TAP TO START" : "PRESS ANY BUTTON";
@@ -934,7 +939,7 @@ namespace Game.Presentation.Hud
             float ow = Mathf.Min(560f, (w - Left * 2f - gap) / 2f);
             float oy = top + chh + 40f;
             string[] labels = { "ARENA", "HALF LENGTH" };
-            string[] values = { GameSession.Arena == ArenaKind.Fire ? "VOLCANO" : "CLASSIC", $"{GameSession.HalfSeconds / 60} MIN" };
+            string[] values = { ArenaLabel(GameSession.Arena), $"{GameSession.HalfSeconds / 60} MIN" };
             float ox0 = (w - (ow * 2f + gap)) * 0.5f;
             for (int i = 0; i < 2; i++)
             {
@@ -1059,7 +1064,8 @@ namespace Game.Presentation.Hud
             int picked = _order[p].Count;
             string status = _ready[p] ? "READY" : picked == 0 ? "PICK A CAPTAIN" : picked < 3 ? "PICK 2ND" : human ? "READY?" : "...";
             if (!human && !_ready[p]) status = Online ? (picked == 0 ? "CHOOSING..." : "PICKING...") : "CHOOSING...";
-            _ui.Text(new Rect(tag.xMax + 14f, head.y, area.xMax - tag.xMax - 14f, head.height), status, F(24), _ready[p] ? MenuArt.Light(e) : MenuArt.Bone, TextAnchor.MiddleRight, 2f);
+            // الحالة سطر تحت الرأس (كانت تتداخل مع لوحة اللاعب في الشاشات الضيقة)
+            _ui.Text(new Rect(area.x, head.yMax + 1f, area.width, 24f), status, F(20), _ready[p] ? MenuArt.Light(e) : MenuArt.Bone, TextAnchor.MiddleRight, 2f);
 
             // البطاقات
             float cardGap = Mathf.Max(14f, area.width * 0.025f);
@@ -1213,7 +1219,7 @@ namespace Game.Presentation.Hud
             MenuArt.Fill(new Rect(bar.x - 4f, bar.y - 4f, bar.width + 8f, bar.height + 8f), MenuArt.Ink);
             MenuArt.Fill(new Rect(bar.x, bar.y, bar.width * prog * 0.5f, bar.height), MenuArt.Molten);
             MenuArt.Fill(new Rect(bar.x + bar.width * (1f - prog * 0.5f), bar.y, bar.width * prog * 0.5f, bar.height), MenuArt.Glacier);
-            string arena = (Online ? ArenaKind.Fire : GameSession.Arena) == ArenaKind.Fire ? "VOLCANO ARENA" : "CLASSIC ARENA";
+            string arena = ArenaLabel(Online ? ArenaKind.Fire : GameSession.Arena) + " ARENA";
             _ui.Text(new Rect(0f, bar.y - 50f, w, 40f), "LOADING  " + arena, F(22), MenuArt.Bone, TextAnchor.MiddleCenter, 2f);
         }
 
