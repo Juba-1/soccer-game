@@ -106,6 +106,58 @@ try {
   await shoot(fx, 'fx_same_on.png');
   await fx.close();
 } catch (e) { console.log('fx same-moment shots failed', e.message); }
+// مؤثرات العناصر (D-080): ضربة خارقة مبرمجة (?fxdemo=) تتجمد في لحظة محددة بعد الركلة، بوقت ثابت 1/60 لكل إطار،
+// فالصورة نفسها كل مرة مهما كان المتصفح بطيء. ننتظر FXDEMO_READY من الكونسول ثم نصور.
+{
+  const phoneProfile = { viewport: { width: 844, height: 390, deviceScaleFactor: 2, isMobile: true, hasTouch: true, isLandscape: true },
+    userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36' };
+  const fxShots = [
+    ['fx_iceshot', 'iceshot', false], ['fx_iceshot_late', 'iceshot@0.72', false],
+    ['fx_fireshot', 'fireshot', false], ['fx_fireshot_late', 'fireshot@0.72', false],
+    ['fx_iceshot_phone', 'iceshot', true], ['fx_fireshot_phone', 'fireshot', true],
+    ['fx_iceshot_icearena', 'iceshot', false, 'ice'],
+  ];
+  for (const [name, demo, phone, arena = 'fire'] of fxShots) {
+    try {
+      const page = await browser.newPage();
+      if (phone) await page.emulate(phoneProfile); else await page.setViewport({ width: 1280, height: 720 });
+      let ready;
+      const done = new Promise((r) => (ready = r));
+      page.on('console', (m) => {
+        fs.appendFileSync(path.join(outDir, 'console.txt'), `[${name}] ${m.type()}: ${m.text()}\n`);
+        if (m.text().includes('FXDEMO_READY')) ready(true);
+      });
+      page.on('pageerror', (e) => fs.appendFileSync(path.join(outDir, 'console.txt'), `[${name}] pageerror: ${e.message}\n`));
+      await page.goto(`${base}?demo=1&arena=${arena}&cam=arena&fxdemo=${demo}`, { waitUntil: 'load', timeout: 180000 });
+      await page.waitForSelector('canvas', { timeout: 180000 });
+      const ok = await Promise.race([done, sleep(180000).then(() => false)]);
+      await sleep(1500);
+      if (phone) await page.screenshot({ path: path.join(outDir, `${name}.png`) });
+      else await (await page.$('canvas')).screenshot({ path: path.join(outDir, `${name}.png`) });
+      console.log('shot', name, ok ? 'ready' : 'TIMEOUT (no FXDEMO_READY)');
+      await page.close();
+    } catch (e) { console.log('fx demo shot failed', name, e.message); }
+  }
+}
+// ملعب الثلج (D-080، تجريبي: ?arena=ice)
+try {
+  const ice = await open('demo=1&arena=ice&cam=arena');
+  await shoot(ice, 'ice_arena_0.png');
+  await sleep(4000);
+  await shoot(ice, 'ice_arena_1.png');
+  await ice.close();
+  const iceWide = await open('demo=1&arena=ice&cam=competitive');
+  await shoot(iceWide, 'ice_wide.png');
+  await iceWide.close();
+} catch (e) { console.log('ice arena shots failed', e.message); }
+// الستايل عن قرب (D-080): الكاميرا السينمائية تقرب من حامل الكرة، عشان نشوف تظليل الشخصيات والخط
+try {
+  const close = await open('demo=1&arena=fire&cam=cinematic');
+  await shoot(close, 'style_close_0.png');
+  await sleep(3000);
+  await shoot(close, 'style_close_1.png');
+  await close.close();
+} catch (e) { console.log('style close shots failed', e.message); }
 const touch = await open('play=1&arena=fire&touch=1');
 await shoot(touch, 'touch_controls.png');
 await touch.close();

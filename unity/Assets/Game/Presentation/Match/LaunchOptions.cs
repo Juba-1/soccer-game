@@ -15,6 +15,7 @@ namespace Game.Presentation.Match
         {
             "classic" => ArenaKind.Classic,
             "fire" => ArenaKind.Fire,
+            "ice" => ArenaKind.Ice,
             _ => (ArenaKind?)null,
         };
 
@@ -51,6 +52,9 @@ namespace Game.Presentation.Match
 
         /// <summary>?fxkeys=1: F8 يجمد اللقطة ويشغل/يطفي كل مؤثرات الشكل (للمقارنة).</summary>
         public static bool FxKeys => Get("fxkeys") == "1";
+
+        /// <summary>?fxdemo=iceshot أو fireshot (واختياري @ثواني بعد الركلة، مثل iceshot@0.6): لقطة مؤثرات مبرمجة تتجمد للتصوير (D-080).</summary>
+        public static string FxDemo => Get("fxdemo");
 
         /// <summary>?fxoff=cel,rim,bloom,squash,anticipation,particles (أو all): مؤثرات مطفية لهذا التشغيل (مقارنة وقياس).</summary>
         public static VisualFx FxOff

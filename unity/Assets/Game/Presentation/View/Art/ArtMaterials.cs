@@ -53,7 +53,7 @@ namespace Game.Presentation.View.Art
             var key = (kit, garment, color);
             if (Uniforms.TryGetValue(key, out var material)) return material;
             material = Create(Toon, color);
-            material.SetFloat("_Garment", kit.Element == TeamElement.Wind ? garment : -garment);
+            material.SetFloat("_Garment", kit.Element == TeamElement.Wind ? garment : kit.Element == TeamElement.Ice ? garment + 10 : -garment);   // الثلج: +10 (D-080)
             material.SetColor("_Trim", keeper ? kit.KeeperShorts : kit.Trim);
             Uniforms[key] = material;
             return material;
@@ -77,7 +77,7 @@ namespace Game.Presentation.View.Art
             if (Game.Presentation.Match.DeviceTier.Low)
             {
                 m.EnableKeyword("_LOW");
-                if (shader == Toon) m.SetFloat("_Outline", 1.9f);   // شاشة الجوال أصغر: خط أنحف
+                if (shader == Toon) m.SetFloat("_Outline", 1.65f);   // شاشة الجوال أصغر: خط أنحف
             }
             return m;
         }

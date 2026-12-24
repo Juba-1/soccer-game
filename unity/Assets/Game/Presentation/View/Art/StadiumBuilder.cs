@@ -25,6 +25,7 @@ namespace Game.Presentation.View.Art
         private static readonly Color BoardBody = new Color(0.07f, 0.08f, 0.12f);
         private static readonly Color Concrete = new Color(0.33f, 0.35f, 0.4f);
         private static readonly Color Track = new Color(0.2f, 0.22f, 0.26f);
+        private static readonly Color IceApron = new Color(0.42f, 0.5f, 0.62f);   // ثلج مداس حول ملعب الثلج (D-080)
         private static readonly Color PostColor = new Color(0.97f, 0.97f, 0.97f);
 
         private readonly Transform _root;
@@ -40,6 +41,7 @@ namespace Game.Presentation.View.Art
         {
             _theme = theme;
             bool fire = theme.Kind == ArenaKind.Fire;
+            bool ice = theme.Kind == ArenaKind.Ice;   // D-080: نفس هيكل الكلاسيكي + أرض حجر بشقوق جليد + IceArenaDressing
             float hl = pitch.HalfLength.ToFloat(), hw = pitch.HalfWidth.ToFloat();
             float goalHalf = pitch.GoalHalfWidth.ToFloat(), goalH = pitch.GoalHeight.ToFloat(), goalD = pitch.GoalDepth.ToFloat();
             float W = hw * 2f;
@@ -49,7 +51,7 @@ namespace Game.Presentation.View.Art
             var sky = shapes.Create(PrototypeShapes.Kind.Sphere, "Sky", _root, Vector3.one * 700f, Color.white);
             sky.GetComponent<Renderer>().sharedMaterial = theme.CreateSkyMaterial();
             if (!fire)
-                MeshBuilder.Spawn(_root, "Apron", MeshBuilder.Quad("Apron", 200f, 160f), ArtMaterials.Get(ArtMaterials.Lit, Track)).position = new Vector3(0, -0.03f, 0);
+                MeshBuilder.Spawn(_root, "Apron", MeshBuilder.Quad("Apron", 200f, 160f), ArtMaterials.Get(ArtMaterials.Lit, ice ? IceApron : Track)).position = new Vector3(0, -0.03f, 0);
 
             // العشب والعلامات
             var pitchMat = ArtMaterials.Create(ArtMaterials.Pitch, Color.white);
@@ -66,6 +68,21 @@ namespace Game.Presentation.View.Art
                 pitchMat.SetFloat("_Scorch", 0.35f);   // الشقوق الكبيرة عند الجدار أخف: الحمم صارت في كل الشقوق
                 pitchMat.SetFloat("_SeamGlow", 1.05f);
                 pitchMat.SetFloat("_SeamCalm", 0.55f);
+            }
+            else if (ice)
+            {
+                // أرض حجر أردوازي غامق بشقوق تتوهج أزرق جليدي (نفس شيدر النار بـ_Frozen، D-080)
+                pitchMat.SetFloat("_Rock", 1f);
+                if (Game.Presentation.Match.DeviceTier.Low) pitchMat.EnableKeyword("_LOW");
+                pitchMat.SetFloat("_Frozen", 1f);
+                pitchMat.SetColor("_RockA", new Color(0.33f, 0.39f, 0.47f));
+                pitchMat.SetColor("_RockB", new Color(0.2f, 0.24f, 0.32f));
+                pitchMat.SetColor("_LineColor", new Color(0.93f, 0.97f, 1f));
+                pitchMat.SetColor("_EmberColor", new Color(0.3f, 0.75f, 1f));
+                pitchMat.SetFloat("_LineGlow", 1.02f);
+                pitchMat.SetFloat("_Scorch", 0.25f);
+                pitchMat.SetFloat("_SeamGlow", 0.9f);
+                pitchMat.SetFloat("_SeamCalm", 0.5f);
             }
             pitchMat.SetColor("_Home", kits[0].Primary);
             pitchMat.SetColor("_Away", kits[1].Primary);
@@ -85,6 +102,7 @@ namespace Game.Presentation.View.Art
             {
                 BuildBoards(hl, hw, goalHalf, kits);
                 BuildFloodlights(hl, hw);
+                if (ice) new IceArenaDressing(_root).Build(hl, hw, StandsDepth, StandsTop);
             }
         }
 
