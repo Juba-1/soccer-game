@@ -908,15 +908,14 @@ def tundra():
     c, hx, hy = head_ring(h, 1.78)
     top = hi.z
     b.ellipsoid(Vector((c.x, c.y + 0.01, 1.775)), (hx + 0.03, hy + 0.03, top - 1.775 + 0.075), 'FxNavy', segs=12, rings=6, zmin=0.0, bone='Head')
-    # حافة فرو سميكة، والطرف الأمامي مرفوع فرو فوق الجبهة
-    b.ring(Vector((c.x, c.y + 0.01, 1.775)), hx + 0.038, hy + 0.038, 0.036, 'FxFur', segs=14, sides=6, bone='Head')
-    b.ellipsoid(Vector((0, c.y - hy - 0.03, 1.83)), (hx + 0.03, 0.035, 0.058), 'FxFur', segs=10, rings=5, bone='Head',
+    # حافة فرو عريضة (شريط)، والطرف الأمامي مرفوع فرو فوق الجبهة
+    b.ring(Vector((c.x, c.y + 0.01, 1.79)), hx + 0.032, hy + 0.032, 0.04, 'FxFur', segs=16, height=0.065, bone='Head')
+    b.ellipsoid(Vector((0, c.y - hy - 0.03, 1.84)), (hx + 0.02, 0.03, 0.05), 'FxFur', segs=10, rings=5, bone='Head',
                 rot=Euler((math.radians(-14), 0, 0)).to_quaternion())
     for s in (1, -1):
-        # الأذان: كحلي بحافة فرو، متدلية لتحت الأذن ومايلة لبرا
-        tilt = Euler((0, math.radians(14 * s), 0)).to_quaternion()
-        b.box(Vector((s * (hx + 0.04), c.y + 0.015, 1.69)), (0.045, 0.13, 0.17), 'FxNavy', bevel=0.6, bone='Head', segments=2, smooth=True, rot=tilt)
-        b.box(Vector((s * (hx + 0.058), c.y + 0.015, 1.62)), (0.06, 0.135, 0.05), 'FxFur', bevel=0.7, bone='Head', segments=2, smooth=True, rot=tilt)
+        # الأذان: فرو من جوا (يبان من قدام) وكحلي من برا، لاصقة بالخد ونازلة لتحت الأذن
+        b.box(Vector((s * (hx + 0.016), c.y + 0.012, 1.69)), (0.045, 0.16, 0.2), 'FxFur', bevel=0.7, bone='Head', segments=2, smooth=True)
+        b.box(Vector((s * (hx + 0.04), c.y + 0.018, 1.70)), (0.03, 0.15, 0.19), 'FxNavy', bevel=0.7, bone='Head', segments=2, smooth=True)
     hat = b.build('Acc_tundra_Ushanka', skin='Head')
     body = body_copy(cid, sleeves='none', bulk=0.035, chest=0.025, hands=False)
     b = Builder()
