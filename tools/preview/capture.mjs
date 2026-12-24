@@ -106,6 +106,26 @@ try {
   await shoot(fx, 'fx_same_on.png');
   await fx.close();
 } catch (e) { console.log('fx same-moment shots failed', e.message); }
+// شخصيات علي الست (D-081): صف قريب من الكاميرا (?showcase=)، نفس مواد المباراة. ننتظر SHOWCASE_READY ثم نصور.
+for (const pose of ['idle', 'back', 'kick', 'run']) {
+  try {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1280, height: 720 });
+    let ready;
+    const done = new Promise((r) => (ready = r));
+    page.on('console', (m) => {
+      fs.appendFileSync(path.join(outDir, 'console.txt'), `[showcase ${pose}] ${m.type()}: ${m.text()}\n`);
+      if (m.text().includes('SHOWCASE_READY')) ready(true);
+    });
+    await page.goto(`${base}?demo=1&arena=fire&showcase=${pose}`, { waitUntil: 'load', timeout: 180000 });
+    await page.waitForSelector('canvas', { timeout: 180000 });
+    const ok = await Promise.race([done, sleep(150000).then(() => false)]);
+    await sleep(1500);
+    await (await page.$('canvas')).screenshot({ path: path.join(outDir, `roster_${pose}.png`) });
+    console.log('shot roster', pose, ok ? 'ready' : 'TIMEOUT (no SHOWCASE_READY)');
+    await page.close();
+  } catch (e) { console.log('roster showcase failed', pose, e.message); }
+}
 // مؤثرات العناصر (D-080): ضربة خارقة مبرمجة (?fxdemo=) تتجمد في لحظة محددة بعد الركلة، بوقت ثابت 1/60 لكل إطار،
 // فالصورة نفسها كل مرة مهما كان المتصفح بطيء. ننتظر FXDEMO_READY من الكونسول ثم نصور.
 {

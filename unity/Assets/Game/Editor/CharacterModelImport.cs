@@ -13,7 +13,7 @@ namespace Game.Editor
     {
         private const string Folder = "/Resources/Characters/";
 
-        public override uint GetVersion() => 6;
+        public override uint GetVersion() => 7;
 
         // Keep the kit print in the bind pose. UV3 follows skinned vertices through every
         // clip, including keeper dives. Only the modular player's clothes use this channel.
@@ -58,9 +58,14 @@ namespace Game.Editor
             mesh.tangents = tangents;
         }
 
+        // الرؤوس الأصلية تتشكل هنا. رؤوس شخصيات علي (Head_Kindle...) متشكلة أصلاً في build_roster.py (نفس الأرقام + أكبر 10%).
+        private static readonly HashSet<string> StockHeads = new HashSet<string>
+            { "Head_Casual", "Head_Beach", "Head_Beard", "Head_Hoodie", "Head_Mohawk", "Head_Neat" };
+
         private void ShapeFootballer(GameObject root)
         {
-            if (!assetPath.EndsWith(Folder + "Footballer.fbx", System.StringComparison.OrdinalIgnoreCase)) return;
+            bool kit = assetPath.EndsWith(Folder + "Roster/FootballerKit.fbx", System.StringComparison.OrdinalIgnoreCase);
+            if (!kit && !assetPath.EndsWith(Folder + "Footballer.fbx", System.StringComparison.OrdinalIgnoreCase)) return;
             foreach (var part in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 var mesh = part.sharedMesh;
@@ -68,10 +73,12 @@ namespace Game.Editor
                 var toBody = root.transform.worldToLocalMatrix * part.transform.localToWorldMatrix;
                 if (part.name.StartsWith("Head_", System.StringComparison.Ordinal))
                 {
-                    ShapeHead(part.name, mesh, toBody);
+                    if (StockHeads.Contains(part.name)) ShapeHead(part.name, mesh, toBody);
                     continue;
                 }
-                if (part.name != "Shirt" && part.name != "KeeperShirt" && part.name != "Socks") continue;   // نفس القطع اللي ArtMaterials يطبع عليها
+                // نفس القطع اللي ArtMaterials يطبع عليها، وقطع الشخصيات كلها (D-081: قميصها فيه الطبعة، والباقي ياخذ تدرج الطول)
+                bool garment = part.name == "Shirt" || part.name == "KeeperShirt" || part.name == "Socks";
+                if (!garment && !(kit && part.name.StartsWith("Acc_", System.StringComparison.Ordinal))) continue;
                 var rest = new List<Vector3>(mesh.vertexCount);
                 foreach (var point in mesh.vertices) rest.Add(toBody.MultiplyPoint3x4(point));
                 mesh.SetUVs(2, rest);

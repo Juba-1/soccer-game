@@ -18,17 +18,19 @@ namespace Game.Presentation.View.Art
         public string Tagline;
         /// <summary>صورة القائمة (Resources، بدون امتداد).</summary>
         public string Portrait;
-        /// <summary>السكنات: الأول هو الأساسي. مجسم فاضي = لاعبنا الافتراضي بالشكل البديل لين يجهز الـ3D.</summary>
+        /// <summary>السكنات: الأول هو الأساسي. Kit = قطع الشخصية في ملف الأطقم (D-081)، Model = مجسم كامل خاص.</summary>
         public Skin[] Skins;
-        /// <summary>الشكل البديل على لاعبنا الافتراضي لين يجهز المجسم.</summary>
+        /// <summary>البشرة والشعر، والرأس البديل لو ملف الأطقم مو موجود.</summary>
         public TeamKit.Look Fallback;
-        /// <summary>حجم الجسم في العرض (1 = عادي). الضخم أعرض شوي، بدون أي أثر على اللعب.</summary>
+        /// <summary>حجم الجسم في العرض (1 = عادي). الضخم أكبر شوي (وعضلاته منفوخة في المجسم)، بدون أي أثر على اللعب.</summary>
         public float Bulk = 1f;
 
         public struct Skin
         {
             public string Id, Name;
             public string Model, Texture;
+            /// <summary>قطع الشخصية في ملف الأطقم (Acc_&lt;Kit&gt;_*، رأس Head_&lt;Kit&gt;). فاضي = بدون.</summary>
+            public string Kit;
             public float HeadRatio;
             public MoveSet Moves;
         }
@@ -40,7 +42,24 @@ namespace Game.Presentation.View.Art
                 var s = Skins[skin];
                 return TeamKit.Look.Custom(s.Model, s.Texture, s.HeadRatio, -1f, s.Moves);
             }
-            return Fallback;
+            var look = Fallback;
+            look.Bulk = Bulk;
+            if (Skins != null && skin >= 0 && skin < Skins.Length && !string.IsNullOrEmpty(Skins[skin].Kit))
+            {
+                string kit = Skins[skin].Kit;
+                look.Kit = kit;
+                look.AltHead = Fallback.Head;
+                look.Head = HeadFor(kit);
+            }
+            return look;
+        }
+
+        /// <summary>اسم رأس الشخصية في ملف الأطقم: kindle ← Head_Kindle (tools/art/build_roster.py).</summary>
+        public static string HeadFor(string kit)
+        {
+            int bar = kit.IndexOf('_');
+            string id = bar > 0 ? kit.Substring(0, bar) : kit;
+            return "Head_" + char.ToUpperInvariant(id[0]) + id.Substring(1);
         }
     }
 
@@ -50,7 +69,7 @@ namespace Game.Presentation.View.Art
 
         private static RosterCharacter.Skin[] Base(string id) => new[]
         {
-            new RosterCharacter.Skin { Id = id + "_base", Name = "ORIGINAL", Model = null, Texture = null, HeadRatio = 0f, Moves = null },
+            new RosterCharacter.Skin { Id = id + "_base", Name = "ORIGINAL", Kit = id, Model = null, Texture = null, HeadRatio = 0f, Moves = null },
         };
 
         public static readonly RosterCharacter[] All =

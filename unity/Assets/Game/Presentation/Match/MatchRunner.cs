@@ -55,6 +55,8 @@ namespace Game.Presentation.Match
         private VfxDirector _vfx;
         /// <summary>?fxdemo=: لقطة مؤثرات مبرمجة للصور (D-080). المحاكاة واقفة طول ما هي شغالة.</summary>
         private FxDemo _fxDemo;
+        /// <summary>?showcase=: صف الشخصيات للصور (D-081). المباراة مخفية وواقفة.</summary>
+        private RosterShowcase _showcase;
         private MatchAudio _audio;
         private OffscreenMarkers _markers;
         private double _accumulator;
@@ -134,6 +136,11 @@ namespace Game.Presentation.Match
             cam.backgroundColor = theme.Background;
             _vfx = new VfxDirector(_view.Root, _view, _view.Kits, theme, post, config.Pitch.HalfLength.ToFloat(), config);
             if (LaunchOptions.Demo) _fxDemo = FxDemo.TryCreate(LaunchOptions.FxDemo, _view, _vfx, State);
+            if (LaunchOptions.Demo && !string.IsNullOrEmpty(LaunchOptions.Showcase))
+            {
+                _showcase = new RosterShowcase(cam, LaunchOptions.Showcase);
+                _view.Root.gameObject.SetActive(false);
+            }
             if (!InMenuScreen) _audio = new MatchAudio(cam, _view.Root, State.Players.Length, config.Pitch.HalfLength.ToFloat());
             _markers = new OffscreenMarkers(_view.Kits);
             _overlay = new DebugOverlay();
@@ -221,6 +228,7 @@ namespace Game.Presentation.Match
         private void Update()
         {
             TickFrameTime();
+            if (_showcase != null) { _showcase.Update(); return; }
             if (_front != null)
             {
                 if (HandleFront(_front.Update())) return;
@@ -473,6 +481,7 @@ namespace Game.Presentation.Match
 
         private void OnGUI()
         {
+            if (_showcase != null) return;   // صور الشخصيات بدون واجهة
             bool menuScreen = InMenuScreen && !LaunchOptions.Demo;
             if (!menuScreen)
             {

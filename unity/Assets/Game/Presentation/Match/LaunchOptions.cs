@@ -56,6 +56,9 @@ namespace Game.Presentation.Match
         /// <summary>?fxdemo=iceshot أو fireshot (واختياري @ثواني بعد الركلة، مثل iceshot@0.6): لقطة مؤثرات مبرمجة تتجمد للتصوير (D-080).</summary>
         public static string FxDemo => Get("fxdemo");
 
+        /// <summary>?showcase=idle أو kick أو run أو back: صف شخصيات علي الست قريب من الكاميرا للصور (D-081).</summary>
+        public static string Showcase => Get("showcase");
+
         /// <summary>?fxoff=cel,rim,bloom,squash,anticipation,particles (أو all): مؤثرات مطفية لهذا التشغيل (مقارنة وقياس).</summary>
         public static VisualFx FxOff
         {

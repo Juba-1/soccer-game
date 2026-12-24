@@ -16,7 +16,7 @@ Shader "Game/CharacterToon"
         _RimColor ("Rim", Color) = (1, 0.97, 0.9, 1)
         _KeyTarget ("Recolor target", Color) = (1, 1, 1, 1)
         _KeyHue ("Recolor hue center (0..1), half width, min saturation, amount", Vector) = (0.12, 0.06, 0.5, 0)
-        _Surface ("Surface: 0 cloth, 1 skin, 2 hair, 3 gloss, 4 eye, -1 from texture", Float) = 0
+        _Surface ("Surface: 0 cloth, 1 skin, 2 hair, 3 gloss, 4 eye, 5 glow, -1 from texture", Float) = 0
         _TrimGlow ("Kit trim emission", Range(0, 2)) = 0.18
         _Outline ("Outline width (px at 1080p)", Range(0, 4)) = 2.15
         _OutlineColor ("Outline", Color) = (0.07, 0.035, 0.06, 1)
@@ -171,7 +171,8 @@ Shader "Game/CharacterToon"
                 float skin = step(0.5, _Surface) * step(_Surface, 1.5);
                 float hair = step(1.5, _Surface) * step(_Surface, 2.5);
                 float gloss = step(2.5, _Surface) * step(_Surface, 3.5);
-                float eye = step(3.5, _Surface);
+                float eye = step(3.5, _Surface) * step(_Surface, 4.5);
+                float glow = step(4.5, _Surface);   // لهب وبلور على قطع الشخصيات (D-081): يتوهج ويلقط الـbloom
                 if (_Surface < -0.5)
                 {
                     float hueSkin = 1 - smoothstep(0.02, 0.06, abs(hsv.x - 0.065));
@@ -228,6 +229,7 @@ Shader "Game/CharacterToon"
                 c += _Trim.rgb * trimMask * _TrimGlow;
                 // تدرج مرسوم: الرجول أغمق شوي من الكتوف (مثل الرسومات). بس للمجسمات اللي لها إحداثيات الوقفة
                 c *= lerp(1.0, lerp(0.88, 1.04, saturate(i.rest.y / 1.6)), step(0.02, abs(i.rest.y)));
+                c = lerp(c, albedo * 1.3 + 0.04, glow * 0.7);
                 c = lerp(c, float3(1, 1, 1), _Flash);
                 return fixed4(c, 1);
             }

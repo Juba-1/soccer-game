@@ -51,10 +51,21 @@ namespace Game.Presentation.View.Art
             public float KitHue;
             /// <summary>حركات المجسم الخاص وتوقيتاتها. فاضي = حركات لاعبنا.</summary>
             public MoveSet Moves;
+            /// <summary>
+            /// قطع الشخصية في ملف الأطقم (Roster/FootballerKit، D-081): يبان بس Acc_&lt;Kit&gt;_*، والقطع اللي اسمها
+            /// Acc_&lt;Kit&gt;_Shirt/Shorts/Boots تاخذ مكان القميص والشورت والحذاء العادية. فاضي = لاعب عادي.
+            /// السكن الجديد = Kit جديد على نفس الهيكل (مثل kindle_gold)، فالحركات ما تتغير.
+            /// </summary>
+            public string Kit;
+            /// <summary>الرأس البديل لو ملف الأطقم مو موجود (اللاعب العادي بشكل قريب).</summary>
+            public string AltHead;
+            /// <summary>حجم العرض (1 = عادي، الضخام أكبر شوي). عرض فقط، اللعب نفسه.</summary>
+            public float Bulk;
 
             public Look(string head, Color skin, Color hair)
             {
                 Head = head; Skin = skin; Hair = hair; Model = null; Texture = null; HeadRatio = 0f; KitHue = -1f; Moves = null;
+                Kit = null; AltHead = null; Bulk = 1f;
             }
 
             /// <summary>شخصية بمجسم وخامة وحركات خاصة.</summary>

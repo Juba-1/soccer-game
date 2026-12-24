@@ -29,6 +29,7 @@ namespace Game.Presentation.View.Art
         /// <summary>نوع السطح في CharacterToon (_Surface): يفرق الإضاءة واللمعة بين القماش والجلد والشعر والأحذية والعين.</summary>
         public static int SurfaceFor(string part)
         {
+            if (part.StartsWith("Fx", System.StringComparison.Ordinal)) return KitPalette.SurfaceFor(part);   // قطع الشخصيات (D-081)
             if (part.StartsWith("Skin", System.StringComparison.Ordinal)) return 1;
             if (part.StartsWith("Hair", System.StringComparison.Ordinal) || part.StartsWith("Eyebrows", System.StringComparison.Ordinal)) return 2;
             if (part.StartsWith("Boots", System.StringComparison.Ordinal)) return 3;

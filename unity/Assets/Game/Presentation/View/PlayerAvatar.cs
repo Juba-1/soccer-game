@@ -18,7 +18,19 @@ namespace Game.Presentation.View
     /// </summary>
     public sealed class PlayerAvatar
     {
-        private const string DefaultModel = "Characters/Footballer";
+        private const string StockModel = "Characters/Footballer";
+        // ملف الأطقم (D-081): نفس Footballer (هيكل وحركات) + رؤوس وقطع شخصيات علي الست. يتولد وقت البناء
+        // (tools/art/build_roster.sh)؛ لو مو موجود نرجع للاعب العادي، والشخصيات تطلع بالرأس البديل.
+        private const string KitModel = "Characters/Roster/FootballerKit";
+        private static string _defaultModel;
+        private static string DefaultModel
+        {
+            get
+            {
+                if (_defaultModel == null) _defaultModel = Resources.Load<GameObject>(KitModel) != null ? KitModel : StockModel;
+                return _defaultModel;
+            }
+        }
         // ظل أجرأ (D-076): كفوف وأحذية أكبر شوي مثل شخصيات الأركيد (القفازات أكبر للحارس). عرض فقط
         private const float HandScale = 1.22f, KeeperHandScale = 1.38f, FootScale = 1.16f;
 
@@ -104,10 +116,25 @@ namespace Game.Presentation.View
             }
             Material textured = custom ? TexturedMaterial(look, kit) : null;
             _renderers = _model.GetComponentsInChildren<Renderer>(true);
+            // قطع الشخصية (D-081): Acc_<kit>_* بس، والقطع البديلة تخفي القميص/الشورت/الحذاء العادية.
+            // الحارس دائماً بالطقم العادي. لو رأس الشخصية مو في الملف (ملف الأطقم ما انبنى) نرجع للرأس البديل.
+            string kitPrefix = !keeper && !custom && !string.IsNullOrEmpty(look.Kit) ? "Acc_" + look.Kit + "_" : null;
+            string headName = look.Head;
+            var replaced = new HashSet<string>();
+            bool hasHead = false;
             foreach (var r in _renderers)
             {
                 string part = r.gameObject.name;
-                bool show = part.StartsWith("Head_") ? part == look.Head
+                if (part == headName) hasHead = true;
+                if (kitPrefix != null && part.StartsWith(kitPrefix, System.StringComparison.Ordinal)) replaced.Add(part.Substring(kitPrefix.Length));
+            }
+            if (!hasHead && !string.IsNullOrEmpty(look.AltHead)) headName = look.AltHead;
+            foreach (var r in _renderers)
+            {
+                string part = r.gameObject.name;
+                bool show = part.StartsWith("Head_") ? part == headName
+                    : part.StartsWith("Acc_", System.StringComparison.Ordinal) ? kitPrefix != null && part.StartsWith(kitPrefix, System.StringComparison.Ordinal)
+                    : replaced.Contains(part) ? false
                     : part == "Shirt" ? !keeper
                     : part == "KeeperShirt" ? keeper
                     : true;
@@ -127,6 +154,7 @@ namespace Game.Presentation.View
             float ratio = custom && look.HeadRatio > 0f ? look.HeadRatio : DefaultHeadRatio;
             float headY = head != null ? head.position.y - _root.position.y : ratio * playerHeight;
             _scale = playerHeight * ratio / Mathf.Max(0.01f, headY);
+            if (!keeper && look.Bulk > 1f) _scale *= look.Bulk;   // الضخام (ماجمو، توندرا، رايم) أكبر شوي: عرض فقط
             _model.localScale = _model.localScale * _scale;
             _pose = new AvatarPose(_model, keeper ? KeeperHandScale : HandScale, FootScale);
             _runPhase = Mathf.Repeat(_phaseOffset, _moves.RunCycle);
@@ -169,7 +197,7 @@ namespace Game.Presentation.View
                 case "Socks": return keeper ? kit.KeeperSocks : kit.Socks;
                 case "Boots": return kit.Boots;
                 case "BootsTrim": return keeper ? kit.KeeperShirt : kit.Trim;
-                default: return new Color(0.85f, 0.75f, 0.35f);
+                default: return KitPalette.TryGet(m, out var fixedColor) ? fixedColor : new Color(0.85f, 0.75f, 0.35f);
             }
         }
 
@@ -615,6 +643,18 @@ namespace Game.Presentation.View
             if (slideWeight > 0f) _pose.Slide(_yaw, slideWeight);
             SetFlash(flash);
         }
+
+        /// <summary>وضعية ثابتة خارج المباراة (عرض الشخصيات، ?showcase=): مقطع ووقته، بدون أي حالة من المحاكاة.</summary>
+        public void Pose(string clip, float time, Vector3 position, Quaternion rotation)
+        {
+            if (_anim == null) return;
+            _pose.Restore();
+            _root.SetPositionAndRotation(position, rotation);
+            Sample(clip ?? _moves.Idle, time);
+            _pose.Apply(rotation, Vector3.zero, Vector3.zero, Vector3.zero, Vector3.zero, 0f, 0f);
+        }
+
+        public MoveSet Moves => _moves;
 
         private static float Ease(float progress)
         {
