@@ -7,9 +7,9 @@ Shader "Game/Crystal"
     Properties
     {
         _Deep ("Deep ice", Color) = (0.08, 0.36, 0.82, 1)
-        _Pale ("Pale ice", Color) = (0.72, 0.94, 1, 1)
+        _Pale ("Pale ice", Color) = (0.6, 0.88, 1, 1)
         _Edge ("Edge glow", Color) = (0.9, 0.98, 1, 1)
-        _Glow ("Cold glow (bloom)", Range(0, 3)) = 1.35
+        _Glow ("Cold glow (bloom)", Range(0, 3)) = 0.85
         _Opacity ("Body opacity", Range(0, 1)) = 0.72
     }
     SubShader
@@ -61,8 +61,8 @@ Shader "Game/Crystal"
                 float e = min(i.bary.x, min(i.bary.y, i.bary.z));
                 float w = fwidth(e) * 1.2 + 1e-4;
                 float edge = 1 - smoothstep(0.0, w * 1.6 + 0.02, e);
-                float3 c = body + _Pale.rgb * fres * 0.65 + _ArenaLightColor.rgb * spec * 0.9;
-                c = lerp(c, _Edge.rgb * (1.0 + _Glow * 0.6), edge * 0.85);
+                float3 c = body + _Pale.rgb * fres * 0.5 + _ArenaLightColor.rgb * spec * 0.8;
+                c = lerp(c, _Edge.rgb * (0.95 + _Glow * 0.5), edge * 0.75);
                 // وهج بارد من القاعدة (يلقطه التوهج بعد الرسم)
                 c += _Pale.rgb * _Glow * 0.35 * (1 - smoothstep(0.0, 0.35, h));
                 c = lerp(c, _Edge.rgb * (1.2 + _Glow * 0.5), i.color.r * 0.7);

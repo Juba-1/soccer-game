@@ -82,7 +82,8 @@ namespace Game.Presentation.View.Fx
             _dir = new Vector3(attack, 0f, 0.14f).normalized;
             Vector3 foot = kicker >= 0 ? WorldSpace.ToWorld(state.Players[kicker].Position) : Vector3.zero;
             _start = new Vector3(foot.x, 0f, foot.z) + _dir * 0.8f;
-            _focus = _start + _dir * 7.5f;
+            // نص الخط لحظة الصورة، ناقص ميلان الكاميرا لقدام (~1.8 م على x، CameraProfile.Arena)
+            _focus = _start + _dir * 6.5f - Vector3.right * 1.8f;
             _ball = _focus;
             _glow = view.Kits[team].Primary * 1.4f;
             Time.captureDeltaTime = Step;

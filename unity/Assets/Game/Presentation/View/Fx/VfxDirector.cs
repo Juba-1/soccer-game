@@ -91,12 +91,12 @@ namespace Game.Presentation.View.Fx
             _shards = System("IceShards", ParticleKit.MakeMaterial(ParticleShape.Shard, true, 2.1f), 500, 1.7f);
             _flakes = System("Snowflakes", ParticleKit.MakeMaterial(ParticleShape.Snowflake, true, 1.9f), 300, -0.04f);
             _frost = System("GroundFrost", ParticleKit.MakeMaterial(ParticleShape.Frost, false, 1.25f), 80, 0f);
-            _flames = System("Flames", ParticleKit.MakeMaterial(ParticleShape.Flame, true, 2.6f), 400, -0.25f);
+            _flames = System("Flames", ParticleKit.MakeMaterial(ParticleShape.Flame, true, 1.7f), 400, -0.25f);
             Flat(_frost);
             ParticleKit.FadeOverLife(_shards, 1f, 0.5f, ParticleKit.Frost());
             ParticleKit.FadeOverLife(_flakes, 0.6f, 1.2f, ParticleKit.Frost());
             ParticleKit.FadeOverLife(_frost, 0.55f, 1.1f, ParticleKit.FadeOut(0.45f));
-            ParticleKit.FadeOverLife(_flames, 0.7f, 1.1f, ParticleKit.Heat());
+            ParticleKit.FadeOverLife(_flames, 0.7f, 1.1f, FlameColors());
             _crystals = CrystalField.Create(_root);
             _crystals.Shatter = ShatterCrystal;
 
@@ -138,10 +138,19 @@ namespace Game.Presentation.View.Fx
             _streakAnchor = new GameObject("GroundStreak").transform;
             _streakAnchor.SetParent(_root, false);
             _streakAnchor.rotation = Quaternion.Euler(-90f, 0f, 0f);
-            _frostStreak = GroundStreak("FrostStreak", ParticleKit.MakeMaterial(ParticleShape.FrostLine, true, 1.35f),
-                Gradient3(new Color(0.95f, 1f, 1f), 0.95f, new Color(0.55f, 0.85f, 1f), 0.75f, new Color(0.2f, 0.5f, 1f), 0f));
+            _frostStreak = GroundStreak("FrostStreak", ParticleKit.MakeMaterial(ParticleShape.FrostLine, true, 0.7f),
+                Gradient3(new Color(0.75f, 0.93f, 1f), 0.75f, new Color(0.42f, 0.75f, 1f), 0.5f, new Color(0.2f, 0.45f, 1f), 0f));
             _scorchStreak = GroundStreak("ScorchStreak", ParticleKit.MakeMaterial(ParticleShape.Streak, true, 2.3f),
                 Gradient3(new Color(1f, 0.92f, 0.6f), 1f, new Color(1f, 0.4f, 0.06f), 0.8f, new Color(0.45f, 0.05f, 0.02f), 0f));
+        }
+
+        /// <summary>ألسنة النار: برتقالي دافي (مو أبيض: الجمع والتوهج يبيضونها لحالهم) ← أحمر ← يختفي.</summary>
+        private static Gradient FlameColors()
+        {
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(new Color(1f, 0.72f, 0.32f), 0f), new GradientColorKey(new Color(1f, 0.4f, 0.08f), 0.4f), new GradientColorKey(new Color(0.5f, 0.07f, 0.02f), 1f) },
+                      new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0.85f, 0.5f), new GradientAlphaKey(0f, 1f) });
+            return g;
         }
 
         private TrailRenderer GroundStreak(string name, Material material, Gradient colors)
@@ -216,6 +225,11 @@ namespace Game.Presentation.View.Fx
         }
 
         private bool Fire => _theme.Kind == ArenaKind.Fire;
+        // غبار وشظايا الأرض حسب الملعب: رماد وحجر في النار، ثلج مداس وأردواز في الثلج، تراب وعشب في الكلاسيكي
+        private static readonly Color SnowDust = new Color(0.72f, 0.8f, 0.9f, 0.5f);
+        private static readonly Color SlateChip = new Color(0.3f, 0.35f, 0.44f, 1f);
+        private Color FloorDust => Fire ? Ash : _theme.Kind == ArenaKind.Ice ? SnowDust : Dust;
+        private Color FloorChip => Fire ? RockChip : _theme.Kind == ArenaKind.Ice ? SlateChip : Turf;
 
         /// <summary>يُستدعى كل إطار عرض بعد MatchView.Render.</summary>
         public void Update(MatchState current, float deltaTime)
@@ -348,7 +362,7 @@ namespace Game.Presentation.View.Fx
             {
                 // تمريرة: نفخة صغيرة وحلقة خفيفة، ما تزحم الشاشة
                 ParticleKit.One(_rings, ball, 1.2f, 0.25f, new Color(1f, 1f, 1f, 0.5f));
-                ParticleKit.Burst(_dust, 4, ball, -dir + Vector3.up, 50f, 0.5f, 1.5f, 0.4f, 0.7f, 0.4f, 0.7f, Fire ? Ash : Dust);
+                ParticleKit.Burst(_dust, 4, ball, -dir + Vector3.up, 50f, 0.5f, 1.5f, 0.4f, 0.7f, 0.4f, 0.7f, FloorDust);
                 return;
             }
 
@@ -379,11 +393,11 @@ namespace Game.Presentation.View.Fx
             {
                 // النار: وميض حرارة، ألسنة نار حوالين نقطة الركلة، وجمر يطلع
                 ParticleKit.One(_glow, ball, special ? 4.4f : 3f, 0.24f, new Color(1f, 0.5f, 0.12f) * 0.9f);
-                ParticleKit.Burst(_flames, N(special ? 10 : 5), new Vector3(ball.x, 0.15f, ball.z), Vector3.up - dir * 0.3f, 40f, 1f, 3f, 0.7f, 1.3f, 0.3f, 0.5f, new Color(1f, 0.62f, 0.22f), 0.5f, 30f);
+                ParticleKit.Burst(_flames, N(special ? 10 : 5), new Vector3(ball.x, 0.15f, ball.z), Vector3.up - dir * 0.3f, 40f, 1f, 3f, 0.7f, 1.3f, 0.3f, 0.5f, Color.white, 0.5f, 30f);
                 ParticleKit.Burst(_fire, N(special ? 16 : 8), ball, Vector3.up, 60f, 2f, 5f, 0.08f, 0.16f, 0.5f, 0.9f, new Color(1f, 0.7f, 0.3f), 0.4f);
             }
-            ParticleKit.Burst(_dust, N(8), new Vector3(ball.x, 0.1f, ball.z), Vector3.up - dir * 0.5f, 60f, 1f, 3f, 0.6f, 1.1f, 0.5f, 0.9f, Fire ? Ash : Dust, 0.3f);
-            ParticleKit.Burst(_debris, N(special ? 14 : 6), new Vector3(ball.x, 0.05f, ball.z), Vector3.up, 45f, 2f, special ? 8f : 5f, 0.08f, 0.18f, 0.6f, 1f, Fire ? RockChip : Turf, 0.4f);
+            ParticleKit.Burst(_dust, N(8), new Vector3(ball.x, 0.1f, ball.z), Vector3.up - dir * 0.5f, 60f, 1f, 3f, 0.6f, 1.1f, 0.5f, 0.9f, FloorDust, 0.3f);
+            ParticleKit.Burst(_debris, N(special ? 14 : 6), new Vector3(ball.x, 0.05f, ball.z), Vector3.up, 45f, 2f, special ? 8f : 5f, 0.08f, 0.18f, 0.6f, 1f, FloorChip, 0.4f);
             if (ball.y < 1.2f) GroundImpact(ball, special ? 1f : power * 0.7f, ink, element);
             if (speed > StrongShot || special)
             {
@@ -526,7 +540,7 @@ namespace Game.Presentation.View.Fx
                 if (on) t.Clear();
                 t.emitting = on;
             }
-            if (on) t.widthMultiplier = special ? 1.25f : 0.8f;
+            if (on) t.widthMultiplier = special ? 0.95f : 0.6f;
         }
 
         /// <summary>
@@ -542,7 +556,7 @@ namespace Game.Presentation.View.Fx
             bool low = DeviceTier.Low;
             float spacing = element == TeamElement.Ice
                 ? (special ? (low ? 1.3f : 0.72f) : (low ? 2.6f : 1.45f))
-                : (special ? (low ? 1.1f : 0.6f) : (low ? 2.2f : 1.2f));
+                : (special ? (low ? 1.3f : 0.82f) : (low ? 2.4f : 1.5f));
             float first = spacing - _superDistance;
             _superDistance = (_superDistance + distance) % spacing;
             if (first > distance) return;
@@ -559,12 +573,12 @@ namespace Game.Presentation.View.Fx
                 {
                     // بلورة كبيرة على جنب، وصغار على الجنب الثاني، كلها مايلة لبرا ولورا (كأن الكرة شقت الأرض)
                     Vector3 main = g + side * (k * Random.Range(0.25f, 0.5f)) - dir * Random.Range(0f, 0.25f);
-                    _crystals.Spawn(main, side * (k * 0.5f) - dir * 0.35f, Random.Range(1.05f, 1.55f) * size, Random.Range(0.42f, 0.6f) * Mathf.Sqrt(size), 0f, Random.Range(0.36f, 0.5f));
-                    int smalls = low ? 0 : special ? 2 : 1;
+                    _crystals.Spawn(main, side * (k * 0.5f) - dir * 0.35f, Random.Range(1.05f, 1.6f) * size, Random.Range(0.5f, 0.72f) * Mathf.Sqrt(size), 0f, Random.Range(0.36f, 0.5f));
+                    int smalls = special ? (low ? 1 : 2) : (low ? 0 : 1);
                     for (int j = 0; j < smalls; j++)
                     {
                         Vector3 sp = g - side * (k * Random.Range(0.15f, 0.55f)) + dir * Random.Range(-0.3f, 0.2f);
-                        _crystals.Spawn(sp, -side * (k * 0.6f) - dir * 0.2f, Random.Range(0.45f, 0.8f) * size, Random.Range(0.28f, 0.4f) * Mathf.Sqrt(size), 0.02f + j * 0.02f, Random.Range(0.3f, 0.45f));
+                        _crystals.Spawn(sp, -side * (k * 0.6f) - dir * 0.2f, Random.Range(0.45f, 0.85f) * size, Random.Range(0.32f, 0.46f) * Mathf.Sqrt(size), 0.02f + j * 0.02f, Random.Range(0.3f, 0.45f));
                     }
                     if (special || (_superStep & 1) == 0)
                         ParticleKit.One(_frost, g + Vector3.up * 0.02f, Random.Range(1.6f, 2.4f) * Mathf.Sqrt(size), Random.Range(0.75f, 0.95f), FrostTint, default, Random.Range(0f, 360f));
@@ -576,11 +590,14 @@ namespace Game.Presentation.View.Fx
                 else
                 {
                     // ألسنة نار من الأرض على الجنبين، جمر يطلع، وشق حار يبرد
-                    ParticleKit.Burst(_flames, low ? 1 : 2, g + side * (k * 0.2f) + Vector3.up * 0.1f, Vector3.up, 15f, 0.6f, 2f,
-                        Random.Range(0.9f, 1.5f) * size, Random.Range(1.2f, 1.8f) * size, 0.3f, 0.55f, new Color(1f, 0.6f, 0.2f), 0.35f, 24f);
+                    // لسان كبير على جنب وصغير على الجنب الثاني (ارتفاعات مختلفة = نار حية، مو جدار)
+                    ParticleKit.Burst(_flames, 1, g + side * (k * 0.28f) + Vector3.up * 0.1f, Vector3.up, 12f, 0.6f, 2f,
+                        1.1f * size, 1.9f * size, 0.32f, 0.55f, Color.white, 0.2f, 24f);
+                    if (!low) ParticleKit.Burst(_flames, 1, g - side * (k * 0.22f) + Vector3.up * 0.1f, Vector3.up, 12f, 0.4f, 1.4f,
+                        0.6f * size, 1.0f * size, 0.25f, 0.42f, Color.white, 0.2f, 24f);
                     ParticleKit.Burst(_fire, low ? 1 : 3, g + Vector3.up * 0.2f, Vector3.up, 35f, 1.5f, 4f, 0.07f, 0.14f, 0.5f, 0.9f, new Color(1f, 0.72f, 0.32f), 0.35f);
-                    if ((_superStep & 1) == 0)
-                        ParticleKit.One(_groundCracks, g + Vector3.up * 0.02f, Random.Range(1.3f, 1.9f) * Mathf.Sqrt(size), Random.Range(0.7f, 0.9f), new Color(1f, 0.6f, 0.22f), default, Random.Range(0f, 360f));
+                    if ((_superStep % 3) == 0)
+                        ParticleKit.One(_groundCracks, g + Vector3.up * 0.02f, Random.Range(2.2f, 3f) * Mathf.Sqrt(size), Random.Range(0.75f, 0.95f), new Color(1f, 0.6f, 0.22f), default, Random.Range(0f, 360f));
                     if ((_superStep % 3) == 0)
                         ParticleKit.One(_glow, g + Vector3.up * 0.4f, 2.2f * size, 0.3f, new Color(1f, 0.45f, 0.1f) * 0.6f);
                 }
@@ -690,11 +707,11 @@ namespace Game.Presentation.View.Fx
                         ParticleKit.One(_rings, chest, 2.6f, 0.28f, Color.Lerp(hitter, Color.white, 0.5f));
                         ParticleKit.Burst(_sparks, N(26), chest, move.sqrMagnitude > 0.1f ? move : Vector3.up, 75f, 4f, 11f, 0.07f, 0.15f, 0.25f, 0.55f, SparkColor(Element(1 - p.Team)));
                         _strokes.StartCue(ActionStrokes.Cue.Block, chest, -move, AccentColor(Element(1 - p.Team)), 1.8f, 0.28f);
-                        ParticleKit.Burst(_dust, N(10), pos + Vector3.up * 0.2f, Vector3.up, 80f, 1f, 3f, 0.7f, 1.2f, 0.6f, 1f, Fire ? Ash : Dust, 0.5f);
+                        ParticleKit.Burst(_dust, N(10), pos + Vector3.up * 0.2f, Vector3.up, 80f, 1f, 3f, 0.7f, 1.2f, 0.6f, 1f, FloorDust, 0.5f);
                         GroundImpact(pos, 0.75f, AccentColor(Element(1 - p.Team)), Element(1 - p.Team));
                         if (Element(1 - p.Team) == TeamElement.Ice)
                             ParticleKit.Burst(_shards, N(12), chest, Vector3.up + (move.sqrMagnitude > 0.1f ? move.normalized : Vector3.zero), 70f, 3f, 8f, 0.12f, 0.26f, 0.35f, 0.6f, IceWhite, 0.3f);
-                        ParticleKit.Burst(_debris, N(8), pos + Vector3.up * 0.1f, Vector3.up, 55f, 2f, 6f, 0.08f, 0.16f, 0.5f, 0.9f, Fire ? RockChip : Turf, 0.4f);
+                        ParticleKit.Burst(_debris, N(8), pos + Vector3.up * 0.1f, Vector3.up, 55f, 2f, 6f, 0.08f, 0.16f, 0.5f, 0.9f, FloorChip, 0.4f);
                         break;
                     case PlayerAction.Slide:
                         _dustTimer[i] = 0f;
@@ -705,7 +722,7 @@ namespace Game.Presentation.View.Fx
                         ParticleKit.Burst(_streaks, 5, chest, facing, 12f, 10f, 14f, 0.1f, 0.16f, 0.12f, 0.2f, Color.Lerp(team, Color.white, 0.5f), 0.3f);
                         break;
                     case PlayerAction.GkDive:
-                        ParticleKit.Burst(_dust, N(6), pos + Vector3.up * 0.15f, Vector3.up, 65f, 1f, 3f, 0.4f, 0.85f, 0.25f, 0.46f, Fire ? Ash : Dust);
+                        ParticleKit.Burst(_dust, N(6), pos + Vector3.up * 0.15f, Vector3.up, 65f, 1f, 3f, 0.4f, 0.85f, 0.25f, 0.46f, FloorDust);
                         break;
                     case PlayerAction.Dodge:
                     case PlayerAction.Deke:
@@ -727,8 +744,8 @@ namespace Game.Presentation.View.Fx
                 _dustTimer[i] += DeviceTier.Low ? 0.067f : 0.034f;
                 _dustTimer[i] = Mathf.Max(0f, _dustTimer[i]);
                 Vector3 foot = pos + move.normalized * 0.6f + Vector3.up * 0.1f;
-                ParticleKit.Burst(_dust, 2, foot, Vector3.up - move.normalized * 0.4f, 40f, 1f, 2.5f, 0.6f, 1f, 0.5f, 0.8f, Fire ? Ash : Dust, 0.2f);
-                ParticleKit.Burst(_debris, 2, foot, Vector3.up + move.normalized * 0.5f, 35f, 2f, 5f, 0.08f, 0.15f, 0.5f, 0.8f, Fire ? RockChip : Turf, 0.2f);
+                ParticleKit.Burst(_dust, 2, foot, Vector3.up - move.normalized * 0.4f, 40f, 1f, 2.5f, 0.6f, 1f, 0.5f, 0.8f, FloorDust, 0.2f);
+                ParticleKit.Burst(_debris, 2, foot, Vector3.up + move.normalized * 0.5f, 35f, 2f, 5f, 0.08f, 0.15f, 0.5f, 0.8f, FloorChip, 0.2f);
                 ParticleKit.Burst(_sparks, 2, foot, Vector3.up + move.normalized * 0.3f, 40f, 3f, 7f, 0.05f, 0.1f, 0.2f, 0.4f, SparkColor(Element(p.Team)));
                 if (Element(p.Team) == TeamElement.Ice && Random.value < 0.3f)
                     ParticleKit.One(_frost, new Vector3(pos.x, 0.03f, pos.z), Random.Range(1.1f, 1.6f), 0.7f, FrostTint, default, Random.Range(0f, 360f));
@@ -743,7 +760,7 @@ namespace Game.Presentation.View.Fx
                 if (_dustTimer[i] <= 0f)
                 {
                     _dustTimer[i] = Mathf.Max(0f, _dustTimer[i] + DustInterval);
-                    ParticleKit.Burst(_dust, 1, pos + Vector3.up * 0.15f - move.normalized * 0.3f, Vector3.up - move.normalized * 0.5f, 30f, 0.3f, 1f, 0.5f, 0.9f, 0.4f, 0.6f, Fire ? Ash : Dust);
+                    ParticleKit.Burst(_dust, 1, pos + Vector3.up * 0.15f - move.normalized * 0.3f, Vector3.up - move.normalized * 0.5f, 30f, 0.3f, 1f, 0.5f, 0.9f, 0.4f, 0.6f, FloorDust);
                     ParticleKit.Burst(_streaks, 1, chest + Random.insideUnitSphere * 0.5f - move.normalized * 0.5f, -move, 3f, speed * 0.25f, speed * 0.35f, 0.06f, 0.1f, 0.18f, 0.25f, Color.Lerp(AccentColor(Element(p.Team)), Color.white, 0.3f));
                     if (Element(p.Team) == TeamElement.Fire && Random.value < 0.5f)
                         ParticleKit.Burst(_fire, 1, pos + Vector3.up * 0.3f - move.normalized * 0.4f, Vector3.up, 40f, 0.3f, 1f, 0.25f, 0.45f, 0.2f, 0.35f, new Color(1f, 0.6f, 0.2f));
