@@ -29,6 +29,7 @@ namespace Game.Presentation.View.Art
         /// <summary>نوع السطح في CharacterToon (_Surface): يفرق الإضاءة واللمعة بين القماش والجلد والشعر والأحذية والعين.</summary>
         public static int SurfaceFor(string part)
         {
+            if (part.StartsWith("Fx", System.StringComparison.Ordinal)) return KitPalette.SurfaceFor(part);   // قطع الشخصيات (D-081)
             if (part.StartsWith("Skin", System.StringComparison.Ordinal)) return 1;
             if (part.StartsWith("Hair", System.StringComparison.Ordinal) || part.StartsWith("Eyebrows", System.StringComparison.Ordinal)) return 2;
             if (part.StartsWith("Boots", System.StringComparison.Ordinal)) return 3;
@@ -53,7 +54,7 @@ namespace Game.Presentation.View.Art
             var key = (kit, garment, color);
             if (Uniforms.TryGetValue(key, out var material)) return material;
             material = Create(Toon, color);
-            material.SetFloat("_Garment", kit.Element == TeamElement.Wind ? garment : -garment);
+            material.SetFloat("_Garment", kit.Element == TeamElement.Wind ? garment : kit.Element == TeamElement.Ice ? garment + 10 : -garment);   // الثلج: +10 (D-080)
             material.SetColor("_Trim", keeper ? kit.KeeperShorts : kit.Trim);
             Uniforms[key] = material;
             return material;
@@ -77,7 +78,7 @@ namespace Game.Presentation.View.Art
             if (Game.Presentation.Match.DeviceTier.Low)
             {
                 m.EnableKeyword("_LOW");
-                if (shader == Toon) m.SetFloat("_Outline", 1.9f);   // شاشة الجوال أصغر: خط أنحف
+                if (shader == Toon) m.SetFloat("_Outline", 1.65f);   // شاشة الجوال أصغر: خط أنحف
             }
             return m;
         }

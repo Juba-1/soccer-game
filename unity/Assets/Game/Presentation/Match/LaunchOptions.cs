@@ -15,6 +15,7 @@ namespace Game.Presentation.Match
         {
             "classic" => ArenaKind.Classic,
             "fire" => ArenaKind.Fire,
+            "ice" => ArenaKind.Ice,
             _ => (ArenaKind?)null,
         };
 
@@ -23,6 +24,15 @@ namespace Game.Presentation.Match
 
         /// <summary>يدخل المباراة مباشرة بدون القائمة.</summary>
         public static bool Play => Get("play") == "1";
+
+        /// <summary>
+        /// ?screen=title|main|difficulty|online|code|side|select|vs: يفتح شاشة من القائمة مباشرة (لقطات CI، D-079).
+        /// ومع ?play=1: pause|fulltime تفتح قائمة الإيقاف أو نهاية المباراة.
+        /// </summary>
+        public static string Screen => Get("screen");
+
+        /// <summary>أي خيار من الرابط (نص صغير)، أو null.</summary>
+        public static string Value(string key) => Get(key);
 
         /// <summary>يجبر أزرار اللمس تطلع (للتجربة على الكمبيوتر).</summary>
         public static bool ForceTouch => Get("touch") == "1";
@@ -42,6 +52,12 @@ namespace Game.Presentation.Match
 
         /// <summary>?fxkeys=1: F8 يجمد اللقطة ويشغل/يطفي كل مؤثرات الشكل (للمقارنة).</summary>
         public static bool FxKeys => Get("fxkeys") == "1";
+
+        /// <summary>?fxdemo=iceshot أو fireshot (واختياري @ثواني بعد الركلة، مثل iceshot@0.6): لقطة مؤثرات مبرمجة تتجمد للتصوير (D-080).</summary>
+        public static string FxDemo => Get("fxdemo");
+
+        /// <summary>?showcase=idle أو kick أو run أو back: صف شخصيات علي الست قريب من الكاميرا للصور (D-081).</summary>
+        public static string Showcase => Get("showcase");
 
         /// <summary>?fxoff=cel,rim,bloom,squash,anticipation,particles (أو all): مؤثرات مطفية لهذا التشغيل (مقارنة وقياس).</summary>
         public static VisualFx FxOff

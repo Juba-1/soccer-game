@@ -1,4 +1,6 @@
 using System;
+using Game.Presentation.Match;
+using Game.Presentation.View.Art;
 using Game.Simulation.Config;
 using Game.Simulation.Netcode;
 using UnityEngine;
@@ -12,20 +14,24 @@ namespace Game.Presentation.Net
     ///
     /// الرسايل (أول بايت):
     ///   من الخادم: 0xF0 بداية [يد، بذرة 8 بايت] · 0xF2 الخصم طلع · 0xF3 الغرفة مليانة
-    ///   بين اللاعبين: 0x01 حزمة مدخلات (InputPacketCodec) · 0x02 تعارف [نسخة البروتوكول، بصمة الإعدادات 8 بايت]
+    ///   بين اللاعبين: 0x01 حزمة مدخلات (InputPacketCodec) · 0x02 تعارف [نسخة البروتوكول، بصمة الإعدادات 8 بايت، هوية النسخة 16،
+    ///   اختيار اللوبي 9: العنصر، ترتيب 3، سكن 3، كم شخصية اختار، أعلام (1 = جاهز، 2 = ثبّت الجهة)]
+    ///
+    /// اللوبي (D-079): نفس الاتصال يفتح في قائمة اللوبي، والتعارف ينرسل من جديد كل ما تغير الاختيار (الخادم يمرر 0x02 بس،
+    /// فما يحتاج أي تعديل فيه). لما الاثنين جاهزين، الاتصال نفسه ينتقل للمباراة (GameSession.PendingOnline).
     /// </summary>
     public sealed class OnlineMatch : IDisposable
     {
         public enum Phase { Connecting, Waiting, Playing, Failed }
 
         private const byte MsgStart = 0xF0, MsgPeerLeft = 0xF2, MsgRoomFull = 0xF3, MsgInput = 0x01, MsgHello = 0x02;
-        private const byte ProtocolVersion = 1;
+        private const byte ProtocolVersion = 2;
 
         private readonly MatchConfig _config;
         private readonly ulong _fingerprint;
         private readonly WebSocketLink _link;
         private readonly byte[] _buffer = new byte[4096];
-        private readonly byte[] _out = new byte[InputPacketCodec.MaxSize + 16];
+        private readonly byte[] _out = new byte[System.Math.Max(InputPacketCodec.MaxSize + 16, 64)];
 
         public Phase Current { get; private set; } = Phase.Connecting;
         public string Error { get; private set; }
@@ -34,6 +40,39 @@ namespace Game.Presentation.Net
         public RollbackSession Session { get; private set; }
         /// <summary>الخصم أكد إن عنده نفس نسخة اللعبة والإعدادات.</summary>
         public bool PeerVerified { get; private set; }
+
+        // ── اللوبي ──
+        /// <summary>في قائمة اللوبي: ما نحسب "الخصم وقف يرد" لين تبدأ المباراة (BeginMatch).</summary>
+        public bool InLobby { get; private set; }
+        /// <summary>الغرفة كانت مليانة (الدخول السريع يجرب الغرفة اللي بعدها).</summary>
+        public bool RoomWasFull { get; private set; }
+        public SquadPick PeerPick { get; private set; }
+        public int PeerPicked { get; private set; }
+        public bool PeerReady { get; private set; }
+        public bool PeerSideLocked { get; private set; }
+        private SquadPick _localPick = SquadPick.Default(TeamElement.Fire);
+        private int _localPicked;
+        private byte _localFlags;
+
+        /// <summary>اللوبي: اختيار هالجهاز تغير؟ ينرسل للخصم (تعارف جديد).</summary>
+        public void SetLobby(SquadPick pick, int picked, bool ready, bool sideLocked)
+        {
+            byte flags = (byte)((ready ? 1 : 0) | (sideLocked ? 2 : 0));
+            if (pick.SameAs(_localPick) && picked == _localPicked && flags == _localFlags) return;
+            _localPick = pick.Clone();
+            _localPicked = picked;
+            _localFlags = flags;
+            if (Current == Phase.Playing) SendHello();
+        }
+
+        /// <summary>المباراة بدأت (المشهد الجديد تحمّل): من الحين نراقب إن الخصم يتقدم.</summary>
+        public void BeginMatch()
+        {
+            InLobby = false;
+            _lastAdvanceAt = Time.unscaledTime;
+        }
+
+        public OnlineMatch(MatchConfig config, string room, bool lobby) : this(config, room) { InLobby = lobby; }
 
         public OnlineMatch(MatchConfig config, string room)
         {
@@ -73,6 +112,7 @@ namespace Game.Presentation.Net
                         Fail("YOUR OPPONENT LEFT");
                         return;
                     case MsgRoomFull:
+                        RoomWasFull = true;
                         Fail("THIS ROOM ALREADY HAS TWO PLAYERS");
                         return;
                     case MsgHello:
@@ -82,6 +122,15 @@ namespace Game.Presentation.Net
                         if (_buffer[1] != ProtocolVersion || fp != _fingerprint || length < 10 + BuildIdLength
                             || !SameBuild(_buffer, 10)) { Fail("YOUR OPPONENT HAS A DIFFERENT GAME VERSION"); return; }
                         PeerVerified = true;
+                        int lobbyAt = 10 + BuildIdLength;
+                        if (length >= lobbyAt + SquadPick.WireLength)
+                        {
+                            var pick = SquadPick.Read(_buffer, lobbyAt);
+                            if (pick != null) PeerPick = pick;
+                            PeerPicked = Math.Min((int)_buffer[lobbyAt + 7], SquadPick.Size);
+                            PeerReady = (_buffer[lobbyAt + 8] & 1) != 0;
+                            PeerSideLocked = (_buffer[lobbyAt + 8] & 2) != 0;
+                        }
                         break;
                     case MsgInput:
                         if (Session == null) break;
@@ -99,7 +148,7 @@ namespace Game.Presentation.Net
             }
             if (Session != null && Session.DesyncFrame >= 0) { Fail("MATCH OUT OF SYNC"); return; }
             if (Current == Phase.Playing && !PeerVerified && Time.unscaledTime - _startedAt > 10f) { Fail("YOUR OPPONENT DIDN'T ANSWER"); return; }
-            if (Current == Phase.Playing && Time.unscaledTime - _lastAdvanceAt > 12f) Fail("YOUR OPPONENT STOPPED RESPONDING");
+            if (Current == Phase.Playing && !InLobby && Time.unscaledTime - _lastAdvanceAt > 12f) Fail("YOUR OPPONENT STOPPED RESPONDING");
         }
 
         private float _startedAt, _lastAdvanceAt;
@@ -108,7 +157,7 @@ namespace Game.Presentation.Net
         public void MarkAdvanced() => _lastAdvanceAt = Time.unscaledTime;
 
         /// <summary>ثواني من آخر تقدم (لو أكثر من نص ثانية: "ننتظر الخصم").</summary>
-        public float StalledSeconds => Current == Phase.Playing ? Time.unscaledTime - _lastAdvanceAt : 0f;
+        public float StalledSeconds => Current == Phase.Playing && !InLobby ? Time.unscaledTime - _lastAdvanceAt : 0f;
 
         // هوية النسخة: نسخة اللعبة + بصمة الإعدادات ما تكفي (كود المحاكاة ممكن يختلف بنفس الإعدادات)
         private const int BuildIdLength = 16;
@@ -154,7 +203,11 @@ namespace Game.Presentation.Net
             _out[1] = ProtocolVersion;
             for (int i = 0; i < 8; i++) _out[2 + i] = (byte)(_fingerprint >> (8 * i));
             Array.Copy(BuildId, 0, _out, 10, BuildIdLength);
-            _link.Send(_out, 10 + BuildIdLength);
+            int at = 10 + BuildIdLength;
+            _localPick.Write(_out, at);
+            _out[at + 7] = (byte)_localPicked;
+            _out[at + 8] = _localFlags;
+            _link.Send(_out, at + SquadPick.WireLength);
         }
 
         private void Fail(string message)

@@ -13,15 +13,16 @@ using Pointer = UnityEngine.InputSystem.Pointer;
 namespace Game.Presentation.Hud
 {
     /// <summary>
-    /// القوائم: الرئيسية (فوق مباراة عرض الكمبيوتر ضد نفسه)، الإيقاف، ونهاية المباراة.
+    /// قوائم داخل المباراة (الإيقاف، نهاية المباراة، حالة الأونلاين) والإعدادات والأزرار (من المباراة أو من الواجهة، FrontEnd).
     /// تشتغل بالكيبورد (أسهم + Enter/Esc) واليد (العصا أو الأسهم + A، Start للإيقاف) والماوس واللمس.
-    /// النصوص بحروف لاتينية بس: خط Russo One ما فيه رموز الأسهم وأزرار سوني.
-    /// الإعدادات تنحفظ (GameSession)، والقرارات (العب، أعد، القائمة) ترجع لـMatchRunner كفعل.
+    /// النصوص بحروف لاتينية بس: خط Russo One ما فيه رموز الأسهم وأزرار سوني. الشكل من MenuArt (D-079).
+    /// الإعدادات تنحفظ (GameSession)، والقرارات (كمّل، أعد، غيّر الشخصيات، القائمة) ترجع لـMatchRunner كفعل.
     /// </summary>
     public sealed class GameMenu
     {
+        /// <summary>Main = فُتحت من الواجهة (FrontEnd): الرجوع يقفلها وترجع الواجهة.</summary>
         public enum Page { None, Main, Pause, FullTime, Controls, Settings, Online }
-        public enum Command { None, Play, Resume, Restart, MainMenu, PlayOnline, Watch, Quit }
+        public enum Command { None, Resume, Restart, MainMenu, PlayOnline, ChangeSquad, Quit }
 
         /// <summary>سطر الحالة في صفحة الأونلاين (ينتظر خصم، انقطع، ...).</summary>
         public string OnlineStatus { get; set; }
@@ -30,9 +31,6 @@ namespace Game.Presentation.Hud
         public bool Online { get; set; }
         /// <summary>صفحة الأونلاين: الاتصال انقطع أو فشل (تطلع "العب مرة ثانية").</summary>
         public bool OnlineFailed { get; set; }
-
-        private static readonly Color Ember = new Color(1f, 0.45f, 0.12f);
-        private static readonly Color Muted = new Color(1f, 1f, 1f, 0.55f);
 
         private sealed class Row
         {
@@ -58,7 +56,7 @@ namespace Game.Presentation.Hud
         /// <summary>تغيّر إعداد يحتاج مباراة جديدة (الملعب أو مدة الشوط).</summary>
         public bool NeedsRestart { get; private set; }
 
-        /// <summary>ثواني من آخر حركة في القائمة (عشان مباراة العرض ما تعيد نفسها واللاعب يتنقل).</summary>
+        /// <summary>ثواني من آخر حركة في القائمة.</summary>
         public float IdleSeconds => Time.unscaledTime - _lastInputAt;
 
         public GameMenu(TeamKit[] kits) { _kits = kits; }
@@ -68,7 +66,7 @@ namespace Game.Presentation.Hud
 
         public void Open(Page page, int[] score = null)
         {
-            if (page == Page.Main || page == Page.Pause) _parent = page;
+            if (page == Page.Pause) _parent = page;
             _page = page;
             _focus = 0;
             _openedAt = Time.unscaledTime;
@@ -79,6 +77,13 @@ namespace Game.Presentation.Hud
             Build();
         }
 
+        /// <summary>الإعدادات أو الأزرار من الواجهة: الرجوع يقفل الصفحة (الواجهة ترجع).</summary>
+        public void OpenSub(Page page)
+        {
+            _parent = Page.Main;
+            Open(page);
+        }
+
         public void Close() => _page = Page.None;
 
         private void Build()
@@ -86,18 +91,6 @@ namespace Game.Presentation.Hud
             _rows.Clear();
             switch (_page)
             {
-                case Page.Main:
-                    Button("KICK OFF", Command.Play);
-#if UNITY_WEBGL && !UNITY_EDITOR
-                    Button("PLAY ONLINE", Command.PlayOnline);
-#endif
-                    Button("WATCH MATCH", Command.Watch);
-                    Button("SETTINGS", Command.None, () => Open(Page.Settings));
-                    Button("CONTROLS", Command.None, () => Open(Page.Controls));
-#if UNITY_STANDALONE && !UNITY_EDITOR
-                    Button("EXIT GAME", Command.Quit);
-#endif
-                    break;
                 case Page.Pause:
                     Button("RESUME", Command.Resume);
                     if (!Online) Button("RESTART MATCH", Command.Restart);
@@ -115,6 +108,7 @@ namespace Game.Presentation.Hud
                     break;
                 case Page.FullTime:
                     if (Online) Button("PLAY AGAIN", Command.PlayOnline); else Button("REMATCH", Command.Restart);
+                    Button("CHANGE CHARACTERS", Command.ChangeSquad);
                     Button("MAIN MENU", Command.MainMenu);
                     break;
                 case Page.Controls:
@@ -123,13 +117,13 @@ namespace Game.Presentation.Hud
             }
         }
 
-        /// <summary>صفحات الإعدادات والأزرار ترجع للصفحة اللي فتحتها (الرئيسية أو الإيقاف).</summary>
-        private Page _parent = Page.Main;
+        /// <summary>صفحات الإعدادات والأزرار ترجع للصفحة اللي فتحتها (الإيقاف، أو الواجهة).</summary>
+        private Page _parent = Page.Pause;
 
         private void GoBack()
         {
             GameSession.Save();   // الويب: الإعدادات تنكتب على القرص بس مع Save
-            Open(_parent);
+            if (_parent == Page.Main) Close(); else Open(_parent);
         }
 
         private void Settings()
@@ -148,7 +142,7 @@ namespace Game.Presentation.Hud
             Option("CAMERA", () => CameraName(GameSession.CameraView),
                 d => { var m = GameSession.CameraView; for (int k = 0; k < Mod(d, 4); k++) m = CameraProfile.Next(m); GameSession.CameraView = m; });
             Option("SCREEN SHAKE", () => GameSession.Shake ? "ON" : "OFF", d => GameSession.Shake = !GameSession.Shake);
-            Option("MATCH AUDIO", () => GameSession.Sound ? "ON" : "OFF", d => GameSession.Sound = !GameSession.Sound);
+            Option("SOUND", () => GameSession.Sound ? "ON" : "OFF", d => GameSession.Sound = !GameSession.Sound);
             // مؤثرات الشكل (D-078): كل واحد بمفتاح
             FxOption("CEL SHADING", VisualFx.Cel);
             FxOption("RIM LIGHT", VisualFx.Rim);
@@ -236,9 +230,11 @@ namespace Game.Presentation.Hud
             if (pressed || (pointer is Mouse && pointer.delta.ReadValue().sqrMagnitude > 0f))
             {
                 Vector2 p = _ui.FromScreen(pointer.position.ReadValue());
+                if (pressed && _backRect.Contains(p)) back = true;
                 for (int i = 0; i < _rows.Count; i++)
                 {
                     if (!_rows[i].Rect.Contains(p)) continue;
+                    if (_focus != i && !pressed) MenuSfx.Play(MenuSfx.Cue.Move, 0.5f);
                     _focus = i;
                     if (!pressed) break;
                     if (_rows[i].Value != null) change = p.x > _rows[i].Rect.center.x ? 1 : -1; else select = true;
@@ -246,165 +242,185 @@ namespace Game.Presentation.Hud
             }
 
             if (move != 0 || change != 0 || select || back) _lastInputAt = Time.unscaledTime;
-            if (move != 0) _focus = Mod(_focus + move, _rows.Count);
+            if (move != 0) { _focus = Mod(_focus + move, _rows.Count); MenuSfx.Play(MenuSfx.Cue.Move); }
             var row = _rows[_focus];
-            if (change != 0 && row.Value != null) row.Change(change);
+            if (change != 0 && row.Value != null) { row.Change(change); MenuSfx.Play(MenuSfx.Cue.Move); }
             if (select)
             {
-                if (row.Value != null) row.Change(1);
-                else if (row.Action != Command.None) return row.Action;
-                else row.Change?.Invoke(0);
+                if (row.Value != null) { row.Change(1); MenuSfx.Play(MenuSfx.Cue.Move); }
+                else if (row.Action != Command.None) { MenuSfx.Play(MenuSfx.Cue.Confirm); return row.Action; }
+                else { MenuSfx.Play(MenuSfx.Cue.Confirm); row.Change?.Invoke(0); }
             }
             if (back)
             {
-                if (_page == Page.Pause) return Command.Resume;
-                if (_page == Page.Controls || _page == Page.Settings) GoBack();
+                if (_page == Page.Pause) { MenuSfx.Play(MenuSfx.Cue.Back); return Command.Resume; }
+                if (_page == Page.Controls || _page == Page.Settings) { MenuSfx.Play(MenuSfx.Cue.Back); GoBack(); }
             }
             return Command.None;
         }
+
+        private Rect _backRect;
+        private static bool Touch => DeviceTier.Low || LaunchOptions.ForceTouch || Application.isMobilePlatform;
+        private static int F(float s) => Mathf.RoundToInt(s * (DeviceTier.Low ? 0.86f : 1f));
 
         public void Draw()
         {
             if (!IsOpen) return;
             var old = _ui.Begin();
             float w = _ui.Width, h = _ui.Height;
-            if (_page == Page.Main)
+            var safe = _ui.Safe;
+            float since = Time.unscaledTime - _openedAt;
+            float enter = MenuArt.Enter(since, 0f, 0.3f);
+            bool sub = _parent == Page.Main;
+
+            // ستارة: الملعب يبان وراها حي. لوح غامق يسار بخط مواجهة (نار فوق ← ثلج تحت) على حافته
+            if (!sub) MenuArt.Fill(new Rect(0f, 0f, w, h), MenuArt.A(MenuArt.Ink, 0.35f * enter));
+            float slabW = Mathf.Min(w * 0.5f, _page == Page.Settings ? w : 900f);
+            if (_page == Page.Settings) slabW = w;
+            float sx = -slabW * (1f - enter);
+            MenuArt.Fill(new Rect(sx, 0f, slabW, h), MenuArt.A(MenuArt.Ink, _page == Page.Settings ? 0.8f : 0.86f));
+            if (_page != Page.Settings)
             {
-                DrawMain(w, h);
-                _ui.End(old);
-                return;
+                int n = 12;
+                for (int i = 0; i < n; i++)
+                    MenuArt.Fill(new Rect(sx + slabW, h * i / n, 8f, h / n + 1f), Color.Lerp(MenuArt.Molten, MenuArt.Glacier, i / (float)(n - 1)));
+                MenuArt.Draw(new Rect(sx + slabW - 60f, 0f, 120f, h), MenuArt.Glow, MenuArt.A(MenuArt.Gold, 0.08f));
             }
 
-            // ستارة: تغميق من اليسار، والملعب يبان وراها حي
-            _ui.Fill(new Rect(0f, 0f, w, h), new Color(0f, 0f, 0f, _page == Page.Main ? 0.25f : 0.45f));
-            float panelW = 760f, x = 110f;
-            _ui.Fill(new Rect(0f, 0f, x + panelW + 60f, h), new Color(0.02f, 0.015f, 0.03f, 0.72f));
-            _ui.Fill(new Rect(x + panelW + 60f, 0f, 6f, h), new Color(Ember.r, Ember.g, Ember.b, 0.8f));
-
-            float y = h * 0.11f;
+            float x = Mathf.Max(safe.x + 30f, w * 0.05f) + sx, y = Mathf.Max(safe.y + 20f, h * 0.06f);
+            float panelW = Mathf.Min(slabW - (x - sx) - 70f, 760f);
+            if (Touch && (_page == Page.Settings || _page == Page.Controls))
+            {
+                _backRect = new Rect(x, y, 150f, 92f);
+                MenuArt.Plate(_backRect, MenuArt.A(MenuArt.Bone, 0.95f), 5f);
+                _ui.Text(_backRect, "BACK", F(34), MenuArt.Ink, TextAnchor.MiddleCenter, 0f);
+            }
+            else _backRect = default;
+            float tx = _backRect.width > 0f ? x + 180f : x;
             switch (_page)
             {
                 case Page.Pause:
-                    _ui.Text(new Rect(x, y, panelW, 90f), "PAUSED", 80, Color.white, TextAnchor.MiddleLeft, 4f);
-                    y += 130f;
+                    _ui.TextOutlined(new Rect(x, y, panelW, 110f), "PAUSED", F(96), MenuArt.Bone, MenuArt.Ink, 5f, TextAnchor.MiddleLeft);
+                    y += 150f;
                     break;
                 case Page.FullTime:
-                    DrawResult(x, y, panelW);
-                    y += 300f;
+                    y = DrawResult(x, y, panelW, w, h, since);
                     break;
                 case Page.Controls:
-                    DrawControls(x, y, panelW, h);
-                    y = h - 170f;
+                    DrawControls(tx, y, panelW, h);
+                    y = h - Mathf.Max(safe.y, 0f) - 130f;
                     break;
                 case Page.Settings:
-                    _ui.Text(new Rect(x, y, panelW, 90f), "SETTINGS", 72, Color.white, TextAnchor.MiddleLeft, 4f);
-                    y += 120f;
+                    _ui.TextOutlined(new Rect(tx, y, panelW, 100f), "SETTINGS", F(80), MenuArt.Bone, MenuArt.Ink, 4.5f, TextAnchor.MiddleLeft);
+                    y += 130f;
                     break;
                 case Page.Online:
-                    _ui.Text(new Rect(x, y, panelW, 40f), "ONLINE  ·  ROOM " + (OnlineRoom ?? "").ToUpperInvariant(), 26, Ember, TextAnchor.MiddleLeft);
-                    _ui.Text(new Rect(x, y + 44f, panelW, 90f), OnlineStatus ?? "", 44, Color.white, TextAnchor.MiddleLeft, 3f);
-                    _ui.Text(new Rect(x, y + 140f, panelW, 70f), "OPEN THE GAME ON A SECOND DEVICE AND PRESS PLAY ONLINE.\nBOTH OF YOU JOIN THE SAME ROOM.", 20, Muted, TextAnchor.UpperLeft, 0f);
-                    y += 240f;
+                    _ui.Text(new Rect(x, y, panelW, 40f), "ONLINE   ROOM " + (OnlineRoom ?? "").ToUpperInvariant(), F(26), MenuArt.Gold, TextAnchor.MiddleLeft, 0f);
+                    _ui.TextOutlined(new Rect(x, y + 50f, panelW, 90f), OnlineStatus ?? "", F(48), MenuArt.Bone, MenuArt.Ink, 3.5f, TextAnchor.MiddleLeft);
+                    _ui.Text(new Rect(x, y + 150f, panelW, 70f), "OPEN THE GAME ON A SECOND DEVICE AND PICK ONLINE.\nBOTH OF YOU JOIN THE SAME ROOM.", F(20), MenuArt.Mute, TextAnchor.UpperLeft, 0f);
+                    y += 250f;
                     break;
             }
 
-            // الصفوف تتقلص لو الشاشة قصيرة (الجوال)، بس ما تصغر عن حجم الإصبع
-            float step = Mathf.Clamp((h - 88f - y) / Mathf.Max(1, _rows.Count), 50f, 74f);
-            float rowH = step - 8f, k = step / 74f;
-
+            // الصفوف: لو ما تكفي بعمود واحد (الإعدادات على الجوال) تنقسم أعمدة. الصف ما يصغر عن حجم الإصبع
+            float bottom = h - Mathf.Max(safe.y, 0f) - (Touch ? 20f : 90f);
+            float minStep = Touch ? 90f : 56f, maxStep = 92f;
+            int perCol = Mathf.Max(1, Mathf.FloorToInt((bottom - y) / minStep));
+            int cols = Mathf.CeilToInt(_rows.Count / (float)perCol);
+            int rowsPerCol = Mathf.CeilToInt(_rows.Count / (float)cols);
+            float step = Mathf.Clamp((bottom - y) / rowsPerCol, minStep, maxStep);
+            float colGap = 40f;
+            float colW = cols == 1 ? panelW : Mathf.Min(720f, (w - (x - sx) * 2f - colGap * (cols - 1)) / cols);
+            float rowH = step - (Touch ? 14f : 12f);
+            float t = Time.unscaledTime;
             for (int i = 0; i < _rows.Count; i++)
             {
                 var row = _rows[i];
                 bool focus = i == _focus;
-                row.Rect = new Rect(x, y, panelW, rowH);
+                int c = i / rowsPerCol, rI = i % rowsPerCol;
+                float e2 = MenuArt.Enter(since, 0.03f * i, 0.28f);
+                float rx = x + c * (colW + colGap) - (1f - e2) * 60f + (focus ? 16f : 0f);
+                row.Rect = new Rect(rx, y + rI * step, colW, rowH);
                 if (focus)
                 {
-                    _ui.Panel(row.Rect, new Color(1f, 1f, 1f, 0.1f));
-                    _ui.Fill(new Rect(x, y + rowH * 0.15f, 6f, rowH * 0.7f), Ember);
+                    MenuArt.Draw(new Rect(row.Rect.x - 24f, row.Rect.y - 18f, row.Rect.width + 48f, row.Rect.height + 36f), MenuArt.Glow, MenuArt.A(MenuArt.Molten, 0.3f + 0.08f * Mathf.Sin(t * 4f)));
+                    MenuArt.Plate(row.Rect, MenuArt.Gold, 6f);
+                    MenuArt.Draw(new Rect(row.Rect.x + rowH * 0.18f, row.Rect.y, 12f, row.Rect.height), MenuArt.SlantTex, MenuArt.Molten);
                 }
-                _ui.Text(new Rect(x + 30f, y, panelW * 0.5f, rowH), row.Label, Mathf.RoundToInt((row.Value == null ? 34 : 28) * k),
-                    focus ? Color.white : new Color(1f, 1f, 1f, 0.78f), TextAnchor.MiddleLeft);
+                else MenuArt.Plate(row.Rect, MenuArt.A(MenuArt.Bone, 0.07f), 3f, false, 0.6f);
+                float fs = row.Value == null ? Mathf.Min(38f, rowH * 0.48f) : Mathf.Min(30f, rowH * 0.42f);
+                _ui.Text(new Rect(row.Rect.x + 40f, row.Rect.y, colW * 0.6f, rowH), row.Label, F(fs), focus ? MenuArt.Ink : MenuArt.Bone, TextAnchor.MiddleLeft, focus ? 0f : 2f);
                 if (row.Value != null)
                 {
                     string v = row.Value();
-                    _ui.Text(new Rect(x + panelW * 0.45f, y, panelW * 0.5f, rowH), focus ? $"<  {v}  >" : v, Mathf.RoundToInt(28 * k), focus ? Ember : Muted, TextAnchor.MiddleRight);
+                    bool on = v == "ON";
+                    Color vc = focus ? MenuArt.Ink : v == "OFF" ? MenuArt.Mute : on ? MenuArt.Gold : MenuArt.Bone;
+                    _ui.Text(new Rect(row.Rect.x + colW * 0.4f, row.Rect.y, colW * 0.6f - 36f, rowH), focus ? $"<  {v}  >" : v, F(Mathf.Min(28f, rowH * 0.4f)), vc, TextAnchor.MiddleRight, 0f);
                 }
-                y += step;
             }
 
+            float footY = h - Mathf.Max(safe.y, 0f) - 64f;
             if (NeedsRestart && _parent == Page.Pause && (_page == Page.Pause || _page == Page.Settings))
-                _ui.Text(new Rect(x, y + 10f, panelW, 30f), "ARENA AND HALF LENGTH START WITH THE NEXT MATCH", 18, Muted, TextAnchor.MiddleLeft, 0f);
-            if (!Game.Presentation.Match.DeviceTier.Low)
-                _ui.Text(new Rect(x, h - 70f, panelW, 30f), "UP / DOWN  SELECT     LEFT / RIGHT  CHANGE     ENTER / A  CONFIRM     ESC / START  BACK", 16, new Color(1f, 1f, 1f, 0.4f), TextAnchor.MiddleLeft, 0f);
+                _ui.Text(new Rect(x, footY - 40f, w - x * 2f, 30f), "ARENA AND HALF LENGTH START WITH THE NEXT MATCH", F(18), MenuArt.Mute, TextAnchor.MiddleLeft, 0f);
+            if (!Touch)
+                _ui.Text(new Rect(x, footY, w - x - 40f, 40f), "UP / DOWN  SELECT     LEFT / RIGHT  CHANGE     ENTER / A  CONFIRM     ESC / B  BACK", F(18), MenuArt.Mute, TextAnchor.MiddleLeft, 0f);
             _ui.End(old);
         }
 
-        private void DrawMain(float w, float h)
-        {
-            BroadcastArt.Scrim(w, h);
-            bool mobile = DeviceTier.Low;
-            float k = Mathf.Min(h / 1080f, w / 1650f);
-            float x = Mathf.Max(_ui.Safe.x + 24f, w * .052f);
-            float y = mobile ? Mathf.Max(_ui.Safe.y + 5, h * .035f) : (h - 914f*k)*.5f;
-            float width = 595f*k;
-            Color ink = BroadcastArt.Ink;
-            var gold = BroadcastArt.Citrus;
-            bool fire = GameSession.Arena == ArenaKind.Fire;
-
-            // Tie the wordmark and selection to the slanted edge of the score bug.
-            for (int j=0; j<3; j++)
-                BroadcastArt.Tab(new Rect(x + j*16*k, y+8*k, 10*k, 21*k), j==0 ? gold : j==1 ? Ember : BroadcastArt.Flare);
-            _ui.Text(new Rect(x+63*k,y,width,36*k), "ARCADE SOCCER     /     3 v 3", Mathf.RoundToInt(23*k), Color.white, TextAnchor.MiddleLeft, 0);
-            var old = GUI.matrix;
-            var italic = Matrix4x4.identity;
-            italic.m01 = -.115f;
-            italic.m03 = (y+245*k)*.115f;
-            GUI.matrix = old * italic;
-            _ui.Text(new Rect(x-4*k, y+58*k,width,120*k), fire ? "VOLCANO" : "CLASSIC", Mathf.RoundToInt(119*k), Color.white, TextAnchor.MiddleLeft, 4*k);
-            _ui.Text(new Rect(x-4*k, y+165*k,width,120*k), "ARENA", Mathf.RoundToInt(119*k), fire ? gold : BroadcastArt.Ice, TextAnchor.MiddleLeft, 4*k);
-            GUI.matrix = old;
-            float crestY = y+318*k;
-            for (int i=0; i<2; i++)
-            {
-                float cx = x+(i==0 ? 0 : 334)*k;
-                Color color = i==0 ? BroadcastArt.Ice : BroadcastArt.Flare;
-                BroadcastArt.Crest(new Rect(cx,crestY,64*k,64*k), i, color);
-                _ui.Text(new Rect(cx+73*k,crestY,220*k,64*k), _kits[i].Name, Mathf.RoundToInt(21*k), Color.white, TextAnchor.MiddleLeft, 0);
-            }
-            _ui.Text(new Rect(x+252*k,crestY,68*k,64*k), "VS", Mathf.RoundToInt(20*k), Muted, TextAnchor.MiddleCenter, 0);
-            float firstY = y + (mobile ? 405 : 438)*k;
-            float step = mobile ? Mathf.Min(86f, (_ui.Safe.yMax - firstY - 9f) / _rows.Count) : Mathf.Min(95f, 429f / _rows.Count)*k;
-            for (int i=0; i<_rows.Count; i++)
-            {
-                var row = _rows[i];
-                bool active = i==_focus;
-                float entry = GameSession.Shake ? 1f - Mathf.SmoothStep(0f,1f,Mathf.Clamp01((Time.unscaledTime-_openedAt-i*.032f)/.24f)) : 0f;
-                float rx=x-42*k*entry + (active ? 13*k : 0);
-                row.Rect = new Rect(rx, firstY+step*i, width, step-10*k);
-                if (active)
-                {
-                    BroadcastArt.Tab(new Rect(rx-7*k,row.Rect.y+6*k,width,row.Rect.height), fire ? new Color(.96f,.25f,.074f) : new Color(.09f,.35f,.96f));
-                    BroadcastArt.Tab(row.Rect, fire ? gold : BroadcastArt.Ice);
-                }
-                else BroadcastArt.Tab(row.Rect,new Color(.14f,.17f,.25f,.65f));
-                Color text = active ? ink : Color.white;
-                _ui.Text(new Rect(rx+44*k,row.Rect.y,width*.75f,row.Rect.height),row.Label,Mathf.RoundToInt((active?37:30)*k*(mobile ? 1.15f : 1f)), text, TextAnchor.MiddleLeft,0);
-                if (active) _ui.Text(new Rect(row.Rect.xMax-105*k,row.Rect.y,70*k,row.Rect.height),">>",Mathf.RoundToInt(32*k),ink,TextAnchor.MiddleRight,0);
-            }
-            if (!DeviceTier.Low)
-                _ui.Text(new Rect(x,y+890*k,width,32*k),"W / S   SELECT          ENTER   CONFIRM",Mathf.RoundToInt(18*k), new Color(.78f,.83f,.93f,.8f), TextAnchor.MiddleLeft,0);
-            if (IdleSeconds >= 12f)
-                _ui.Text(new Rect(w-width-54*k,h-73*k,width,40*k),"LIVE   /   CPU MATCH",Mathf.RoundToInt(20*k),Color.white, TextAnchor.MiddleRight);
-        }
-
-        private void DrawResult(float x, float y, float panelW)
+        /// <summary>نهاية المباراة: الفائز بألوان عنصره، النتيجة كبيرة، وقائد الفائز واقف يمين فوق الملعب.</summary>
+        private float DrawResult(float x, float y, float panelW, float w, float h, float since)
         {
             int a = _finalScore != null ? _finalScore[0] : 0, b = _finalScore != null ? _finalScore[1] : 0;
-            string title = a == b ? "DRAW" : (a > b ? _kits[0].Short : _kits[1].Short) + " WINS";
-            Color c = a == b ? Color.white : (a > b ? _kits[0].Primary : _kits[1].Primary);
-            _ui.Text(new Rect(x, y, panelW, 40f), "FULL TIME", 30, Ember, TextAnchor.MiddleLeft);
-            _ui.Text(new Rect(x, y + 44f, panelW, 100f), title, 92, Color.Lerp(c, Color.white, 0.25f), TextAnchor.MiddleLeft, 4f);
-            _ui.Text(new Rect(x, y + 160f, panelW, 80f), $"{_kits[0].Short}  {a}  -  {b}  {_kits[1].Short}", 56, Color.white, TextAnchor.MiddleLeft, 3f);
+            int win = a == b ? -1 : a > b ? 0 : 1;
+            var wk = win >= 0 ? _kits[win] : null;
+            // قائد الفائز (أو قائدين التعادل) على يمين الشاشة
+            float ch = h * 0.84f;
+            float pop = MenuArt.Enter(since, 0.15f, 0.5f);
+            for (int team = 0; team < 2; team++)
+            {
+                if (win >= 0 && team != win) continue;
+                var cap = CaptainOf(team);
+                if (cap == null) continue;
+                float cx = win >= 0 ? w * 0.74f : w * (team == 0 ? 0.64f : 0.86f);
+                MenuArt.Character(_ui, cap, new Rect(cx - ch * 0.5f + (1f - pop) * 200f, h - ch, ch, ch), Time.unscaledTime, new Color(1f, 1f, 1f, pop), true);
+            }
+            _ui.Text(new Rect(x, y, panelW, 40f), "FULL TIME", F(30), MenuArt.Gold, TextAnchor.MiddleLeft, 0f);
+            string title = win < 0 ? "DRAW" : wk.Name + "\nWIN";
+            Color top = win < 0 ? MenuArt.Bone : MenuArt.Light(wk.Element), bottom = win < 0 ? MenuArt.Mute : MenuArt.Main(wk.Element);
+            float bp = MenuArt.Pop(since, 0.05f, 0.4f);
+            int fs = Mathf.RoundToInt(F(win < 0 ? 110 : 78) * Mathf.Lerp(0.7f, 1f, bp));
+            _ui.TextTwoTone(new Rect(x, y + 44f, panelW, win < 0 ? 130f : 190f), title, fs, top, bottom, MenuArt.Ink, 5f, 0.5f, TextAnchor.MiddleLeft);
+            y += win < 0 ? 190f : 250f;
+            // النتيجة: شارة كل فريق بلونه
+            float bw = 150f, bh = 84f;
+            float[] px = { x, x + bw + 300f };
+            for (int team = 0; team < 2; team++)
+            {
+                var k = _kits[team];
+                var r = new Rect(px[team], y, bw, bh);
+                MenuArt.Plate(r, MenuArt.Main(k.Element), 6f);
+                _ui.TextOutlined(r, k.Short, F(40), Color.white, MenuArt.Ink, 3f);
+            }
+            _ui.TextOutlined(new Rect(x + bw + 10f, y - 14f, 110f, bh + 28f), a.ToString(), F(80), MenuArt.Bone, MenuArt.Ink, 4f);
+            _ui.Text(new Rect(x + bw + 120f, y, 60f, bh), "-", F(60), MenuArt.Mute, TextAnchor.MiddleCenter, 0f);
+            _ui.TextOutlined(new Rect(x + bw + 180f, y - 14f, 110f, bh + 28f), b.ToString(), F(80), MenuArt.Bone, MenuArt.Ink, 4f);
+            y += bh + 50f;
+            if (Online && OnlineFailed && !string.IsNullOrEmpty(OnlineStatus))
+            {
+                _ui.Text(new Rect(x, y - 20f, panelW, 36f), OnlineStatus, F(22), MenuArt.Gold, TextAnchor.MiddleLeft, 0f);
+                y += 30f;
+            }
+            return y;
+        }
+
+        /// <summary>قائد الفريق من تشكيلة المباراة (GameSession)، أو أول شخصية في عنصره.</summary>
+        private RosterCharacter CaptainOf(int team)
+        {
+            var e = _kits[team].Element;
+            var pick = GameSession.Squads[team];
+            if (pick != null && pick.Element == e && pick.Valid) return pick.At(0);
+            var roster = CharacterRoster.OfElement(e);
+            return roster.Length > 1 ? roster[1] : roster.Length > 0 ? roster[0] : null;
         }
 
         private static readonly string[,] TouchLines = new string[,]
@@ -435,16 +451,18 @@ namespace Game.Presentation.Hud
                 { "PAUSE", "START / MENU  ·  ESC / P" },
             };
 
+
         private void DrawControls(float x, float y, float panelW, float h)
         {
-            _ui.Text(new Rect(x, y, panelW, 60f), "CONTROLS", 56, Color.white, TextAnchor.MiddleLeft, 3f);
+            _ui.TextOutlined(new Rect(x, y, panelW, 90f), "CONTROLS", F(72), MenuArt.Bone, MenuArt.Ink, 4f, TextAnchor.MiddleLeft);
             string[,] lines = DeviceTier.Low || LaunchOptions.ForceTouch ? TouchLines : PadLines;
-            float ly = y + 80f;
-            float lineStep = Mathf.Min(50f, (h - 190f - ly) / lines.GetLength(0));
+            float ly = y + 110f;
+            float lineStep = Mathf.Min(54f, (h - 160f - ly) / lines.GetLength(0));
             for (int i = 0; i < lines.GetLength(0); i++)
             {
-                _ui.Text(new Rect(x, ly, panelW * 0.5f, 40f), lines[i, 0], 22, Muted, TextAnchor.MiddleLeft, 0f);
-                _ui.Text(new Rect(x + panelW * 0.34f, ly, panelW * 0.66f, 40f), lines[i, 1], 20, Color.white, TextAnchor.MiddleRight, 0f);
+                if (i % 2 == 0) MenuArt.Fill(new Rect(x - 16f, ly - 4f, panelW + 32f, lineStep), MenuArt.A(MenuArt.Bone, 0.04f));
+                _ui.Text(new Rect(x, ly, panelW * 0.5f, lineStep - 8f), lines[i, 0], F(22), MenuArt.Gold, TextAnchor.MiddleLeft, 0f);
+                _ui.Text(new Rect(x + panelW * 0.3f, ly, panelW * 0.7f, lineStep - 8f), lines[i, 1], F(20), MenuArt.Bone, TextAnchor.MiddleRight, 0f);
                 ly += lineStep;
             }
         }

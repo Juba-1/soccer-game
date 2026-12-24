@@ -21,6 +21,35 @@ namespace Game.Presentation.Match
     {
         public enum Mode : byte { Menu = 0, Match = 1, Online = 2 }
 
+        /// <summary>نوع المباراة اللي اختارها اللاعب من القائمة (D-079).</summary>
+        public enum PlayMode : byte { Quick = 0, Versus = 1, Online = 2 }
+        public static PlayMode Play = PlayMode.Quick;
+
+        /// <summary>
+        /// تشكيلة كل فريق في المباراة الجاية: [0] = فريق اليد 0 (اللاعب الأول)، [1] = فريق اليد 1 (الثاني أو الكمبيوتر).
+        /// تتعبى من قائمة الاختيار، وMatchRunner يبني منها الأطقم (عرض فقط، D-079).
+        /// </summary>
+        public static readonly SquadPick[] Squads = InitialSquads();
+
+        private static SquadPick[] InitialSquads()
+        {
+            var p1 = SquadPick.LoadSaved();
+            return new[] { p1, SquadPick.Default(SquadPick.Other(p1.Element)) };
+        }
+
+        /// <summary>أطقم المباراة من التشكيلتين.</summary>
+        public static View.Art.TeamKit[] MatchKits => MatchSquads.Build(Squads[0], Squads[1]);
+
+        /// <summary>اتصال اللوبي اللي ينتقل للمباراة الأونلاين بعد ما الاثنين يجهزون (يعيش بين تحميل المشهدين).</summary>
+        public static Net.OnlineMatch PendingOnline;
+
+        /// <summary>الأونلاين من اللوبي: الغرفة، عشان "العب مرة ثانية" يرجع لنفس اللوبي.</summary>
+        public static string LobbyRoom;
+
+        /// <summary>الشاشة اللي تفتح فيها القائمة بعد الرجوع (null = العنوان أول مرة، وبعدها الرئيسية).</summary>
+        public static string FrontEndStart;
+        public static bool TitleSeen;
+
         private const string DifficultyKey = "settings.difficulty";
         private const string ArenaKey = "settings.arena";
         private const string CameraKey = "camera.mode.v2";
@@ -53,7 +82,7 @@ namespace Game.Presentation.Match
         // القيم محفوظة في الذاكرة (القراءة كل إطار ما تكلف شي)، والتغيير ينكتب في PlayerPrefs على طول.
         // خيار الرابط (?arena= ?cam=) يحدد البداية بس، وبعدها اللاعب يقدر يغيرها من القائمة.
         private static CpuLevel _difficulty = (CpuLevel)Mathf.Clamp(PlayerPrefs.GetInt(DifficultyKey, (int)CpuLevel.Normal), 0, 2);
-        private static ArenaKind _arena = LaunchOptions.ArenaOverride ?? (ArenaKind)Mathf.Clamp(PlayerPrefs.GetInt(ArenaKey, (int)ArenaKind.Fire), 0, 1);
+        private static ArenaKind _arena = LaunchOptions.ArenaOverride ?? (ArenaKind)Mathf.Clamp(PlayerPrefs.GetInt(ArenaKey, (int)ArenaKind.Fire), 0, 2);
         private static CameraMode _camera = CameraProfile.Sanitize(LaunchOptions.CameraOverride ?? PlayerPrefs.GetInt(CameraKey, (int)CameraMode.Arena));
         private static bool _shake = PlayerPrefs.GetFloat(ShakeKey, 1f) > 0.5f;
         private static bool _sound = PlayerPrefs.GetInt(SoundKey, 1) != 0;

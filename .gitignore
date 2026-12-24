@@ -37,3 +37,6 @@ unity/Assets/ThirdParty/RohrMocap/
 unity/Assets/ThirdParty/RohrMocap.meta
 # الحركات المنقولة منها لهيكل لاعبنا (tools/thirdparty/bake_mocap.sh): داخل البناء فقط
 unity/Assets/Game/Presentation/Resources/Characters/FootballerMocap*
+# ملف الأطقم (شخصيات علي على هيكل لاعبنا، D-081): يتولد وقت البناء من tools/art/build_roster.sh
+unity/Assets/Game/Presentation/Resources/Characters/Roster/
+unity/Assets/Game/Presentation/Resources/Characters/Roster.meta

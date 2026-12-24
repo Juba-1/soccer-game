@@ -146,26 +146,32 @@ namespace Game.Presentation.View.Fx
             }
         }
 
+        // شكل أثر الكرة القريب حسب العنصر (D-080).
+        internal enum WakeStyle { Fire = 0, Wind = 1, Ice = 2 }
+
         // Wind wraps around the ball. Fire splits into two angular, flaring tongues.
+        // Ice: two jagged, saw-toothed blades, like frost cracking open behind the ball.
         // Only the near section is procedural. The actual trail retains all changes of direction.
-        public void Wake(Vector3 ball, Vector3 velocity, Color ink, bool wind, float length)
+        public void Wake(Vector3 ball, Vector3 velocity, Color ink, WakeStyle style, float length)
         {
             if (length < 0.5f) return;
             Vector3 forward = velocity.normalized;
             Vector3 side = Vector3.Cross(forward, Vector3.up).normalized;
             if (side.sqrMagnitude < 0.01f) return;
-            int steps = DeviceTier.Low ? 6 : 12;
+            bool wind = style == WakeStyle.Wind, ice = style == WakeStyle.Ice;
+            int steps = DeviceTier.Low ? 6 : (ice ? 16 : 12);
             for (int k = -1; k <= 1; k += 2)
             {
                 for (int i = 0; i <= steps; i++)
                 {
                     float u = i / (float)steps;
-                    float spread = wind ? Mathf.Cos(4.7f * u) : 0.67f + 0.46f * Mathf.Sin(8f * u);
-                    float lift = wind ? k * 0.24f * Mathf.Sin(4.7f * u) : 0.32f * u * u;
+                    float saw = Mathf.Abs(Mathf.Repeat(u * 4f + (k > 0 ? 0.5f : 0f), 1f) - 0.5f) * 2f;
+                    float spread = wind ? Mathf.Cos(4.7f * u) : ice ? 0.5f + 0.55f * saw : 0.67f + 0.46f * Mathf.Sin(8f * u);
+                    float lift = wind ? k * 0.24f * Mathf.Sin(4.7f * u) : ice ? 0.12f * u : 0.32f * u * u;
                     var p = ball - forward * (0.22f + u * length) +
                             side * (k * (0.3f + 0.35f * u) * spread) + Vector3.up * lift;
                     p.y = Mathf.Max(p.y, 0.075f);
-                    float width = 0.17f * Mathf.Sin(Mathf.PI * u) * (1f - 0.62f * u);
+                    float width = (ice ? 0.13f : 0.17f) * Mathf.Sin(Mathf.PI * u) * (1f - 0.62f * u);
                     Pair(p, side + Vector3.up * (k * 0.45f), width, ink, i > 0);
                 }
             }

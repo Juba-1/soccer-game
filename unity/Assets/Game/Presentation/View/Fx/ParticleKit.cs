@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Game.Presentation.View.Fx
 {
     /// <summary>شكل الجزيء في شيدر Game/Particle (يترسم رياضياً، بدون خامات).</summary>
-    public enum ParticleShape { Soft = 0, Ring = 1, Star = 2, Streak = 3, Crack = 4 }
+    public enum ParticleShape { Soft = 0, Ring = 1, Star = 2, Streak = 3, Crack = 4, Shard = 5, Frost = 6, Snowflake = 7, Flame = 8, FrostLine = 9 }
 
     /// <summary>
     /// يصنع أنظمة جزيئات (ParticleSystem) جاهزة من الكود بشيدرنا. كل المؤثرات (الملعب والضربات) تمر من هنا،
@@ -87,9 +87,18 @@ namespace Game.Presentation.View.Fx
             return g;
         }
 
+        /// <summary>تدرج صقيع: أبيض ← أزرق ثلجي ← يختفي (شظايا وصقيع وندف).</summary>
+        public static Gradient Frost()
+        {
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(new Color(1f, 1f, 1f), 0f), new GradientColorKey(new Color(0.7f, 0.92f, 1f), 0.4f), new GradientColorKey(new Color(0.35f, 0.65f, 1f), 1f) },
+                      new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0.85f, 0.55f), new GradientAlphaKey(0f, 1f) });
+            return g;
+        }
+
         /// <summary>يطلق جزيئات بموقع وسرعة واتجاه عشوائي داخل مخروط (عشوائية عرض، مو محاكاة).</summary>
         public static void Burst(ParticleSystem ps, int count, Vector3 position, Vector3 direction, float spreadDegrees,
-            float speedMin, float speedMax, float sizeMin, float sizeMax, float lifeMin, float lifeMax, Color color, float positionJitter = 0f)
+            float speedMin, float speedMax, float sizeMin, float sizeMax, float lifeMin, float lifeMax, Color color, float positionJitter = 0f, float rotationRange = 360f)
         {
             if (!Game.Presentation.Match.GameSession.Has(Game.Presentation.Match.VisualFx.Particles)) return;   // مفتاح الجزيئات (D-078)
             var p = new ParticleSystem.EmitParams { applyShapeToPosition = false };
@@ -103,7 +112,7 @@ namespace Game.Presentation.View.Fx
                 p.startSize = Random.Range(sizeMin, sizeMax);
                 p.startLifetime = Random.Range(lifeMin, lifeMax);
                 p.startColor = color;
-                p.rotation = Random.Range(0f, 360f);
+                p.rotation = Random.Range(-0.5f, 0.5f) * rotationRange;   // ألسنة النار تبقى واقفة (مدى صغير)
                 ps.Emit(p, 1);
             }
         }

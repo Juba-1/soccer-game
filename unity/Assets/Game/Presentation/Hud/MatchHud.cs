@@ -121,7 +121,7 @@ namespace Game.Presentation.Hud
                 float name = start + (home ? 70f : 75f);
                 Color highlight = home ? BroadcastArt.Ice : BroadcastArt.Flare;
                 BroadcastArt.Tab(new Rect(start,y,270f,height), Color.Lerp(BroadcastArt.Ink,kit.Primary,.29f));
-                BroadcastArt.Crest(new Rect(logo, y+3f, 60f,60f),team,highlight);
+                BroadcastArt.Crest(new Rect(logo, y+3f, 60f,60f),_kits[team].Element,highlight);
                 Label(new Rect(name,y,125f,height),kit.Short,38,Color.white,TextAnchor.MiddleCenter);
                 BroadcastArt.Tab(new Rect(score,y,76f,height), kit.Primary);
                 Label(new Rect(score,y-1f,76f,height),Num(state.Score[team]),46,Color.white,TextAnchor.MiddleCenter);
@@ -211,8 +211,8 @@ namespace Game.Presentation.Hud
             if (goal)
             {
                 int team = 1-state.KickoffTeam;
-                BroadcastArt.Crest(new Rect(x+42,y-40,80,80),team,ink);
-                BroadcastArt.Crest(new Rect(x+ww-122,y-40,80,80),team,ink);
+                BroadcastArt.Crest(new Rect(x+42,y-40,80,80),_kits[team].Element,ink);
+                BroadcastArt.Crest(new Rect(x+ww-122,y-40,80,80),_kits[team].Element,ink);
             }
             Label(new Rect(x,y-(big?57:31),ww,big?81:62), text, big?65:31, new Color(1,1,1,k),TextAnchor.MiddleCenter,true);
             if (big && sub != null) Label(new Rect(x,y+20,ww,28),sub,20,ink,TextAnchor.MiddleCenter);
