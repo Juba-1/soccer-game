@@ -98,6 +98,8 @@ def cut(o, planes):
     for co, no in planes:
         geom = list(bm.verts) + list(bm.edges) + list(bm.faces)
         bmesh.ops.bisect_plane(bm, geom=geom, plane_co=Vector(co), plane_no=Vector(no), dist=1e-5)
+    # القص يطلع وجوه بأضلاع كثيرة، والنفخ بعده يخليها مو مستوية: Unity كان يرميها (فتحات في الجسم)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
     bm.to_mesh(o.data); bm.free()
 
 def xcut(x): return [((x, 0, 0), (1, 0, 0)), ((-x, 0, 0), (1, 0, 0))]

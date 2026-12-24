@@ -145,12 +145,12 @@ jobs:
       - name: Retarget the mocap clips onto our player (build only, never committed)
         run: tools/thirdparty/bake_mocap.sh /tmp/mocap
       - name: Build the roster kit + Blender preview sheets (D-081)
-        run: tools/art/build_roster.sh roster-sheets
+        run: tools/art/build_roster.sh /tmp/roster-sheets   # برا المستودع: unity-builder يرفض فرع فيه ملفات جديدة
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: roster-sheets
-          path: roster-sheets
+          path: /tmp/roster-sheets
           if-no-files-found: ignore
           retention-days: 14
       - uses: game-ci/unity-builder@v4
