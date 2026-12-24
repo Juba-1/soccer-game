@@ -1,0 +1,9 @@
+{
+  "name": "soccer-netserver",
+  "private": true,
+  "type": "module",
+  "description": "Serves the web build and relays online match packets between two players in a room (test server for Codespaces).",
+  "dependencies": {
+    "ws": "8.18.3"
+  }
+}
