@@ -73,14 +73,14 @@ namespace Game.Presentation.View.Fx
             {
                 var p = state.Players[i];
                 if (p.Team != team) continue;
-                Vector3 pos = view.PlayerPosition(i);
+                Vector3 pos = WorldSpace.ToWorld(p.Position);   // من الحالة: المجسمات ما انرسمت للحين
                 sideSum += pos.x;
                 if (p.IsGoalkeeper) continue;
                 if (pos.sqrMagnitude < best) { best = pos.sqrMagnitude; kicker = i; }
             }
             float attack = sideSum > 0f ? -1f : 1f;
             _dir = new Vector3(attack, 0f, 0.14f).normalized;
-            Vector3 foot = kicker >= 0 ? view.PlayerPosition(kicker) : Vector3.zero;
+            Vector3 foot = kicker >= 0 ? WorldSpace.ToWorld(state.Players[kicker].Position) : Vector3.zero;
             _start = new Vector3(foot.x, 0f, foot.z) + _dir * 0.8f;
             _focus = _start + _dir * 7.5f;
             _ball = _focus;
