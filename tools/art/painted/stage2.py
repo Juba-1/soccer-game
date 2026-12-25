@@ -193,6 +193,9 @@ def main(cid):
         for s_,w_ in(('L',np.clip(.5+x/120,0,1)),('R',np.clip(.5-x/120,0,1))): B['UpperLeg.'+s_]=B['UpperLeg.'+s_]+cp*h*w_
     tw=sum(B.values()); names=list(B); Wt=np.stack([B[k_]/tw for k_ in names],1)
     top4=np.sort(Wt,1)[:,-4][:,None]; Wt=np.where(Wt>=top4,Wt,0); Wt/=Wt.sum(1,keepdims=True)
+    # the drawing's Z points down and the rig's up: that mirrors the winding, so turn the faces back outwards
+    fo_=vm[fi]; t=rest[fo_]
+    if np.einsum('ij,ij->i',t[:,0],np.cross(t[:,1],t[:,2])).sum()<0: fi=fi[:,::-1]
     np.savez_compressed(f'/tmp/char_{name}.npz',rest=rest.astype(np.float32),f=vm[fi],uvl=(uvpx/SIZE)[fi].astype(np.float32),uv=(uvpx/SIZE).astype(np.float32),w=Wt.astype(np.float32),names=np.array(names),
         joints=np.array(jr),src=vm)
     print(cid,'tris',len(fi),'verts',len(vm),'pages',at.atlas_count,'charts',at.chart_count,'top',rest[:,2].max().round(3),'t',round(time.time()-t0,1),flush=True)

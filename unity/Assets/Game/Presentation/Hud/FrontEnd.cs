@@ -972,23 +972,29 @@ namespace Game.Presentation.Hud
             MenuArt.TickMotes(w, h, w * 0.5f);
             MenuArt.DrawMotes();
             float t = Time.unscaledTime;
-            for (int side = 0; side < 2; side++)
+            // الشخصيات كلها أول (الجهتين)، ثم اللوحات فوقها: كتف الجهة الثانية ما يغطي اسم الأولى
+            for (int i = 0; i < 4; i++)
             {
+                int side = i & 1;
                 var e = side == 0 ? TeamElement.Fire : TeamElement.Ice;
                 bool hovered = _hover[0] == e || (_hover[1] == e && (Versus || Online));
                 bool locked = (_sideLocked[0] && _hover[0] == e) || (_sideLocked[1] && _hover[1] == e);
                 var roster = CharacterRoster.OfElement(e);
                 float cx = side == 0 ? w * 0.27f : w * 0.73f;
-                float big = h * 0.86f * (hovered ? 1.03f : 1f);
+                float big = Mathf.Min(h * 0.86f, w * 0.5f) * (hovered ? 1.03f : 1f);
                 float small = big * 0.84f;
                 float baseY = h * 0.8f;   // خط لوحة الاسم. الشخصيات نفسها واقفة على حافة الشاشة (ما يبان خط القص)
                 Color dim = hovered ? Color.white : new Color(0.5f, 0.5f, 0.55f, 1f);
                 float enter = MenuArt.Enter(Since, 0.08f * side, 0.45f);
                 float slide = (1f - enter) * (side == 0 ? -w * 0.25f : w * 0.25f);
-                // الاثنين ورا ثم القائد قدام
-                MenuArt.Character(_ui, roster[0], new Rect(cx - small * 0.98f + slide, h - small, small, small), t + 1f, dim * new Color(0.8f, 0.8f, 0.85f, 1f), false);
-                MenuArt.Character(_ui, roster[2], new Rect(cx - small * 0.02f + slide, h - small, small, small), t + 2f, dim * new Color(0.8f, 0.8f, 0.85f, 1f), false);
-                MenuArt.Character(_ui, roster[1], new Rect(cx - big * 0.5f + slide, h - big, big, big), t, dim, hovered);
+                if (i < 2)
+                {
+                    // الاثنين ورا ثم القائد قدام
+                    MenuArt.Character(_ui, roster[0], new Rect(cx - small * (side == 0 ? 0.98f : 0.8f) + slide, h - small, small, small), t + 1f, dim * new Color(0.8f, 0.8f, 0.85f, 1f), false);
+                    MenuArt.Character(_ui, roster[2], new Rect(cx - small * (side == 0 ? 0.2f : 0.02f) + slide, h - small, small, small), t + 2f, dim * new Color(0.8f, 0.8f, 0.85f, 1f), false);
+                    MenuArt.Character(_ui, roster[1], new Rect(cx - big * 0.5f + slide, h - big, big, big), t, dim, hovered);
+                    continue;
+                }
                 // لوحة الاسم
                 var kit = MatchSquads.KitOf(e);
                 float pw = Mathf.Min(w * 0.4f, 700f);
@@ -1178,20 +1184,25 @@ namespace Game.Presentation.Hud
             MenuArt.DrawMotes();
             float t = Time.unscaledTime;
             float s = Since;
-            for (int side = 0; side < 2; side++)
+            for (int i = 0; i < 4; i++)   // الشخصيات أول، ثم اللوحات
             {
+                int side = i & 1;
                 var e = side == 0 ? TeamElement.Fire : TeamElement.Ice;
                 var pick = GameSession.Squads[0].Element == e ? GameSession.Squads[0] : GameSession.Squads[1];
                 float enter = MenuArt.Enter(s, 0.05f, 0.45f);
                 float dir = side == 0 ? -1f : 1f;
                 float slide = (1f - enter) * w * 0.4f * dir;
                 float cx = side == 0 ? w * 0.25f : w * 0.75f;
-                float big = h * 0.94f, small = big * 0.8f;
-                float baseY = h * 0.76f;   // لوحة الاسم فوق شريط التحميل بمسافة
-                var tint = new Color(0.72f, 0.72f, 0.78f, 1f);
-                MenuArt.Character(_ui, pick.At(1), new Rect(cx - small * 1.0f + slide, h - small, small, small), t + 1f, tint, false);
-                MenuArt.Character(_ui, pick.At(2), new Rect(cx + small * 0.0f + slide, h - small, small, small), t + 2f, tint, false);
-                MenuArt.Character(_ui, pick.At(0), new Rect(cx - big * 0.5f + slide, h - big, big, big), t, Color.white, true);
+                float big = Mathf.Min(h * 0.94f, w * 0.52f), small = big * 0.8f;
+                float baseY = h * (DeviceTier.Low ? 0.7f : 0.76f);   // لوحة الاسم فوق شريط التحميل بمسافة
+                if (i < 2)
+                {
+                    var tint = new Color(0.72f, 0.72f, 0.78f, 1f);
+                    MenuArt.Character(_ui, pick.At(1), new Rect(cx - small * (side == 0 ? 1f : 0.8f) + slide, h - small, small, small), t + 1f, tint, false);
+                    MenuArt.Character(_ui, pick.At(2), new Rect(cx - small * (side == 0 ? 0.2f : 0f) + slide, h - small, small, small), t + 2f, tint, false);
+                    MenuArt.Character(_ui, pick.At(0), new Rect(cx - big * 0.5f + slide, h - big, big, big), t, Color.white, true);
+                    continue;
+                }
                 var kit = MatchSquads.KitOf(e);
                 float pw = Mathf.Min(w * 0.38f, 640f);
                 var plate = new Rect(cx - pw * 0.5f + slide, baseY - 8f, pw, 100f);

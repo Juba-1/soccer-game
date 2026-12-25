@@ -15,4 +15,6 @@ python bl.py kindle poses     # صور تجربة بحركات اللعبة في
 python bl.py kindle export <repo>/unity/Assets/Game/Presentation/Resources/Characters/Painted
 ```
 
+الحارسين: `python stage2.py magmo 11000 keeper_fire` و`python stage2.py rime 11000 keeper_ice` (الألوان في `keeper.py`)، ونفس الطريقة لأي سكن.
+
 مقاسات كل شخصية (عيون، كتوف، أكمام، أطراف الشعر) في `data.py`. شخصية جديدة = ورقة + سطر مقاسات. سكن جديد = خامة ثانية على نفس المجسم.

@@ -110,7 +110,7 @@ try {
 for (const pose of ['idle', 'back', 'kick', 'run']) {
   try {
     const page = await browser.newPage();
-    await page.setViewport({ width: 1280, height: 720 });
+    await page.setViewport({ width: 1600, height: 720, deviceScaleFactor: 2 });
     let ready;
     const done = new Promise((r) => (ready = r));
     page.on('console', (m) => {
