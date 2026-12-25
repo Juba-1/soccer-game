@@ -15,6 +15,9 @@ namespace Game.Presentation.View
     {
         // أرقام عرض مشتركة بين الأوضاع
         private const float WidthMargin = 3f;          // متر زيادة على عرض الملعب (الجدران + هوا) لما لازم يبان كامل
+        /// <summary>أعلى مكان لرأس اللاعب اللي عند الكرة (نسبة من ارتفاع الشاشة): فوقه لوحة النتيجة.</summary>
+        public const float SafeTop = 0.85f;
+        public const float SafeHeadHeight = 2.4f;
         private const float LengthMargin = 2.5f;       // متر بعد خط المرمى (عمق المرمى + الجدار) قبل ما توقف الكاميرا
         private const float GoalZoomRange = 15f;       // التقريب قرب المرمى يبدأ من هالمسافة عن خط المرمى
         private const float ZoomSmoothTime = 0.5f;
@@ -147,6 +150,8 @@ namespace Game.Presentation.View
             distance *= _zoom * _moment;
             visibleHalf = distance * tanHalfH;
             ClampFocus(profile, visibleHalf, distance * depthPerMeter);
+            // اللاعب عند الكرة ما يدخل تحت لوحة النتيجة أبداً (D-083)، حتى لو بان المدرج ورا الخط البعيد
+            if (_mode == CameraMode.Arena) _focus.y = Mathf.Max(_focus.y, target.z - SafeDepthAhead(distance, tilt, halfVFov));
 
             PlaceCamera(_focus, distance, tilt, halfVFov, _yawDegrees, out Vector3 position, out Quaternion rotation);
             float fov = profile.VerticalFov;
@@ -172,7 +177,7 @@ namespace Game.Presentation.View
         /// يحط الكاميرا بحيث نقطة التركيز تكون في نص الجزء اللي يبان من الأرض (مو بس في نص الشاشة)،
         /// فالقريب والبعيد من الملعب ياخذون نفس المساحة.
         /// </summary>
-        private static void PlaceCamera(Vector2 focus, float distance, float tilt, float halfVFov, float yawDegrees, out Vector3 position, out Quaternion rotation)
+        public static void PlaceCamera(Vector2 focus, float distance, float tilt, float halfVFov, float yawDegrees, out Vector3 position, out Quaternion rotation)
         {
             float yaw = yawDegrees * Mathf.Deg2Rad;
             var forward = new Vector3(Mathf.Sin(yaw), 0f, Mathf.Cos(yaw));
@@ -182,6 +187,15 @@ namespace Game.Presentation.View
             position = ground + Vector3.up * height;
             Vector3 lookAt = ground + forward * (height * Cot(tilt));
             rotation = Quaternion.LookRotation(lookAt - position, Vector3.up);
+        }
+
+        /// <summary>كم متر قدام نقطة التركيز يقدر يوقف لاعب ورأسه لسا تحت لوحة النتيجة.</summary>
+        public static float SafeDepthAhead(float distance, float tilt, float halfVFov)
+        {
+            float height = distance * Mathf.Sin(tilt);
+            float footprintMiddle = height * (Cot(tilt + halfVFov) + Cot(tilt - halfVFov)) * 0.5f;
+            float topRay = tilt - Mathf.Atan((2f * SafeTop - 1f) * Mathf.Tan(halfVFov));
+            return (height - SafeHeadHeight) * Cot(topRay) - footprintMiddle;
         }
 
         /// <summary>الكاميرا ما تروح أبعد من حدود الملعب: اللي يبان دائماً ملعب، مو فراغ.</summary>

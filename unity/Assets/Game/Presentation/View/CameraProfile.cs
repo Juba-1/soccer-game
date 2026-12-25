@@ -83,9 +83,9 @@ namespace Game.Presentation.View
         // الأركيد (D-059): مثل الأصلية الجانبية (35-45% من الطول، ميل 35-40°، research/notes/01) بس أقرب شوي:
         // اللاعب القريب ياخذ ~22% من ارتفاع الشاشة بدل ~9% في التنافسي. العرض ما يبان كامل، فتتبع الكرة بالعرض كمان.
         public static readonly CameraProfile Arena = new CameraProfile(
-            "Arena", pitchDegrees: 42f, verticalFov: 36f, visibleLengthFraction: 0.342f, fitFullWidth: false,
+            "Arena", pitchDegrees: 42f, verticalFov: 36f, visibleLengthFraction: 0.305f, fitFullWidth: false,
             leadFraction: 0.089f, smoothTime: 0.185f, deadZoneFraction: 0.034f, goalZoomStrength: 0.075f, diagonalYawDegrees: 0f, followCarrier: false,
-            controlledPull: 0.13f, farBias: 1.72f);
+            controlledPull: 0.13f, farBias: 3.1f);
 
         /// <summary>ترتيب التبديل بزر الكاميرا: الأركيد أول (الافتراضي).</summary>
         private static readonly CameraMode[] Order = { CameraMode.Arena, CameraMode.Competitive, CameraMode.Classic, CameraMode.Cinematic };
