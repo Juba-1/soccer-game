@@ -19,6 +19,7 @@ Shader "Game/CharacterToon"
         _Surface ("Surface: 0 cloth, 1 skin, 2 hair, 3 gloss, 4 eye, 5 glow, 6 painted sheet, -1 from texture", Float) = 0
         _TrimGlow ("Kit trim emission", Range(0, 2)) = 0.18
         _Outline ("Outline width (px at 1080p)", Range(0, 4)) = 2.15
+        _OutlinePush ("Outline pushed back (metres)", Float) = 0
         _OutlineColor ("Outline", Color) = (0.07, 0.035, 0.06, 1)
     }
     SubShader
@@ -231,8 +232,9 @@ Shader "Game/CharacterToon"
                 // تدرج مرسوم: الرجول أغمق شوي من الكتوف (مثل الرسومات). بس للمجسمات اللي لها إحداثيات الوقفة
                 c *= lerp(1.0, lerp(0.88, 1.04, saturate(i.rest.y / 1.6)), step(0.02, abs(i.rest.y)));
                 // الرسمة فيها ظلها ولمعتها: نحافظ على ألوانها ونضيف ظل الاتجاه خفيف + حافة تفصلها عن الأرضية
-                float3 sheet = albedo * (0.80 + 0.42 * smoothstep(-0.25, 0.55, ndl)) * lerp(float3(1, 1, 1), _ArenaLightColor.rgb, 0.25)
-                             + _RimColor.rgb * _ArenaRim.rgb * rim * _ArenaRim.a * fromBelow * rimOn * 0.4 + _ArenaSky.rgb * fres * saturate(n.y) * 0.15 * rimOn;
+                float3 rich = max(0, lerp(dot(albedo, float3(0.299, 0.587, 0.114)).xxx, albedo, 1.12));   // أغنى شوي: الأرضية غامقة ودافية
+                float3 sheet = rich * (1.0 + 0.2 * smoothstep(-0.25, 0.55, ndl)) * lerp(float3(1, 1, 1), _ArenaLightColor.rgb, 0.25)
+                             + _RimColor.rgb * _ArenaRim.rgb * rim * _ArenaRim.a * fromBelow * rimOn * 0.6 + _ArenaSky.rgb * fres * saturate(n.y) * 0.3 * rimOn;
                 c = lerp(c, sheet, painted);
                 c = lerp(c, albedo * 1.3 + 0.04, glow * 0.7);
                 c = lerp(c, float3(1, 1, 1), _Flash);
@@ -252,6 +254,7 @@ Shader "Game/CharacterToon"
             #pragma fragment fragOutline
             #include "UnityCG.cginc"
             half _Outline;
+            float _OutlinePush;
             fixed4 _OutlineColor, _Color;
             half _Flash;
             struct a2v { float4 vertex : POSITION; float3 normal : NORMAL; float4 tangent : TANGENT; };
@@ -267,6 +270,13 @@ Shader "Game/CharacterToon"
                 nc = len > 1e-5 ? nc / len : float2(0, 0);
                 float px = _Outline * (_ScreenParams.y / 1080.0);
                 o.pos.xy += nc * (2.0 * px / _ScreenParams.xy) * o.pos.w;
+                if (_OutlinePush > 0)
+                {
+                    // المجسم المرسوم قطعة وحدة ملتصقة (شعر، قماش مطوي): نرجع الخط بالعمق شوي عشان ما يطلع نقط سودا داخل الجسم
+                    float3 world = mul(unity_ObjectToWorld, v.vertex).xyz;
+                    float4 back = mul(UNITY_MATRIX_VP, float4(world + normalize(world - _WorldSpaceCameraPos) * _OutlinePush, 1));
+                    o.pos.z = back.z / back.w * o.pos.w;
+                }
                 return o;
             }
             fixed4 fragOutline (v2o i) : SV_Target

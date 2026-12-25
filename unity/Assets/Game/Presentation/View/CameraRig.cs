@@ -17,6 +17,7 @@ namespace Game.Presentation.View
         private const float WidthMargin = 3f;          // متر زيادة على عرض الملعب (الجدران + هوا) لما لازم يبان كامل
         /// <summary>أعلى مكان لرأس اللاعب اللي عند الكرة (نسبة من ارتفاع الشاشة): فوقه لوحة النتيجة.</summary>
         public const float SafeTop = 0.85f;
+        private const float SafeBottom = 0.16f;
         public const float SafeHeadHeight = 2.4f;
         private const float LengthMargin = 2.5f;       // متر بعد خط المرمى (عمق المرمى + الجدار) قبل ما توقف الكاميرا
         private const float GoalZoomRange = 15f;       // التقريب قرب المرمى يبدأ من هالمسافة عن خط المرمى
@@ -129,6 +130,12 @@ namespace Game.Presentation.View
                 focusGoal += Vector2.ClampMagnitude(new Vector2(velocity.x, velocity.z) * .135f, 4.7f);
                 zoomGoal += .105f * Mathf.InverseLerp(15f, 35f, velocity.magnitude);
             }
+            // لاعبك (مثل مستقبل التمريرة عند الخط البعيد) يبان تحت لوحة النتيجة كمان، بشرط الكرة ما تطلع من تحت الشاشة
+            if (_mode == CameraMode.Arena && LocalSlot < state.ControlledPlayer.Length)
+            {
+                float mine = view.PlayerPosition(state.ControlledPlayer[LocalSlot]).z - SafeDepthAhead(distance, tilt, halfVFov);
+                focusGoal.y = Mathf.Max(focusGoal.y, Mathf.Min(mine, view.BallPosition.z + DepthBehind(distance, tilt, halfVFov, SafeBottom)));
+            }
             // أول إطار، أو بداية جديدة من الوسط (اللاعبين انتقلوا لمواقعهم فجأة): قطع مباشر بدل ما تطير الكاميرا عبر الملعب
             if (!_initialized || restart)
             {
@@ -189,6 +196,14 @@ namespace Game.Presentation.View
             rotation = Quaternion.LookRotation(lookAt - position, Vector3.up);
         }
 
+        /// <summary>كم متر ورا نقطة التركيز (قريب للكاميرا) توصل الأرض عند هذا الارتفاع من الشاشة.</summary>
+        private static float DepthBehind(float distance, float tilt, float halfVFov, float viewportY)
+        {
+            float height = distance * Mathf.Sin(tilt);
+            float footprintMiddle = height * (Cot(tilt + halfVFov) + Cot(tilt - halfVFov)) * 0.5f;
+            return footprintMiddle - height * Cot(tilt - Mathf.Atan((2f * viewportY - 1f) * Mathf.Tan(halfVFov)));
+        }
+
         /// <summary>كم متر قدام نقطة التركيز يقدر يوقف لاعب ورأسه لسا تحت لوحة النتيجة.</summary>
         public static float SafeDepthAhead(float distance, float tilt, float halfVFov)
         {
@@ -203,7 +218,7 @@ namespace Game.Presentation.View
         {
             float maxX = Mathf.Max(0f, _halfLength + LengthMargin - visibleHalf);
             // الأوضاع القريبة: تقدر توصل لين يبان الجدار (ونص الخندق ورا) عشان الكرة عند الخط ما تختفي تحت الواجهة فوق
-            float maxZ = profile.FitFullWidth ? 0f : Mathf.Max(0f, _halfWidth + WidthMargin * 1.5f - visibleDepth * 0.5f);
+            float maxZ = profile.FitFullWidth ? 0f : Mathf.Max(0f, _mode == CameraMode.Arena ? _halfWidth + 0.5f : _halfWidth + WidthMargin * 1.5f - visibleDepth * 0.5f);
             // The foreground occupies more pixels than the far touchline. Reserve only a
             // narrow strip for the front row so the camera still shows passing options.
             float near = profile.FitFullWidth ? 0f : Mathf.Max(0f, _halfWidth + 1.55f - visibleDepth * .5f);

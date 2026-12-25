@@ -65,6 +65,7 @@ namespace Game.Presentation.View.Art
             m = ArtMaterials.Create(ArtMaterials.Toon, Color.white);
             m.mainTexture = Resources.Load<Texture2D>(Folder + kit + "_paint");
             m.SetFloat("_Surface", 6f);   // رسمة فيها إضاءتها: الشيدر يضيف ظل خفيف بس
+            m.SetFloat("_OutlinePush", 0.07f);
             Materials[kit] = m;
             return m;
         }
