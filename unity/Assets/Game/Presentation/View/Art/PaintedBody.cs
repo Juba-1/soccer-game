@@ -18,6 +18,9 @@ namespace Game.Presentation.View.Art
         public SkinnedMeshRenderer Renderer { get; private set; }
         private readonly List<(Transform bone, Vector3 local)> _joints = new List<(Transform, Vector3)>();
 
+        /// <summary>حارس كل عنصر: جسم مقنّع بألوانه الخاصة (ذهبي للنار، أخضر جليدي للثلج)، فما يشبه أي لاعب قدامه.</summary>
+        public static string KeeperOf(TeamElement element) => element == TeamElement.Fire ? "keeper_fire" : element == TeamElement.Ice ? "keeper_ice" : null;
+
         /// <summary>يركب الجسم المرسوم على عظام model. null = مو موجود أو هيكله ما يطابق (اللعبة تكمل بالقطع العادية).</summary>
         public static PaintedBody Attach(Transform model, string kit)
         {

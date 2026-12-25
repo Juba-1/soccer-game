@@ -19,8 +19,11 @@ def extend(img,mask,er):
     return img[tuple(idx)]
 def samp(img,x,y): return np.stack([ni.map_coordinates(img[...,k],[y,x],order=1,mode="nearest") for k in range(3)],-1)
 def main(cid):
-    t0=time.time(); c=C[cid]; im,m,lab,boxes=load(cid); H=im.shape[0]
+    t0=time.time(); c=C[cid]; im,m,lab,boxes=load(cid); H=im.shape[0]; name=cid
+    if len(sys.argv)>3:   # a recoloured variant (goalkeepers, later skins): same body, other paint
+        import keeper; name=sys.argv[3]; im=keeper.VAR[name][1](im,boxes)
     d=np.load(f'/tmp/raw_{cid}.npz'); v=d['v']; f=d['f']; l=np.load(f'/tmp/lab_{cid}.npy')
+    if name=="keeper_fire": f=f[~(l[f]==P['cape']).any(1)]   # no cape between the posts
     v=np.stack([v[:,1]-XH,v[:,2]-YF,v[:,0]],1).astype(np.float32)   # X (image right), Y (back), Z (image down)
     # drop crumbs
     import scipy.sparse as sp
@@ -93,6 +96,7 @@ def main(cid):
         hw=hwf*np.interp(z,[z2f-34,z2f-16,z2f-6],[1,.86,.5]); lum=cf.mean(1)
         g=np.clip((.8*chroma(sk)-chroma(cf))/(.25*chroma(sk)),0,1)*sstep(.74,.88,np.abs(x)/hw)*sstep(70,95,lum)*(hd&(infront>.02))
         tone=np.clip(lum/sk.mean(),.75,1.08)[:,None]*sk; cf=cf*(1-g[:,None])+tone*g[:,None]
+    if name=='keeper_fire': cb=np.where(((to|lg)&(z>c['crotch']-62))[:,None],cf,cb)   # the cape hid the trousers in the back drawing
     # flank under the arm: the side view just in front of the arm
     af=interp(c['arm'],z,1)-interp(c['arm'],z,2)-6; tf=interp(c['torso'],z,1)+8
     flank=(to|lg)&(z<c['hem'])&(z>c['arm'][0][0]); syc=np.where(flank,np.minimum(c['y0']+y,np.maximum(af,tf)),c['y0']+y)
@@ -118,7 +122,7 @@ def main(cid):
         cape=S3(bi_,c['xcb']-x,np.clip(z,176,570)); inner=nn[:,1]<-.05; cape=np.where(inner[:,None],cape*np.array([.62,.55,.52]),cape); col[cp]=cape[cp]
     tex=np.zeros((SIZE,SIZE,3),np.float32); tex[M]=np.clip(col,0,255)
     idx=ni.distance_transform_edt(~M,return_distances=False,return_indices=True); tex=tex[tuple(idx)]
-    cv2.imwrite(f'/tmp/{cid}_paint.png',tex.astype(np.uint8))
+    cv2.imwrite(f'/tmp/{name}_paint.png',tex.astype(np.uint8))
     # ── weights + rest pose ──
     x,y,z=vv.T; sgn=np.where(x>=0,1.,-1.); ax=np.abs(x)
     RIG=dict(hip=.964,knee=.533,ankle=.101,crotch=.80,neck=1.50)
@@ -189,7 +193,7 @@ def main(cid):
         for s_,w_ in(('L',np.clip(.5+x/120,0,1)),('R',np.clip(.5-x/120,0,1))): B['UpperLeg.'+s_]=B['UpperLeg.'+s_]+cp*h*w_
     tw=sum(B.values()); names=list(B); Wt=np.stack([B[k_]/tw for k_ in names],1)
     top4=np.sort(Wt,1)[:,-4][:,None]; Wt=np.where(Wt>=top4,Wt,0); Wt/=Wt.sum(1,keepdims=True)
-    np.savez_compressed(f'/tmp/char_{cid}.npz',rest=rest.astype(np.float32),f=vm[fi],uvl=(uvpx/SIZE)[fi].astype(np.float32),uv=(uvpx/SIZE).astype(np.float32),w=Wt.astype(np.float32),names=np.array(names),
+    np.savez_compressed(f'/tmp/char_{name}.npz',rest=rest.astype(np.float32),f=vm[fi],uvl=(uvpx/SIZE)[fi].astype(np.float32),uv=(uvpx/SIZE).astype(np.float32),w=Wt.astype(np.float32),names=np.array(names),
         joints=np.array(jr),src=vm)
     print(cid,'tris',len(fi),'verts',len(vm),'pages',at.atlas_count,'charts',at.chart_count,'top',rest[:,2].max().round(3),'t',round(time.time()-t0,1),flush=True)
 main(sys.argv[1])

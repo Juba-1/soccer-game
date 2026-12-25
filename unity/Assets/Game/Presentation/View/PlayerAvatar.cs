@@ -130,7 +130,8 @@ namespace Game.Presentation.View
             }
             if (!hasHead && !string.IsNullOrEmpty(look.AltHead)) headName = look.AltHead;
             // الجسم المرسوم (D-082): مجسم كامل من رسمة علي نفسها على نفس العظام، يغطي عن كل القطع. لو مو موجود تبقى قطع D-081
-            var painted = kitPrefix != null && DefaultModel == KitModel ? PaintedBody.Attach(_model, look.Kit) : null;
+            string paintKit = keeper ? PaintedBody.KeeperOf(kit.Element) : kitPrefix != null ? look.Kit : null;
+            var painted = paintKit != null ? PaintedBody.Attach(_model, paintKit) : null;
             foreach (var r in _renderers)
             {
                 string part = r.gameObject.name;
@@ -152,7 +153,7 @@ namespace Game.Presentation.View
             }
             if (painted != null)
             {
-                painted.Renderer.sharedMaterial = PaintedBody.MaterialFor(look.Kit);
+                painted.Renderer.sharedMaterial = PaintedBody.MaterialFor(paintKit);
                 _renderers = new Renderer[] { painted.Renderer };
             }
 
