@@ -25,7 +25,7 @@ namespace Game.Presentation.View.Art
         private static readonly Color BoardBody = new Color(0.07f, 0.08f, 0.12f);
         private static readonly Color Concrete = new Color(0.33f, 0.35f, 0.4f);
         private static readonly Color Track = new Color(0.2f, 0.22f, 0.26f);
-        private static readonly Color IceApron = new Color(0.42f, 0.5f, 0.62f);   // ثلج مداس حول ملعب الثلج (D-080)
+        private static readonly Color IceApron = new Color(0.2f, 0.28f, 0.42f);   // ثلج مزرق بالظل حول ملعب الثلج (D-084: كان رمادي فاتح يشد العين)
         private static readonly Color PostColor = new Color(0.97f, 0.97f, 0.97f);
 
         private readonly Transform _root;
@@ -100,9 +100,9 @@ namespace Game.Presentation.View.Art
             }
             else
             {
-                BuildBoards(hl, hw, goalHalf, kits);
+                if (!ice) BuildBoards(hl, hw, goalHalf, kits);
                 BuildFloodlights(hl, hw);
-                if (ice) new IceArenaDressing(_root).Build(hl, hw, StandsDepth, StandsTop);
+                if (ice) new IceArenaDressing(_root).Build(hl, hw, goalHalf, WallThickness, WallHeight, StandsDepth, StandsTop);
             }
         }
 
@@ -285,7 +285,8 @@ namespace Game.Presentation.View.Art
                         steps.AddBox(post + Vector3.up * (topY + 0.96f), new Vector3(0.34f, 1.12f, 0.29f), new Color(0.185f, 0.149f, 0.18f, 0.05f), yaw);
                     }
                 }
-                if (!fire) steps.AddBox(bc + Vector3.up * (topY + 1.6f), new Vector3(length + Rows * RowDepth * 2f, 0.12f, 0.7f), new Color(0.95f, 0.85f, 0.6f), yaw);
+                if (!fire) steps.AddBox(bc + Vector3.up * (topY + 1.6f), new Vector3(length + Rows * RowDepth * 2f, 0.12f, 0.7f),
+                    _theme.Kind == ArenaKind.Ice ? new Color(0.78f, 0.9f, 1f) : new Color(0.95f, 0.85f, 0.6f), yaw);
             }
             Side(new Vector3(0, 0, hw), Vector3.right, Vector3.forward, hl * 2f);
             Side(new Vector3(0, 0, -hw), Vector3.left, Vector3.back, hl * 2f);
@@ -301,6 +302,8 @@ namespace Game.Presentation.View.Art
 
         private Color StepColor(int row)
         {
+            if (_theme.Kind == ArenaKind.Ice)   // حجر كحلي، وكل رابع درجة عليها ثلج (D-084)
+                return row % 4 == 3 ? new Color(0.4f, 0.52f, 0.68f) : new Color(0.13f, 0.18f, 0.29f) * (0.92f + 0.12f * (row & 1));
             if (_theme.Kind != ArenaKind.Fire) return Concrete * (0.85f + 0.03f * (row & 1));
             float v = 0.122f + 0.021f * (row & 1);   // أفتح شوي: المدرجات كانت تبان سواد من كاميرا القائمة
             return new Color(v, v * 0.91f, v * 1.32f, row % 4 == 3 ? 0.17f : 0.025f);
