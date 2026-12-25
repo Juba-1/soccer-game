@@ -41,6 +41,7 @@ namespace Game.Presentation.View.Art
             r.bones = bones;
             r.rootBone = byName.TryGetValue("Hips", out var hips) ? hips : bones[0];
             r.updateWhenOffscreen = true;
+            r.quality = Game.Presentation.Match.DeviceTier.Low ? SkinQuality.Bone2 : SkinQuality.Bone4;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             body.Renderer = r;
             foreach (var t in prefab.GetComponentsInChildren<Transform>(true))

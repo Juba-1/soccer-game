@@ -84,9 +84,15 @@ def main(cid):
     xf=np.where(hd&(infront>.02),np.sign(x)*np.minimum(np.abs(x),hwf*np.interp(z,[z2f-34,z2f-16,z2f-6],[1,.86,.5])),x)
     ck=dict(kindle=(228,146),flint=(197,146),tundra=(198,131),sleet=(226,146),rime=(199,128)).get(cid)
     ff=cv2.GaussianBlur(fi_,(0,0),3.0); cheek=S3(ff,c['xc']+xf,z)
-    if ck: sk=np.median(ims[ck[1]-4:ck[1]+5,ck[0]-3:ck[0]+4].reshape(-1,3),0); cheek=.18*cheek+.82*sk*np.interp(z,[z1f,ck[1],z2f],[1.0,1.0,.8])[:,None]
+    if ck: sk=np.median(ims[ck[1]-4:ck[1]+5,ck[0]-3:ck[0]+4].reshape(-1,3),0); cheek=.06*cheek+.94*sk*np.interp(z,[z1f,ck[1],z2f],[1.0,1.0,.8])[:,None]
     exc=np.clip((np.abs(x)-np.abs(xf))/6,0,1)[:,None]; xq=c['xc']+x+(xf-x)*np.clip(infront*3,0,1)
     cf=np.where((hd&(infront>.02))[:,None],S3(fi_,xq,z)*(1-exc)+cheek*exc,cf)
+    # the drawing's cool rim light on the jaw belongs to the light, not the skin: warm it back on the outer face
+    if cid in('flint','kindle'):
+        chroma=lambda q:(q[...,2]-q[...,0])/(q[...,2]+q[...,0]+1)
+        hw=hwf*np.interp(z,[z2f-34,z2f-16,z2f-6],[1,.86,.5]); lum=cf.mean(1)
+        g=np.clip((.8*chroma(sk)-chroma(cf))/(.25*chroma(sk)),0,1)*sstep(.74,.88,np.abs(x)/hw)*sstep(70,95,lum)*(hd&(infront>.02))
+        tone=np.clip(lum/sk.mean(),.75,1.08)[:,None]*sk; cf=cf*(1-g[:,None])+tone*g[:,None]
     # flank under the arm: the side view just in front of the arm
     af=interp(c['arm'],z,1)-interp(c['arm'],z,2)-6; tf=interp(c['torso'],z,1)+8
     flank=(to|lg)&(z<c['hem'])&(z>c['arm'][0][0]); syc=np.where(flank,np.minimum(c['y0']+y,np.maximum(af,tf)),c['y0']+y)
