@@ -13,7 +13,7 @@ namespace Game.Editor
     {
         private const string Folder = "/Resources/Characters/";
 
-        public override uint GetVersion() => 7;
+        public override uint GetVersion() => 8;
 
         // Keep the kit print in the bind pose. UV3 follows skinned vertices through every
         // clip, including keeper dives. Only the modular player's clothes use this channel.
@@ -165,6 +165,14 @@ namespace Game.Editor
             importer.maxTextureSize = 2048;
             importer.filterMode = UnityEngine.FilterMode.Bilinear;
             importer.wrapMode = UnityEngine.TextureWrapMode.Clamp;
+            if (assetPath.Contains("/Painted/"))
+            {
+                // الرسمة ملفوفة بجزر كبيرة وحواف ممددة: مستويات تصغير ناعمة (بدونها اللاعب البعيد يلمع ويرجف)
+                importer.mipmapEnabled = true;
+                importer.mipMapBias = -0.6f;
+                importer.maxTextureSize = 1024;
+                importer.textureCompression = TextureImporterCompression.CompressedHQ;
+            }
         }
     }
 }

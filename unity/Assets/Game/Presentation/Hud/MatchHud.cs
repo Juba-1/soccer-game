@@ -119,9 +119,9 @@ namespace Game.Presentation.Hud
                 float score = start + (home ? 194f : 0f);
                 float logo = start + (home ? 6f : 205f);
                 float name = start + (home ? 70f : 75f);
-                Color highlight = home ? BroadcastArt.Ice : BroadcastArt.Flare;
+                Color highlight = kit.Element == Game.Presentation.View.Art.TeamElement.Fire ? BroadcastArt.Flare : BroadcastArt.Ice;   // لون العنصر، مو جهة الشاشة
                 BroadcastArt.Tab(new Rect(start,y,270f,height), Color.Lerp(BroadcastArt.Ink,kit.Primary,.29f));
-                BroadcastArt.Crest(new Rect(logo, y+3f, 60f,60f),_kits[team].Element,highlight);
+                BroadcastArt.Crest(new Rect(logo, y+3f, 60f,60f),kit.Element,highlight);
                 Label(new Rect(name,y,125f,height),kit.Short,38,Color.white,TextAnchor.MiddleCenter);
                 BroadcastArt.Tab(new Rect(score,y,76f,height), kit.Primary);
                 Label(new Rect(score,y-1f,76f,height),Num(state.Score[team]),46,Color.white,TextAnchor.MiddleCenter);

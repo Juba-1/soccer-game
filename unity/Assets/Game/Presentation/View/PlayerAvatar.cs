@@ -129,10 +129,13 @@ namespace Game.Presentation.View
                 if (kitPrefix != null && part.StartsWith(kitPrefix, System.StringComparison.Ordinal)) replaced.Add(part.Substring(kitPrefix.Length));
             }
             if (!hasHead && !string.IsNullOrEmpty(look.AltHead)) headName = look.AltHead;
+            // الجسم المرسوم (D-082): مجسم كامل من رسمة علي نفسها على نفس العظام، يغطي عن كل القطع. لو مو موجود تبقى قطع D-081
+            var painted = kitPrefix != null && DefaultModel == KitModel ? PaintedBody.Attach(_model, look.Kit) : null;
             foreach (var r in _renderers)
             {
                 string part = r.gameObject.name;
-                bool show = part.StartsWith("Head_") ? part == headName
+                bool show = painted != null ? false
+                    : part.StartsWith("Head_") ? part == headName
                     : part.StartsWith("Acc_", System.StringComparison.Ordinal) ? kitPrefix != null && part.StartsWith(kitPrefix, System.StringComparison.Ordinal)
                     : replaced.Contains(part) ? false
                     : part == "Shirt" ? !keeper
@@ -147,6 +150,11 @@ namespace Game.Presentation.View
                 r.sharedMaterials = shared;
                 if (r is SkinnedMeshRenderer skinned) skinned.updateWhenOffscreen = true;
             }
+            if (painted != null)
+            {
+                painted.Renderer.sharedMaterial = PaintedBody.MaterialFor(look.Kit);
+                _renderers = new Renderer[] { painted.Renderer };
+            }
 
             // الحجم من عظمة الرأس (يشتغل مهما كانت وحدة الاستيراد)
             Sample(_moves.Idle, 0f);
@@ -156,7 +164,7 @@ namespace Game.Presentation.View
             _scale = playerHeight * ratio / Mathf.Max(0.01f, headY);
             if (!keeper && look.Bulk > 1f) _scale *= look.Bulk;   // الضخام (ماجمو، توندرا، رايم) أكبر شوي: عرض فقط
             _model.localScale = _model.localScale * _scale;
-            _pose = new AvatarPose(_model, keeper ? KeeperHandScale : HandScale, FootScale);
+            _pose = new AvatarPose(_model, painted != null ? 1.08f : keeper ? KeeperHandScale : HandScale, painted != null ? 1.05f : FootScale, painted);
             _runPhase = Mathf.Repeat(_phaseOffset, _moves.RunCycle);
         }
 
@@ -742,8 +750,11 @@ namespace Game.Presentation.View
             private Quaternion _chestBase, _headBase;
             private bool _applied;
 
-            public AvatarPose(Transform model, float hand, float foot)
+            private readonly PaintedBody _painted;
+
+            public AvatarPose(Transform model, float hand, float foot, PaintedBody painted)
             {
+                _painted = painted;
                 _hands = new[] { FindDeep(model, "Wrist.L") ?? FindDeep(model, "LeftHand"), FindDeep(model, "Wrist.R") ?? FindDeep(model, "RightHand") };
                 _feet = new[] { FindDeep(model, "Foot.L") ?? FindDeep(model, "LeftFoot"), FindDeep(model, "Foot.R") ?? FindDeep(model, "RightFoot") };
                 _handScale = Vector3.one * hand;
@@ -772,6 +783,7 @@ namespace Game.Presentation.View
                               Vector3 lower, float leftWeight, float rightWeight)
             {
                 _applied = true;
+                _painted?.ApplyProportions();   // طول ذراعين الشخصية نفسها (الحركة فيها أطوال اللاعب العادي)
                 // بعد كل عينة حركة (لو المقطع فيه منحنى حجم يرجعه 1)
                 foreach (var t in _hands) if (t != null) t.localScale = _handScale;
                 foreach (var t in _feet) if (t != null) t.localScale = _footScale;

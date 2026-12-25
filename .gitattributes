@@ -31,5 +31,6 @@ unity/Assets/Game/Presentation/Resources/Arenas/**/*.fbx -filter -diff -merge bi
 # New character art is stored as normal git files (this cloud session can't upload to LFS storage)
 unity/Assets/Game/Presentation/Resources/Characters/Portraits/** -filter -diff -merge binary
 unity/Assets/Game/Presentation/Resources/Characters/Roster/** -filter -diff -merge binary
+unity/Assets/Game/Presentation/Resources/Characters/Painted/** -filter -diff -merge binary
 # Menu art (painted backgrounds + cut-out portraits, D-079): small files kept in plain git (no LFS upload from the cloud session)
 unity/Assets/Game/Presentation/Resources/Menu/** -filter -diff -merge binary

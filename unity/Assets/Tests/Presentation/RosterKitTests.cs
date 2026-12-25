@@ -63,6 +63,33 @@ namespace Game.Tests
             }
         }
 
+        /// <summary>الأجسام المرسومة (D-082): موجودة للست، بخامتها، وعظامها كلها على هيكل لاعبنا وبنفس الوحدة، وكل نقطة لها وزن.</summary>
+        [Test]
+        public void EveryCharacterHasAPaintedBodyOnOurRig()
+        {
+            var stock = Object.Instantiate(Resources.Load<GameObject>("Characters/Footballer"));
+            try
+            {
+                var rig = new Dictionary<string, Transform>();
+                foreach (var t in stock.GetComponentsInChildren<Transform>(true)) rig[t.name] = t;
+                foreach (var c in CharacterRoster.All)
+                {
+                    Assert.IsNotNull(Resources.Load<Texture2D>(PaintedBody.Folder + c.Id + "_paint"), c.Id + ": texture");
+                    var body = PaintedBody.Attach(stock.transform, c.Id);
+                    Assert.IsNotNull(body, c.Id);
+                    var mesh = body.Renderer.sharedMesh;
+                    Assert.That(mesh.triangles.Length / 3, Is.InRange(4000, 13000), c.Id + ": triangles");
+                    Assert.AreEqual(mesh.bindposes.Length, body.Renderer.bones.Length, c.Id);
+                    var prefab = Resources.Load<GameObject>(PaintedBody.Folder + c.Id);
+                    foreach (var t in prefab.GetComponentsInChildren<Transform>(true))
+                        if (t.name == "LowerLeg.L")
+                            Assert.That(Vector3.Distance(t.localPosition, rig[t.name].localPosition), Is.LessThan(0.02f * rig[t.name].localPosition.magnitude + 1e-4f), c.Id + ": unit scale");
+                    foreach (var w in mesh.boneWeights) Assert.That(w.weight0, Is.GreaterThan(0f), c.Id + ": unweighted vertex");
+                }
+            }
+            finally { Object.DestroyImmediate(stock); }
+        }
+
         private static string Tail(string clip)
         {
             int bar = clip.LastIndexOf('|');
