@@ -1,0 +1,3509 @@
+[demo=1&arena=fire&cam=arena] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[demo=1&arena=fire&cam=arena] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[demo=1&arena=fire&cam=arena] log: CodeReloadManager initialized
+
+[demo=1&arena=fire&cam=arena] log: Input System module state changed to: Initialized.
+
+[demo=1&arena=fire&cam=arena] log: [Physics::Module] Initialized fallback backend.
+
+[demo=1&arena=fire&cam=arena] log: [Physics::Module] Id: 0xdecafbad
+
+[demo=1&arena=fire&cam=arena] log: Loading player data from data.unity3d
+
+[demo=1&arena=fire&cam=arena] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[demo=1&arena=fire&cam=arena] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[demo=1&arena=fire&cam=arena] log: Creating WebGL 2.0 context.
+[demo=1&arena=fire&cam=arena] log: Renderer: WebKit WebGL
+
+[demo=1&arena=fire&cam=arena] log: Vendor:   WebKit
+
+[demo=1&arena=fire&cam=arena] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[demo=1&arena=fire&cam=arena] log: GLES:     3
+
+[demo=1&arena=fire&cam=arena] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[demo=1&arena=fire&cam=arena] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[demo=1&arena=fire&cam=arena] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[demo=1&arena=fire&cam=arena] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[demo=1&arena=fire&cam=arena] log: [Physics::Module] Name: PhysX
+
+[demo=1&arena=fire&cam=arena] log: [Physics::Module] Id: 0xf2b8ea05
+
+[demo=1&arena=fire&cam=arena] log: [Physics::Module] SDK Version: 4.1.2
+
+[demo=1&arena=fire&cam=arena] log: [Physics::Module] Integration Version: 1.0.0
+
+[demo=1&arena=fire&cam=arena] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[demo=1&arena=fire&cam=arena] log: Input System initialize...
+
+[demo=1&arena=fire&cam=arena] log: UnloadTime: 0.600001 ms
+
+[demo=1&arena=fire&cam=arena] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[demo=1&arena=fire&cam=arena] log: Audio context resumed after 0.387 seconds.
+[demo=1&arena=fire&cam=arena] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[demo=1&arena=fire&cam=arena] log: LocalInputReader: keyboard=True, gamepads=0
+
+[demo=1&arena=fire&cam=competitive] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[demo=1&arena=fire&cam=competitive] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[demo=1&arena=fire&cam=competitive] log: CodeReloadManager initialized
+
+[demo=1&arena=fire&cam=competitive] log: Input System module state changed to: Initialized.
+
+[demo=1&arena=fire&cam=competitive] log: [Physics::Module] Initialized fallback backend.
+
+[demo=1&arena=fire&cam=competitive] log: [Physics::Module] Id: 0xdecafbad
+
+[demo=1&arena=fire&cam=competitive] log: Loading player data from data.unity3d
+
+[demo=1&arena=fire&cam=competitive] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[demo=1&arena=fire&cam=competitive] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[demo=1&arena=fire&cam=competitive] log: Creating WebGL 2.0 context.
+[demo=1&arena=fire&cam=competitive] log: Renderer: WebKit WebGL
+
+[demo=1&arena=fire&cam=competitive] log: Vendor:   WebKit
+
+[demo=1&arena=fire&cam=competitive] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[demo=1&arena=fire&cam=competitive] log: GLES:     3
+
+[demo=1&arena=fire&cam=competitive] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[demo=1&arena=fire&cam=competitive] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[demo=1&arena=fire&cam=competitive] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[demo=1&arena=fire&cam=competitive] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[demo=1&arena=fire&cam=competitive] log: [Physics::Module] Name: PhysX
+
+[demo=1&arena=fire&cam=competitive] log: [Physics::Module] Id: 0xf2b8ea05
+
+[demo=1&arena=fire&cam=competitive] log: [Physics::Module] SDK Version: 4.1.2
+
+[demo=1&arena=fire&cam=competitive] log: [Physics::Module] Integration Version: 1.0.0
+
+[demo=1&arena=fire&cam=competitive] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[demo=1&arena=fire&cam=competitive] log: Input System initialize...
+
+[demo=1&arena=fire&cam=competitive] log: UnloadTime: 0.600000 ms
+
+[demo=1&arena=fire&cam=competitive] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[demo=1&arena=fire&cam=competitive] log: Audio context resumed after 0.365 seconds.
+[demo=1&arena=fire&cam=competitive] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[demo=1&arena=fire&cam=competitive] log: LocalInputReader: keyboard=True, gamepads=0
+
+[demo=1&arena=classic&cam=competitive] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[demo=1&arena=classic&cam=competitive] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[demo=1&arena=classic&cam=competitive] log: CodeReloadManager initialized
+
+[demo=1&arena=classic&cam=competitive] log: Input System module state changed to: Initialized.
+
+[demo=1&arena=classic&cam=competitive] log: [Physics::Module] Initialized fallback backend.
+
+[demo=1&arena=classic&cam=competitive] log: [Physics::Module] Id: 0xdecafbad
+
+[demo=1&arena=classic&cam=competitive] log: Loading player data from data.unity3d
+
+[demo=1&arena=classic&cam=competitive] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[demo=1&arena=classic&cam=competitive] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[demo=1&arena=classic&cam=competitive] log: Creating WebGL 2.0 context.
+[demo=1&arena=classic&cam=competitive] log: Renderer: WebKit WebGL
+
+[demo=1&arena=classic&cam=competitive] log: Vendor:   WebKit
+
+[demo=1&arena=classic&cam=competitive] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[demo=1&arena=classic&cam=competitive] log: GLES:     3
+
+[demo=1&arena=classic&cam=competitive] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[demo=1&arena=classic&cam=competitive] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[demo=1&arena=classic&cam=competitive] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[demo=1&arena=classic&cam=competitive] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[demo=1&arena=classic&cam=competitive] log: [Physics::Module] Name: PhysX
+
+[demo=1&arena=classic&cam=competitive] log: [Physics::Module] Id: 0xf2b8ea05
+
+[demo=1&arena=classic&cam=competitive] log: [Physics::Module] SDK Version: 4.1.2
+
+[demo=1&arena=classic&cam=competitive] log: [Physics::Module] Integration Version: 1.0.0
+
+[demo=1&arena=classic&cam=competitive] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[demo=1&arena=classic&cam=competitive] log: Input System initialize...
+
+[demo=1&arena=classic&cam=competitive] log: UnloadTime: 0.600001 ms
+
+[demo=1&arena=classic&cam=competitive] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[demo=1&arena=classic&cam=competitive] log: Audio context resumed after 0.349 seconds.
+[demo=1&arena=classic&cam=competitive] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[demo=1&arena=classic&cam=competitive] log: LocalInputReader: keyboard=True, gamepads=0
+
+[] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[] log: CodeReloadManager initialized
+
+[] log: Input System module state changed to: Initialized.
+
+[] log: [Physics::Module] Initialized fallback backend.
+
+[] log: [Physics::Module] Id: 0xdecafbad
+
+[] log: Loading player data from data.unity3d
+
+[] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[] log: Creating WebGL 2.0 context.
+[] log: Renderer: WebKit WebGL
+
+[] log: Vendor:   WebKit
+
+[] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[] log: GLES:     3
+
+[] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[] log: [Physics::Module] Name: PhysX
+
+[] log: [Physics::Module] Id: 0xf2b8ea05
+
+[] log: [Physics::Module] SDK Version: 4.1.2
+
+[] log: [Physics::Module] Integration Version: 1.0.0
+
+[] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[] log: Input System initialize...
+
+[] log: UnloadTime: 0.699999 ms
+
+[] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[] log: Audio context resumed after 0.344 seconds.
+[] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[] warn: Manual synchronization of Unity Application.persistentDataPath via JS_FileSystem_Sync() is deprecated and will be later removed in a future Unity version. The persistent data directory will be automatically synchronized instead on file modification. Pass config.autoSyncPersistentDataPath = true; to configuration in createUnityInstance() to opt in to the new behavior.
+[] log: UnloadTime: 6.800001 ms
+
+[] log: Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+
+[] log: Unloading 1670 unused Assets to reduce memory usage. Loaded Objects now: 4200.
+
+[] log: Total: 11.899999 ms (FindLiveObjects: 0.300000 ms CreateObjectMapping: 0.200000 ms MarkObjects: 8.899999 ms  DeleteObjects: 2.300000 ms)
+
+
+[] log: LocalInputReader: keyboard=True, gamepads=0
+
+[screen=online] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[screen=online] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[screen=online] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[screen=online] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[screen=online] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[screen=online] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[screen=online] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[screen=online] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[screen=online] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[screen=online] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[screen=online] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[screen=online] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[screen=online] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[screen=online] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[screen=online] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[screen=online] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[screen=online] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[screen=online] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[screen=online] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[screen=online] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[screen=online] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[screen=online] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[screen=online] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[screen=online] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[screen=online] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[screen=online] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[screen=online] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[screen=online] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[screen=online] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[screen=online] log: CodeReloadManager initialized
+
+[screen=online] log: Input System module state changed to: Initialized.
+
+[screen=online] log: [Physics::Module] Initialized fallback backend.
+
+[screen=online] log: [Physics::Module] Id: 0xdecafbad
+
+[screen=online] log: Loading player data from data.unity3d
+
+[screen=online] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[screen=online] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[screen=online] log: Creating WebGL 2.0 context.
+[screen=online] log: Renderer: WebKit WebGL
+
+[screen=online] log: Vendor:   WebKit
+
+[screen=online] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[screen=online] log: GLES:     3
+
+[screen=online] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[screen=online] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[screen=online] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[screen=online] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[screen=online] log: [Physics::Module] Name: PhysX
+
+[screen=online] log: [Physics::Module] Id: 0xf2b8ea05
+
+[screen=online] log: [Physics::Module] SDK Version: 4.1.2
+
+[screen=online] log: [Physics::Module] Integration Version: 1.0.0
+
+[screen=online] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[screen=online] log: Input System initialize...
+
+[screen=online] log: UnloadTime: 0.600000 ms
+
+[screen=online] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[screen=online] log: Audio context resumed after 0.331 seconds.
+[screen=online] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[screen=code] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[screen=code] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[screen=code] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[screen=code] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[screen=code] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[screen=code] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[screen=code] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[screen=code] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[screen=code] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[screen=code] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[screen=code] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[screen=code] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[screen=code] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[screen=code] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[screen=code] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[screen=code] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[screen=code] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[screen=code] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[screen=code] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[screen=code] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[screen=code] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[screen=code] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[screen=code] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[screen=code] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[screen=code] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[screen=code] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[screen=code] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[screen=code] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[screen=code] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[screen=code] log: CodeReloadManager initialized
+
+[screen=code] log: Input System module state changed to: Initialized.
+
+[screen=code] log: [Physics::Module] Initialized fallback backend.
+
+[screen=code] log: [Physics::Module] Id: 0xdecafbad
+
+[screen=code] log: Loading player data from data.unity3d
+
+[screen=code] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[screen=code] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[screen=code] log: Creating WebGL 2.0 context.
+[screen=code] log: Renderer: WebKit WebGL
+
+[screen=code] log: Vendor:   WebKit
+
+[screen=code] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[screen=code] log: GLES:     3
+
+[screen=code] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[screen=code] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[screen=code] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[screen=code] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[screen=code] log: [Physics::Module] Name: PhysX
+
+[screen=code] log: [Physics::Module] Id: 0xf2b8ea05
+
+[screen=code] log: [Physics::Module] SDK Version: 4.1.2
+
+[screen=code] log: [Physics::Module] Integration Version: 1.0.0
+
+[screen=code] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[screen=code] log: Input System initialize...
+
+[screen=code] log: UnloadTime: 0.500000 ms
+
+[screen=code] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[screen=code] log: Audio context resumed after 0.311 seconds.
+[screen=code] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[play=1&arena=fire&screen=fulltime] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[play=1&arena=fire&screen=fulltime] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[play=1&arena=fire&screen=fulltime] log: CodeReloadManager initialized
+
+[play=1&arena=fire&screen=fulltime] log: Input System module state changed to: Initialized.
+
+[play=1&arena=fire&screen=fulltime] log: [Physics::Module] Initialized fallback backend.
+
+[play=1&arena=fire&screen=fulltime] log: [Physics::Module] Id: 0xdecafbad
+
+[play=1&arena=fire&screen=fulltime] log: Loading player data from data.unity3d
+
+[play=1&arena=fire&screen=fulltime] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[play=1&arena=fire&screen=fulltime] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[play=1&arena=fire&screen=fulltime] log: Creating WebGL 2.0 context.
+[play=1&arena=fire&screen=fulltime] log: Renderer: WebKit WebGL
+
+[play=1&arena=fire&screen=fulltime] log: Vendor:   WebKit
+
+[play=1&arena=fire&screen=fulltime] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[play=1&arena=fire&screen=fulltime] log: GLES:     3
+
+[play=1&arena=fire&screen=fulltime] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[play=1&arena=fire&screen=fulltime] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[play=1&arena=fire&screen=fulltime] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[play=1&arena=fire&screen=fulltime] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[play=1&arena=fire&screen=fulltime] log: [Physics::Module] Name: PhysX
+
+[play=1&arena=fire&screen=fulltime] log: [Physics::Module] Id: 0xf2b8ea05
+
+[play=1&arena=fire&screen=fulltime] log: [Physics::Module] SDK Version: 4.1.2
+
+[play=1&arena=fire&screen=fulltime] log: [Physics::Module] Integration Version: 1.0.0
+
+[play=1&arena=fire&screen=fulltime] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[play=1&arena=fire&screen=fulltime] log: Input System initialize...
+
+[play=1&arena=fire&screen=fulltime] log: UnloadTime: 0.600000 ms
+
+[play=1&arena=fire&screen=fulltime] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[play=1&arena=fire&screen=fulltime] log: Audio context resumed after 0.386 seconds.
+[play=1&arena=fire&screen=fulltime] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[play=1&arena=fire&screen=fulltime] log: LocalInputReader: keyboard=True, gamepads=0
+
+[screen=select&mode=versus] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[screen=select&mode=versus] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[screen=select&mode=versus] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[screen=select&mode=versus] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[screen=select&mode=versus] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[screen=select&mode=versus] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[screen=select&mode=versus] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[screen=select&mode=versus] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[screen=select&mode=versus] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[screen=select&mode=versus] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[screen=select&mode=versus] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[screen=select&mode=versus] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[screen=select&mode=versus] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[screen=select&mode=versus] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[screen=select&mode=versus] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[screen=select&mode=versus] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[screen=select&mode=versus] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[screen=select&mode=versus] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[screen=select&mode=versus] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[screen=select&mode=versus] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[screen=select&mode=versus] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[screen=select&mode=versus] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[screen=select&mode=versus] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[screen=select&mode=versus] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[screen=select&mode=versus] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[screen=select&mode=versus] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[screen=select&mode=versus] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[screen=select&mode=versus] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[screen=select&mode=versus] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[screen=select&mode=versus] log: CodeReloadManager initialized
+
+[screen=select&mode=versus] log: Input System module state changed to: Initialized.
+
+[screen=select&mode=versus] log: [Physics::Module] Initialized fallback backend.
+
+[screen=select&mode=versus] log: [Physics::Module] Id: 0xdecafbad
+
+[screen=select&mode=versus] log: Loading player data from data.unity3d
+
+[screen=select&mode=versus] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[screen=select&mode=versus] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[screen=select&mode=versus] log: Creating WebGL 2.0 context.
+[screen=select&mode=versus] log: Renderer: WebKit WebGL
+
+[screen=select&mode=versus] log: Vendor:   WebKit
+
+[screen=select&mode=versus] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[screen=select&mode=versus] log: GLES:     3
+
+[screen=select&mode=versus] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[screen=select&mode=versus] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[screen=select&mode=versus] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[screen=select&mode=versus] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[screen=select&mode=versus] log: [Physics::Module] Name: PhysX
+
+[screen=select&mode=versus] log: [Physics::Module] Id: 0xf2b8ea05
+
+[screen=select&mode=versus] log: [Physics::Module] SDK Version: 4.1.2
+
+[screen=select&mode=versus] log: [Physics::Module] Integration Version: 1.0.0
+
+[screen=select&mode=versus] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[screen=select&mode=versus] log: Input System initialize...
+
+[screen=select&mode=versus] log: UnloadTime: 0.600001 ms
+
+[screen=select&mode=versus] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[screen=select&mode=versus] log: Audio context resumed after 0.342 seconds.
+[screen=select&mode=versus] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[demo=1&arena=fire&cam=arena&fxkeys=1] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log: CodeReloadManager initialized
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log: Input System module state changed to: Initialized.
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log: [Physics::Module] Initialized fallback backend.
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log: [Physics::Module] Id: 0xdecafbad
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log: Loading player data from data.unity3d
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log: Creating WebGL 2.0 context.
+[demo=1&arena=fire&cam=arena&fxkeys=1] log: Renderer: WebKit WebGL
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log: Vendor:   WebKit
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log: GLES:     3
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log: [Physics::Module] Name: PhysX
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log: [Physics::Module] Id: 0xf2b8ea05
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log: [Physics::Module] SDK Version: 4.1.2
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log: [Physics::Module] Integration Version: 1.0.0
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log: Input System initialize...
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log: UnloadTime: 0.600001 ms
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] log: Audio context resumed after 0.389 seconds.
+[demo=1&arena=fire&cam=arena&fxkeys=1] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[demo=1&arena=fire&cam=arena&fxkeys=1] log: LocalInputReader: keyboard=True, gamepads=0
+
+[demo=1&arena=fire&cam=arena&fxkeys=1] warn: Manual synchronization of Unity Application.persistentDataPath via JS_FileSystem_Sync() is deprecated and will be later removed in a future Unity version. The persistent data directory will be automatically synchronized instead on file modification. Pass config.autoSyncPersistentDataPath = true; to configuration in createUnityInstance() to opt in to the new behavior.
+[showcase idle] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[showcase idle] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[showcase idle] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[showcase idle] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[showcase idle] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[showcase idle] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[showcase idle] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[showcase idle] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[showcase idle] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[showcase idle] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[showcase idle] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[showcase idle] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[showcase idle] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[showcase idle] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[showcase idle] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[showcase idle] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[showcase idle] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[showcase idle] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[showcase idle] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[showcase idle] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[showcase idle] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[showcase idle] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[showcase idle] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[showcase idle] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[showcase idle] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[showcase idle] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[showcase idle] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[showcase idle] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[showcase idle] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[showcase idle] log: CodeReloadManager initialized
+
+[showcase idle] log: Input System module state changed to: Initialized.
+
+[showcase idle] log: [Physics::Module] Initialized fallback backend.
+
+[showcase idle] log: [Physics::Module] Id: 0xdecafbad
+
+[showcase idle] log: Loading player data from data.unity3d
+
+[showcase idle] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[showcase idle] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[showcase idle] log: Creating WebGL 2.0 context.
+[showcase idle] log: Renderer: WebKit WebGL
+
+[showcase idle] log: Vendor:   WebKit
+
+[showcase idle] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[showcase idle] log: GLES:     3
+
+[showcase idle] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[showcase idle] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[showcase idle] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[showcase idle] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[showcase idle] log: [Physics::Module] Name: PhysX
+
+[showcase idle] log: [Physics::Module] Id: 0xf2b8ea05
+
+[showcase idle] log: [Physics::Module] SDK Version: 4.1.2
+
+[showcase idle] log: [Physics::Module] Integration Version: 1.0.0
+
+[showcase idle] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[showcase idle] log: Input System initialize...
+
+[showcase idle] log: UnloadTime: 0.600001 ms
+
+[showcase idle] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[showcase idle] warn: Can not play a disabled audio source
+
+[showcase idle] log: Audio context resumed after 0.439 seconds.
+[showcase idle] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[showcase idle] log: SHOWCASE_READY idle
+
+[showcase back] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[showcase back] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[showcase back] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[showcase back] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[showcase back] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[showcase back] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[showcase back] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[showcase back] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[showcase back] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[showcase back] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[showcase back] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[showcase back] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[showcase back] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[showcase back] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[showcase back] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[showcase back] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[showcase back] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[showcase back] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[showcase back] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[showcase back] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[showcase back] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[showcase back] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[showcase back] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[showcase back] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[showcase back] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[showcase back] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[showcase back] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[showcase back] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[showcase back] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[showcase back] log: CodeReloadManager initialized
+
+[showcase back] log: Input System module state changed to: Initialized.
+
+[showcase back] log: [Physics::Module] Initialized fallback backend.
+
+[showcase back] log: [Physics::Module] Id: 0xdecafbad
+
+[showcase back] log: Loading player data from data.unity3d
+
+[showcase back] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[showcase back] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[showcase back] log: Creating WebGL 2.0 context.
+[showcase back] log: Renderer: WebKit WebGL
+
+[showcase back] log: Vendor:   WebKit
+
+[showcase back] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[showcase back] log: GLES:     3
+
+[showcase back] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[showcase back] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[showcase back] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[showcase back] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[showcase back] log: [Physics::Module] Name: PhysX
+
+[showcase back] log: [Physics::Module] Id: 0xf2b8ea05
+
+[showcase back] log: [Physics::Module] SDK Version: 4.1.2
+
+[showcase back] log: [Physics::Module] Integration Version: 1.0.0
+
+[showcase back] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[showcase back] log: Input System initialize...
+
+[showcase back] log: UnloadTime: 0.500000 ms
+
+[showcase back] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[showcase back] warn: Can not play a disabled audio source
+
+[showcase back] log: Audio context resumed after 0.408 seconds.
+[showcase back] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[showcase back] log: SHOWCASE_READY back
+
+[showcase kick] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[showcase kick] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[showcase kick] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[showcase kick] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[showcase kick] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[showcase kick] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[showcase kick] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[showcase kick] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[showcase kick] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[showcase kick] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[showcase kick] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[showcase kick] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[showcase kick] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[showcase kick] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[showcase kick] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[showcase kick] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[showcase kick] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[showcase kick] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[showcase kick] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[showcase kick] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[showcase kick] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[showcase kick] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[showcase kick] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[showcase kick] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[showcase kick] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[showcase kick] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[showcase kick] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[showcase kick] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[showcase kick] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[showcase kick] log: CodeReloadManager initialized
+
+[showcase kick] log: Input System module state changed to: Initialized.
+
+[showcase kick] log: [Physics::Module] Initialized fallback backend.
+
+[showcase kick] log: [Physics::Module] Id: 0xdecafbad
+
+[showcase kick] log: Loading player data from data.unity3d
+
+[showcase kick] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[showcase kick] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[showcase kick] log: Creating WebGL 2.0 context.
+[showcase kick] log: Renderer: WebKit WebGL
+
+[showcase kick] log: Vendor:   WebKit
+
+[showcase kick] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[showcase kick] log: GLES:     3
+
+[showcase kick] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[showcase kick] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[showcase kick] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[showcase kick] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[showcase kick] log: [Physics::Module] Name: PhysX
+
+[showcase kick] log: [Physics::Module] Id: 0xf2b8ea05
+
+[showcase kick] log: [Physics::Module] SDK Version: 4.1.2
+
+[showcase kick] log: [Physics::Module] Integration Version: 1.0.0
+
+[showcase kick] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[showcase kick] log: Input System initialize...
+
+[showcase kick] log: UnloadTime: 0.600000 ms
+
+[showcase kick] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[showcase kick] warn: Can not play a disabled audio source
+
+[showcase kick] log: Audio context resumed after 0.408 seconds.
+[showcase kick] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[showcase kick] log: SHOWCASE_READY kick
+
+[showcase run] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[showcase run] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[showcase run] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[showcase run] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[showcase run] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[showcase run] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[showcase run] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[showcase run] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[showcase run] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[showcase run] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[showcase run] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[showcase run] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[showcase run] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[showcase run] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[showcase run] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[showcase run] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[showcase run] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[showcase run] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[showcase run] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[showcase run] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[showcase run] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[showcase run] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[showcase run] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[showcase run] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[showcase run] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[showcase run] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[showcase run] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[showcase run] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[showcase run] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[showcase run] log: CodeReloadManager initialized
+
+[showcase run] log: Input System module state changed to: Initialized.
+
+[showcase run] log: [Physics::Module] Initialized fallback backend.
+
+[showcase run] log: [Physics::Module] Id: 0xdecafbad
+
+[showcase run] log: Loading player data from data.unity3d
+
+[showcase run] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[showcase run] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[showcase run] log: Creating WebGL 2.0 context.
+[showcase run] log: Renderer: WebKit WebGL
+
+[showcase run] log: Vendor:   WebKit
+
+[showcase run] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[showcase run] log: GLES:     3
+
+[showcase run] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[showcase run] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[showcase run] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[showcase run] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[showcase run] log: [Physics::Module] Name: PhysX
+
+[showcase run] log: [Physics::Module] Id: 0xf2b8ea05
+
+[showcase run] log: [Physics::Module] SDK Version: 4.1.2
+
+[showcase run] log: [Physics::Module] Integration Version: 1.0.0
+
+[showcase run] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[showcase run] log: Input System initialize...
+
+[showcase run] log: UnloadTime: 0.600000 ms
+
+[showcase run] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[showcase run] warn: Can not play a disabled audio source
+
+[showcase run] log: Audio context resumed after 0.413 seconds.
+[showcase run] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[showcase run] log: SHOWCASE_READY run
+
+[fx_iceshot] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[fx_iceshot] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[fx_iceshot] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[fx_iceshot] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[fx_iceshot] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[fx_iceshot] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[fx_iceshot] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[fx_iceshot] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[fx_iceshot] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[fx_iceshot] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[fx_iceshot] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[fx_iceshot] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[fx_iceshot] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[fx_iceshot] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[fx_iceshot] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[fx_iceshot] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[fx_iceshot] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[fx_iceshot] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[fx_iceshot] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[fx_iceshot] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[fx_iceshot] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[fx_iceshot] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[fx_iceshot] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[fx_iceshot] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[fx_iceshot] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[fx_iceshot] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[fx_iceshot] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[fx_iceshot] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[fx_iceshot] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[fx_iceshot] log: CodeReloadManager initialized
+
+[fx_iceshot] log: Input System module state changed to: Initialized.
+
+[fx_iceshot] log: [Physics::Module] Initialized fallback backend.
+
+[fx_iceshot] log: [Physics::Module] Id: 0xdecafbad
+
+[fx_iceshot] log: Loading player data from data.unity3d
+
+[fx_iceshot] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[fx_iceshot] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[fx_iceshot] log: Creating WebGL 2.0 context.
+[fx_iceshot] log: Renderer: WebKit WebGL
+
+[fx_iceshot] log: Vendor:   WebKit
+
+[fx_iceshot] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[fx_iceshot] log: GLES:     3
+
+[fx_iceshot] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[fx_iceshot] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[fx_iceshot] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[fx_iceshot] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[fx_iceshot] log: [Physics::Module] Name: PhysX
+
+[fx_iceshot] log: [Physics::Module] Id: 0xf2b8ea05
+
+[fx_iceshot] log: [Physics::Module] SDK Version: 4.1.2
+
+[fx_iceshot] log: [Physics::Module] Integration Version: 1.0.0
+
+[fx_iceshot] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[fx_iceshot] log: Input System initialize...
+
+[fx_iceshot] log: UnloadTime: 0.600001 ms
+
+[fx_iceshot] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[fx_iceshot] log: FXDEMO start: team 0 (IRON GLACIERS), freeze 0.42s after the kick
+
+[fx_iceshot] log: Audio context resumed after 0.367 seconds.
+[fx_iceshot] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[fx_iceshot] log: FXDEMO_READY
+
+[fx_iceshot_late] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[fx_iceshot_late] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[fx_iceshot_late] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[fx_iceshot_late] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[fx_iceshot_late] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[fx_iceshot_late] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[fx_iceshot_late] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[fx_iceshot_late] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[fx_iceshot_late] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[fx_iceshot_late] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[fx_iceshot_late] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[fx_iceshot_late] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[fx_iceshot_late] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[fx_iceshot_late] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[fx_iceshot_late] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[fx_iceshot_late] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[fx_iceshot_late] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[fx_iceshot_late] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[fx_iceshot_late] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[fx_iceshot_late] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[fx_iceshot_late] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[fx_iceshot_late] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[fx_iceshot_late] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[fx_iceshot_late] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[fx_iceshot_late] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[fx_iceshot_late] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[fx_iceshot_late] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[fx_iceshot_late] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[fx_iceshot_late] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[fx_iceshot_late] log: CodeReloadManager initialized
+
+[fx_iceshot_late] log: Input System module state changed to: Initialized.
+
+[fx_iceshot_late] log: [Physics::Module] Initialized fallback backend.
+
+[fx_iceshot_late] log: [Physics::Module] Id: 0xdecafbad
+
+[fx_iceshot_late] log: Loading player data from data.unity3d
+
+[fx_iceshot_late] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[fx_iceshot_late] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[fx_iceshot_late] log: Creating WebGL 2.0 context.
+[fx_iceshot_late] log: Renderer: WebKit WebGL
+
+[fx_iceshot_late] log: Vendor:   WebKit
+
+[fx_iceshot_late] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[fx_iceshot_late] log: GLES:     3
+
+[fx_iceshot_late] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[fx_iceshot_late] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[fx_iceshot_late] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[fx_iceshot_late] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[fx_iceshot_late] log: [Physics::Module] Name: PhysX
+
+[fx_iceshot_late] log: [Physics::Module] Id: 0xf2b8ea05
+
+[fx_iceshot_late] log: [Physics::Module] SDK Version: 4.1.2
+
+[fx_iceshot_late] log: [Physics::Module] Integration Version: 1.0.0
+
+[fx_iceshot_late] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[fx_iceshot_late] log: Input System initialize...
+
+[fx_iceshot_late] log: UnloadTime: 0.600000 ms
+
+[fx_iceshot_late] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[fx_iceshot_late] log: FXDEMO start: team 0 (IRON GLACIERS), freeze 0.72s after the kick
+
+[fx_iceshot_late] log: Audio context resumed after 0.393 seconds.
+[fx_iceshot_late] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[fx_iceshot_late] log: FXDEMO_READY
+
+[fx_fireshot] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[fx_fireshot] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[fx_fireshot] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[fx_fireshot] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[fx_fireshot] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[fx_fireshot] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[fx_fireshot] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[fx_fireshot] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[fx_fireshot] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[fx_fireshot] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[fx_fireshot] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[fx_fireshot] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[fx_fireshot] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[fx_fireshot] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[fx_fireshot] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[fx_fireshot] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[fx_fireshot] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[fx_fireshot] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[fx_fireshot] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[fx_fireshot] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[fx_fireshot] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[fx_fireshot] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[fx_fireshot] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[fx_fireshot] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[fx_fireshot] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[fx_fireshot] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[fx_fireshot] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[fx_fireshot] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[fx_fireshot] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[fx_fireshot] log: CodeReloadManager initialized
+
+[fx_fireshot] log: Input System module state changed to: Initialized.
+
+[fx_fireshot] log: [Physics::Module] Initialized fallback backend.
+
+[fx_fireshot] log: [Physics::Module] Id: 0xdecafbad
+
+[fx_fireshot] log: Loading player data from data.unity3d
+
+[fx_fireshot] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[fx_fireshot] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[fx_fireshot] log: Creating WebGL 2.0 context.
+[fx_fireshot] log: Renderer: WebKit WebGL
+
+[fx_fireshot] log: Vendor:   WebKit
+
+[fx_fireshot] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[fx_fireshot] log: GLES:     3
+
+[fx_fireshot] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[fx_fireshot] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[fx_fireshot] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[fx_fireshot] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[fx_fireshot] log: [Physics::Module] Name: PhysX
+
+[fx_fireshot] log: [Physics::Module] Id: 0xf2b8ea05
+
+[fx_fireshot] log: [Physics::Module] SDK Version: 4.1.2
+
+[fx_fireshot] log: [Physics::Module] Integration Version: 1.0.0
+
+[fx_fireshot] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[fx_fireshot] log: Input System initialize...
+
+[fx_fireshot] log: UnloadTime: 0.599999 ms
+
+[fx_fireshot] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[fx_fireshot] log: FXDEMO start: team 1 (RED VOLCANOES), freeze 0.42s after the kick
+
+[fx_fireshot] log: Audio context resumed after 0.377 seconds.
+[fx_fireshot] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[fx_fireshot] log: FXDEMO_READY
+
+[fx_fireshot_late] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[fx_fireshot_late] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[fx_fireshot_late] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[fx_fireshot_late] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[fx_fireshot_late] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[fx_fireshot_late] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[fx_fireshot_late] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[fx_fireshot_late] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[fx_fireshot_late] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[fx_fireshot_late] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[fx_fireshot_late] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[fx_fireshot_late] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[fx_fireshot_late] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[fx_fireshot_late] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[fx_fireshot_late] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[fx_fireshot_late] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[fx_fireshot_late] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[fx_fireshot_late] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[fx_fireshot_late] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[fx_fireshot_late] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[fx_fireshot_late] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[fx_fireshot_late] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[fx_fireshot_late] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[fx_fireshot_late] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[fx_fireshot_late] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[fx_fireshot_late] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[fx_fireshot_late] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[fx_fireshot_late] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[fx_fireshot_late] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[fx_fireshot_late] log: CodeReloadManager initialized
+
+[fx_fireshot_late] log: Input System module state changed to: Initialized.
+
+[fx_fireshot_late] log: [Physics::Module] Initialized fallback backend.
+
+[fx_fireshot_late] log: [Physics::Module] Id: 0xdecafbad
+
+[fx_fireshot_late] log: Loading player data from data.unity3d
+
+[fx_fireshot_late] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[fx_fireshot_late] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[fx_fireshot_late] log: Creating WebGL 2.0 context.
+[fx_fireshot_late] log: Renderer: WebKit WebGL
+
+[fx_fireshot_late] log: Vendor:   WebKit
+
+[fx_fireshot_late] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[fx_fireshot_late] log: GLES:     3
+
+[fx_fireshot_late] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[fx_fireshot_late] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[fx_fireshot_late] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[fx_fireshot_late] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[fx_fireshot_late] log: [Physics::Module] Name: PhysX
+
+[fx_fireshot_late] log: [Physics::Module] Id: 0xf2b8ea05
+
+[fx_fireshot_late] log: [Physics::Module] SDK Version: 4.1.2
+
+[fx_fireshot_late] log: [Physics::Module] Integration Version: 1.0.0
+
+[fx_fireshot_late] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[fx_fireshot_late] log: Input System initialize...
+
+[fx_fireshot_late] log: UnloadTime: 0.600000 ms
+
+[fx_fireshot_late] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[fx_fireshot_late] log: FXDEMO start: team 1 (RED VOLCANOES), freeze 0.72s after the kick
+
+[fx_fireshot_late] log: Audio context resumed after 0.407 seconds.
+[fx_fireshot_late] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[fx_fireshot_late] log: FXDEMO_READY
+
+[fx_iceshot_phone] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[fx_iceshot_phone] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[fx_iceshot_phone] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[fx_iceshot_phone] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[fx_iceshot_phone] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[fx_iceshot_phone] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[fx_iceshot_phone] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[fx_iceshot_phone] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[fx_iceshot_phone] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[fx_iceshot_phone] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[fx_iceshot_phone] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[fx_iceshot_phone] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[fx_iceshot_phone] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[fx_iceshot_phone] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[fx_iceshot_phone] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[fx_iceshot_phone] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[fx_iceshot_phone] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[fx_iceshot_phone] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[fx_iceshot_phone] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[fx_iceshot_phone] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[fx_iceshot_phone] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[fx_iceshot_phone] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[fx_iceshot_phone] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[fx_iceshot_phone] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[fx_iceshot_phone] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[fx_iceshot_phone] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[fx_iceshot_phone] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[fx_iceshot_phone] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[fx_iceshot_phone] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[fx_iceshot_phone] log: CodeReloadManager initialized
+
+[fx_iceshot_phone] log: Input System module state changed to: Initialized.
+
+[fx_iceshot_phone] log: [Physics::Module] Initialized fallback backend.
+
+[fx_iceshot_phone] log: [Physics::Module] Id: 0xdecafbad
+
+[fx_iceshot_phone] log: Loading player data from data.unity3d
+
+[fx_iceshot_phone] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[fx_iceshot_phone] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[fx_iceshot_phone] log: Creating WebGL 2.0 context.
+[fx_iceshot_phone] log: Renderer: WebKit WebGL
+
+[fx_iceshot_phone] log: Vendor:   WebKit
+
+[fx_iceshot_phone] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[fx_iceshot_phone] log: GLES:     3
+
+[fx_iceshot_phone] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[fx_iceshot_phone] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[fx_iceshot_phone] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[fx_iceshot_phone] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[fx_iceshot_phone] log: [Physics::Module] Name: PhysX
+
+[fx_iceshot_phone] log: [Physics::Module] Id: 0xf2b8ea05
+
+[fx_iceshot_phone] log: [Physics::Module] SDK Version: 4.1.2
+
+[fx_iceshot_phone] log: [Physics::Module] Integration Version: 1.0.0
+
+[fx_iceshot_phone] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[fx_iceshot_phone] log: Input System initialize...
+
+[fx_iceshot_phone] log: UnloadTime: 0.500000 ms
+
+[fx_iceshot_phone] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[fx_iceshot_phone] log: FXDEMO start: team 0 (IRON GLACIERS), freeze 0.42s after the kick
+
+[fx_iceshot_phone] log: Audio context resumed after 0.399 seconds.
+[fx_iceshot_phone] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[fx_iceshot_phone] log: FXDEMO_READY
+
+[fx_fireshot_phone] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[fx_fireshot_phone] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[fx_fireshot_phone] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[fx_fireshot_phone] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[fx_fireshot_phone] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[fx_fireshot_phone] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[fx_fireshot_phone] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[fx_fireshot_phone] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[fx_fireshot_phone] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[fx_fireshot_phone] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[fx_fireshot_phone] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[fx_fireshot_phone] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[fx_fireshot_phone] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[fx_fireshot_phone] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[fx_fireshot_phone] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[fx_fireshot_phone] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[fx_fireshot_phone] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[fx_fireshot_phone] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[fx_fireshot_phone] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[fx_fireshot_phone] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[fx_fireshot_phone] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[fx_fireshot_phone] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[fx_fireshot_phone] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[fx_fireshot_phone] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[fx_fireshot_phone] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[fx_fireshot_phone] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[fx_fireshot_phone] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[fx_fireshot_phone] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[fx_fireshot_phone] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[fx_fireshot_phone] log: CodeReloadManager initialized
+
+[fx_fireshot_phone] log: Input System module state changed to: Initialized.
+
+[fx_fireshot_phone] log: [Physics::Module] Initialized fallback backend.
+
+[fx_fireshot_phone] log: [Physics::Module] Id: 0xdecafbad
+
+[fx_fireshot_phone] log: Loading player data from data.unity3d
+
+[fx_fireshot_phone] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[fx_fireshot_phone] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[fx_fireshot_phone] log: Creating WebGL 2.0 context.
+[fx_fireshot_phone] log: Renderer: WebKit WebGL
+
+[fx_fireshot_phone] log: Vendor:   WebKit
+
+[fx_fireshot_phone] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[fx_fireshot_phone] log: GLES:     3
+
+[fx_fireshot_phone] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[fx_fireshot_phone] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[fx_fireshot_phone] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[fx_fireshot_phone] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[fx_fireshot_phone] log: [Physics::Module] Name: PhysX
+
+[fx_fireshot_phone] log: [Physics::Module] Id: 0xf2b8ea05
+
+[fx_fireshot_phone] log: [Physics::Module] SDK Version: 4.1.2
+
+[fx_fireshot_phone] log: [Physics::Module] Integration Version: 1.0.0
+
+[fx_fireshot_phone] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[fx_fireshot_phone] log: Input System initialize...
+
+[fx_fireshot_phone] log: UnloadTime: 0.600000 ms
+
+[fx_fireshot_phone] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[fx_fireshot_phone] log: FXDEMO start: team 1 (RED VOLCANOES), freeze 0.42s after the kick
+
+[fx_fireshot_phone] log: Audio context resumed after 0.386 seconds.
+[fx_fireshot_phone] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[fx_fireshot_phone] log: FXDEMO_READY
+
+[fx_iceshot_icearena] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[fx_iceshot_icearena] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[fx_iceshot_icearena] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[fx_iceshot_icearena] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[fx_iceshot_icearena] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[fx_iceshot_icearena] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[fx_iceshot_icearena] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[fx_iceshot_icearena] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[fx_iceshot_icearena] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[fx_iceshot_icearena] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[fx_iceshot_icearena] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[fx_iceshot_icearena] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[fx_iceshot_icearena] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[fx_iceshot_icearena] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[fx_iceshot_icearena] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[fx_iceshot_icearena] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[fx_iceshot_icearena] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[fx_iceshot_icearena] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[fx_iceshot_icearena] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[fx_iceshot_icearena] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[fx_iceshot_icearena] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[fx_iceshot_icearena] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[fx_iceshot_icearena] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[fx_iceshot_icearena] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[fx_iceshot_icearena] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[fx_iceshot_icearena] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[fx_iceshot_icearena] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[fx_iceshot_icearena] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[fx_iceshot_icearena] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[fx_iceshot_icearena] log: CodeReloadManager initialized
+
+[fx_iceshot_icearena] log: Input System module state changed to: Initialized.
+
+[fx_iceshot_icearena] log: [Physics::Module] Initialized fallback backend.
+
+[fx_iceshot_icearena] log: [Physics::Module] Id: 0xdecafbad
+
+[fx_iceshot_icearena] log: Loading player data from data.unity3d
+
+[fx_iceshot_icearena] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[fx_iceshot_icearena] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[fx_iceshot_icearena] log: Creating WebGL 2.0 context.
+[fx_iceshot_icearena] log: Renderer: WebKit WebGL
+
+[fx_iceshot_icearena] log: Vendor:   WebKit
+
+[fx_iceshot_icearena] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[fx_iceshot_icearena] log: GLES:     3
+
+[fx_iceshot_icearena] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[fx_iceshot_icearena] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[fx_iceshot_icearena] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[fx_iceshot_icearena] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[fx_iceshot_icearena] log: [Physics::Module] Name: PhysX
+
+[fx_iceshot_icearena] log: [Physics::Module] Id: 0xf2b8ea05
+
+[fx_iceshot_icearena] log: [Physics::Module] SDK Version: 4.1.2
+
+[fx_iceshot_icearena] log: [Physics::Module] Integration Version: 1.0.0
+
+[fx_iceshot_icearena] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[fx_iceshot_icearena] log: Input System initialize...
+
+[fx_iceshot_icearena] log: UnloadTime: 0.500000 ms
+
+[fx_iceshot_icearena] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[fx_iceshot_icearena] log: FXDEMO start: team 0 (IRON GLACIERS), freeze 0.42s after the kick
+
+[fx_iceshot_icearena] log: Audio context resumed after 0.402 seconds.
+[fx_iceshot_icearena] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[fx_iceshot_icearena] log: FXDEMO_READY
+
+[demo=1&arena=ice&cam=arena] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[demo=1&arena=ice&cam=arena] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[demo=1&arena=ice&cam=arena] log: CodeReloadManager initialized
+
+[demo=1&arena=ice&cam=arena] log: Input System module state changed to: Initialized.
+
+[demo=1&arena=ice&cam=arena] log: [Physics::Module] Initialized fallback backend.
+
+[demo=1&arena=ice&cam=arena] log: [Physics::Module] Id: 0xdecafbad
+
+[demo=1&arena=ice&cam=arena] log: Loading player data from data.unity3d
+
+[demo=1&arena=ice&cam=arena] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[demo=1&arena=ice&cam=arena] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[demo=1&arena=ice&cam=arena] log: Creating WebGL 2.0 context.
+[demo=1&arena=ice&cam=arena] log: Renderer: WebKit WebGL
+
+[demo=1&arena=ice&cam=arena] log: Vendor:   WebKit
+
+[demo=1&arena=ice&cam=arena] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[demo=1&arena=ice&cam=arena] log: GLES:     3
+
+[demo=1&arena=ice&cam=arena] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[demo=1&arena=ice&cam=arena] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[demo=1&arena=ice&cam=arena] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[demo=1&arena=ice&cam=arena] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[demo=1&arena=ice&cam=arena] log: [Physics::Module] Name: PhysX
+
+[demo=1&arena=ice&cam=arena] log: [Physics::Module] Id: 0xf2b8ea05
+
+[demo=1&arena=ice&cam=arena] log: [Physics::Module] SDK Version: 4.1.2
+
+[demo=1&arena=ice&cam=arena] log: [Physics::Module] Integration Version: 1.0.0
+
+[demo=1&arena=ice&cam=arena] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[demo=1&arena=ice&cam=arena] log: Input System initialize...
+
+[demo=1&arena=ice&cam=arena] log: UnloadTime: 0.500000 ms
+
+[demo=1&arena=ice&cam=arena] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[demo=1&arena=ice&cam=arena] log: Audio context resumed after 0.389 seconds.
+[demo=1&arena=ice&cam=arena] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[demo=1&arena=ice&cam=arena] log: LocalInputReader: keyboard=True, gamepads=0
+
+[demo=1&arena=ice&cam=competitive] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[demo=1&arena=ice&cam=competitive] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[demo=1&arena=ice&cam=competitive] log: CodeReloadManager initialized
+
+[demo=1&arena=ice&cam=competitive] log: Input System module state changed to: Initialized.
+
+[demo=1&arena=ice&cam=competitive] log: [Physics::Module] Initialized fallback backend.
+
+[demo=1&arena=ice&cam=competitive] log: [Physics::Module] Id: 0xdecafbad
+
+[demo=1&arena=ice&cam=competitive] log: Loading player data from data.unity3d
+
+[demo=1&arena=ice&cam=competitive] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[demo=1&arena=ice&cam=competitive] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[demo=1&arena=ice&cam=competitive] log: Creating WebGL 2.0 context.
+[demo=1&arena=ice&cam=competitive] log: Renderer: WebKit WebGL
+
+[demo=1&arena=ice&cam=competitive] log: Vendor:   WebKit
+
+[demo=1&arena=ice&cam=competitive] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[demo=1&arena=ice&cam=competitive] log: GLES:     3
+
+[demo=1&arena=ice&cam=competitive] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[demo=1&arena=ice&cam=competitive] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[demo=1&arena=ice&cam=competitive] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[demo=1&arena=ice&cam=competitive] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[demo=1&arena=ice&cam=competitive] log: [Physics::Module] Name: PhysX
+
+[demo=1&arena=ice&cam=competitive] log: [Physics::Module] Id: 0xf2b8ea05
+
+[demo=1&arena=ice&cam=competitive] log: [Physics::Module] SDK Version: 4.1.2
+
+[demo=1&arena=ice&cam=competitive] log: [Physics::Module] Integration Version: 1.0.0
+
+[demo=1&arena=ice&cam=competitive] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[demo=1&arena=ice&cam=competitive] log: Input System initialize...
+
+[demo=1&arena=ice&cam=competitive] log: UnloadTime: 0.600000 ms
+
+[demo=1&arena=ice&cam=competitive] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[demo=1&arena=ice&cam=competitive] log: Audio context resumed after 0.370 seconds.
+[demo=1&arena=ice&cam=competitive] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[demo=1&arena=ice&cam=competitive] log: LocalInputReader: keyboard=True, gamepads=0
+
+[demo=1&arena=fire&cam=cinematic] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[demo=1&arena=fire&cam=cinematic] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[demo=1&arena=fire&cam=cinematic] log: CodeReloadManager initialized
+
+[demo=1&arena=fire&cam=cinematic] log: Input System module state changed to: Initialized.
+
+[demo=1&arena=fire&cam=cinematic] log: [Physics::Module] Initialized fallback backend.
+
+[demo=1&arena=fire&cam=cinematic] log: [Physics::Module] Id: 0xdecafbad
+
+[demo=1&arena=fire&cam=cinematic] log: Loading player data from data.unity3d
+
+[demo=1&arena=fire&cam=cinematic] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[demo=1&arena=fire&cam=cinematic] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[demo=1&arena=fire&cam=cinematic] log: Creating WebGL 2.0 context.
+[demo=1&arena=fire&cam=cinematic] log: Renderer: WebKit WebGL
+
+[demo=1&arena=fire&cam=cinematic] log: Vendor:   WebKit
+
+[demo=1&arena=fire&cam=cinematic] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[demo=1&arena=fire&cam=cinematic] log: GLES:     3
+
+[demo=1&arena=fire&cam=cinematic] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[demo=1&arena=fire&cam=cinematic] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[demo=1&arena=fire&cam=cinematic] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[demo=1&arena=fire&cam=cinematic] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[demo=1&arena=fire&cam=cinematic] log: [Physics::Module] Name: PhysX
+
+[demo=1&arena=fire&cam=cinematic] log: [Physics::Module] Id: 0xf2b8ea05
+
+[demo=1&arena=fire&cam=cinematic] log: [Physics::Module] SDK Version: 4.1.2
+
+[demo=1&arena=fire&cam=cinematic] log: [Physics::Module] Integration Version: 1.0.0
+
+[demo=1&arena=fire&cam=cinematic] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[demo=1&arena=fire&cam=cinematic] log: Input System initialize...
+
+[demo=1&arena=fire&cam=cinematic] log: UnloadTime: 0.500000 ms
+
+[demo=1&arena=fire&cam=cinematic] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[demo=1&arena=fire&cam=cinematic] log: Audio context resumed after 0.365 seconds.
+[demo=1&arena=fire&cam=cinematic] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[demo=1&arena=fire&cam=cinematic] log: LocalInputReader: keyboard=True, gamepads=0
+
+[play=1&arena=fire&touch=1] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[play=1&arena=fire&touch=1] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[play=1&arena=fire&touch=1] log: CodeReloadManager initialized
+
+[play=1&arena=fire&touch=1] log: Input System module state changed to: Initialized.
+
+[play=1&arena=fire&touch=1] log: [Physics::Module] Initialized fallback backend.
+
+[play=1&arena=fire&touch=1] log: [Physics::Module] Id: 0xdecafbad
+
+[play=1&arena=fire&touch=1] log: Loading player data from data.unity3d
+
+[play=1&arena=fire&touch=1] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[play=1&arena=fire&touch=1] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[play=1&arena=fire&touch=1] log: Creating WebGL 2.0 context.
+[play=1&arena=fire&touch=1] log: Renderer: WebKit WebGL
+
+[play=1&arena=fire&touch=1] log: Vendor:   WebKit
+
+[play=1&arena=fire&touch=1] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[play=1&arena=fire&touch=1] log: GLES:     3
+
+[play=1&arena=fire&touch=1] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[play=1&arena=fire&touch=1] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[play=1&arena=fire&touch=1] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[play=1&arena=fire&touch=1] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[play=1&arena=fire&touch=1] log: [Physics::Module] Name: PhysX
+
+[play=1&arena=fire&touch=1] log: [Physics::Module] Id: 0xf2b8ea05
+
+[play=1&arena=fire&touch=1] log: [Physics::Module] SDK Version: 4.1.2
+
+[play=1&arena=fire&touch=1] log: [Physics::Module] Integration Version: 1.0.0
+
+[play=1&arena=fire&touch=1] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[play=1&arena=fire&touch=1] log: Input System initialize...
+
+[play=1&arena=fire&touch=1] log: UnloadTime: 0.500000 ms
+
+[play=1&arena=fire&touch=1] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[play=1&arena=fire&touch=1] log: Audio context resumed after 0.394 seconds.
+[play=1&arena=fire&touch=1] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[play=1&arena=fire&touch=1] log: LocalInputReader: keyboard=True, gamepads=0
+
+[mobile] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[mobile] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[mobile] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[mobile] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[mobile] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[mobile] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[mobile] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[mobile] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[mobile] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[mobile] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[mobile] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[mobile] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[mobile] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[mobile] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[mobile] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[mobile] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[mobile] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[mobile] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[mobile] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[mobile] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[mobile] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[mobile] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[mobile] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[mobile] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[mobile] log: CodeReloadManager initialized
+
+[mobile] log: Input System module state changed to: Initialized.
+
+[mobile] log: [Physics::Module] Initialized fallback backend.
+
+[mobile] log: [Physics::Module] Id: 0xdecafbad
+
+[mobile] log: Loading player data from data.unity3d
+
+[mobile] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[mobile] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[mobile] log: Creating WebGL 2.0 context.
+[mobile] log: Renderer: WebKit WebGL
+
+[mobile] log: Vendor:   WebKit
+
+[mobile] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[mobile] log: GLES:     3
+
+[mobile] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[mobile] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[mobile] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[mobile] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[mobile] log: [Physics::Module] Name: PhysX
+
+[mobile] log: [Physics::Module] Id: 0xf2b8ea05
+
+[mobile] log: [Physics::Module] SDK Version: 4.1.2
+
+[mobile] log: [Physics::Module] Integration Version: 1.0.0
+
+[mobile] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[mobile] log: Input System initialize...
+
+[mobile] log: UnloadTime: 0.500000 ms
+
+[mobile] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[mobile] log: Audio context resumed after 0.391 seconds.
+[mobile] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[mobile] log: LocalInputReader: keyboard=True, gamepads=0
+
+[mobile] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[mobile] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[mobile] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[mobile] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[mobile] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[mobile] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[mobile] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[mobile] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[mobile] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[mobile] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[mobile] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[mobile] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[mobile] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[mobile] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[mobile] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[mobile] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[mobile] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[mobile] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[mobile] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[mobile] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[mobile] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[mobile] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[mobile] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[mobile] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[mobile] log: CodeReloadManager initialized
+
+[mobile] log: Input System module state changed to: Initialized.
+
+[mobile] log: [Physics::Module] Initialized fallback backend.
+
+[mobile] log: [Physics::Module] Id: 0xdecafbad
+
+[mobile] log: Loading player data from data.unity3d
+
+[mobile] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[mobile] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[mobile] log: Creating WebGL 2.0 context.
+[mobile] log: Renderer: WebKit WebGL
+
+[mobile] log: Vendor:   WebKit
+
+[mobile] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[mobile] log: GLES:     3
+
+[mobile] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[mobile] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[mobile] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[mobile] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[mobile] log: [Physics::Module] Name: PhysX
+
+[mobile] log: [Physics::Module] Id: 0xf2b8ea05
+
+[mobile] log: [Physics::Module] SDK Version: 4.1.2
+
+[mobile] log: [Physics::Module] Integration Version: 1.0.0
+
+[mobile] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[mobile] log: Input System initialize...
+
+[mobile] log: UnloadTime: 0.000000 ms
+
+[mobile] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[mobile] log: Audio context resumed after 0.173 seconds.
+[mobile] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[mobile] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[mobile] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[mobile] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[mobile] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[mobile] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[mobile] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[mobile] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[mobile] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[mobile] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[mobile] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[mobile] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[mobile] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[mobile] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[mobile] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[mobile] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[mobile] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[mobile] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[mobile] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[mobile] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[mobile] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[mobile] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[mobile] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[mobile] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[mobile] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[mobile] log: CodeReloadManager initialized
+
+[mobile] log: Input System module state changed to: Initialized.
+
+[mobile] log: [Physics::Module] Initialized fallback backend.
+
+[mobile] log: [Physics::Module] Id: 0xdecafbad
+
+[mobile] log: Loading player data from data.unity3d
+
+[mobile] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[mobile] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[mobile] log: Creating WebGL 2.0 context.
+[mobile] log: Renderer: WebKit WebGL
+
+[mobile] log: Vendor:   WebKit
+
+[mobile] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[mobile] log: GLES:     3
+
+[mobile] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[mobile] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[mobile] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[mobile] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[mobile] log: [Physics::Module] Name: PhysX
+
+[mobile] log: [Physics::Module] Id: 0xf2b8ea05
+
+[mobile] log: [Physics::Module] SDK Version: 4.1.2
+
+[mobile] log: [Physics::Module] Integration Version: 1.0.0
+
+[mobile] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[mobile] log: Input System initialize...
+
+[mobile] log: UnloadTime: 0.000000 ms
+
+[mobile] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[mobile] log: Audio context resumed after 0.169 seconds.
+[mobile] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[mobile] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[mobile] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[mobile] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[mobile] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[mobile] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[mobile] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[mobile] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[mobile] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[mobile] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[mobile] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[mobile] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[mobile] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[mobile] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[mobile] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[mobile] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[mobile] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[mobile] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[mobile] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[mobile] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[mobile] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[mobile] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[mobile] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[mobile] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[mobile] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[mobile] log: CodeReloadManager initialized
+
+[mobile] log: Input System module state changed to: Initialized.
+
+[mobile] log: [Physics::Module] Initialized fallback backend.
+
+[mobile] log: [Physics::Module] Id: 0xdecafbad
+
+[mobile] log: Loading player data from data.unity3d
+
+[mobile] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[mobile] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[mobile] log: Creating WebGL 2.0 context.
+[mobile] log: Renderer: WebKit WebGL
+
+[mobile] log: Vendor:   WebKit
+
+[mobile] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[mobile] log: GLES:     3
+
+[mobile] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[mobile] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[mobile] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[mobile] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[mobile] log: [Physics::Module] Name: PhysX
+
+[mobile] log: [Physics::Module] Id: 0xf2b8ea05
+
+[mobile] log: [Physics::Module] SDK Version: 4.1.2
+
+[mobile] log: [Physics::Module] Integration Version: 1.0.0
+
+[mobile] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[mobile] log: Input System initialize...
+
+[mobile] log: UnloadTime: 0.000000 ms
+
+[mobile] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[mobile] log: Audio context resumed after 0.158 seconds.
+[mobile] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[mobile] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[mobile] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[mobile] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[mobile] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[mobile] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[mobile] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[mobile] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[mobile] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[mobile] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[mobile] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[mobile] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[mobile] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[mobile] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[mobile] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[mobile] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[mobile] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[mobile] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[mobile] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[mobile] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[mobile] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[mobile] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[mobile] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[mobile] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[mobile] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[mobile] log: CodeReloadManager initialized
+
+[mobile] log: Input System module state changed to: Initialized.
+
+[mobile] log: [Physics::Module] Initialized fallback backend.
+
+[mobile] log: [Physics::Module] Id: 0xdecafbad
+
+[mobile] log: Loading player data from data.unity3d
+
+[mobile] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[mobile] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[mobile] log: Creating WebGL 2.0 context.
+[mobile] log: Renderer: WebKit WebGL
+
+[mobile] log: Vendor:   WebKit
+
+[mobile] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[mobile] log: GLES:     3
+
+[mobile] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[mobile] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[mobile] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[mobile] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[mobile] log: [Physics::Module] Name: PhysX
+
+[mobile] log: [Physics::Module] Id: 0xf2b8ea05
+
+[mobile] log: [Physics::Module] SDK Version: 4.1.2
+
+[mobile] log: [Physics::Module] Integration Version: 1.0.0
+
+[mobile] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[mobile] log: Input System initialize...
+
+[mobile] log: UnloadTime: 0.000000 ms
+
+[mobile] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[mobile] log: Audio context resumed after 0.162 seconds.
+[mobile] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[mobile] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[mobile] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[mobile] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[mobile] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[mobile] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[mobile] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[mobile] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[mobile] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[mobile] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[mobile] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[mobile] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[mobile] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[mobile] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[mobile] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[mobile] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[mobile] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[mobile] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[mobile] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[mobile] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[mobile] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[mobile] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[mobile] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[mobile] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[mobile] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[mobile] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[mobile] log: CodeReloadManager initialized
+
+[mobile] log: Input System module state changed to: Initialized.
+
+[mobile] log: [Physics::Module] Initialized fallback backend.
+
+[mobile] log: [Physics::Module] Id: 0xdecafbad
+
+[mobile] log: Loading player data from data.unity3d
+
+[mobile] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[mobile] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[mobile] log: Creating WebGL 2.0 context.
+[mobile] log: Renderer: WebKit WebGL
+
+[mobile] log: Vendor:   WebKit
+
+[mobile] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[mobile] log: GLES:     3
+
+[mobile] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[mobile] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[mobile] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[mobile] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[mobile] log: [Physics::Module] Name: PhysX
+
+[mobile] log: [Physics::Module] Id: 0xf2b8ea05
+
+[mobile] log: [Physics::Module] SDK Version: 4.1.2
+
+[mobile] log: [Physics::Module] Integration Version: 1.0.0
+
+[mobile] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[mobile] log: Input System initialize...
+
+[mobile] log: UnloadTime: 0.000000 ms
+
+[mobile] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[mobile] log: Audio context resumed after 0.169 seconds.
+[mobile] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: CodeReloadManager initialized
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: Input System module state changed to: Initialized.
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: [Physics::Module] Initialized fallback backend.
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: [Physics::Module] Id: 0xdecafbad
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: Loading player data from data.unity3d
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: Creating WebGL 2.0 context.
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: Renderer: WebKit WebGL
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: Vendor:   WebKit
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: GLES:     3
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: [Physics::Module] Name: PhysX
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: [Physics::Module] Id: 0xf2b8ea05
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: [Physics::Module] SDK Version: 4.1.2
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: [Physics::Module] Integration Version: 1.0.0
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: Input System initialize...
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: UnloadTime: 0.600001 ms
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: Audio context resumed after 0.355 seconds.
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: [UnityMemory] Configuration Parameters - Can be set up in boot.config
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-bucket-allocator-granularity=16"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-bucket-allocator-bucket-count=8"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-bucket-allocator-block-size=4194304"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-bucket-allocator-block-count=1"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-main-allocator-block-size=16777216"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-thread-allocator-block-size=16777216"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-main-allocator-mimalloc-enabled=1"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-gfx-main-allocator-block-size=16777216"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-gfx-thread-allocator-block-size=16777216"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-cache-allocator-block-size=4194304"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-typetree-allocator-block-size=2097152"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-profiler-bucket-allocator-granularity=16"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-profiler-bucket-allocator-bucket-count=8"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-profiler-bucket-allocator-block-size=4194304"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-profiler-bucket-allocator-block-count=1"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-profiler-allocator-block-size=16777216"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-profiler-editor-allocator-block-size=1048576"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-temp-allocator-size-main=4194304"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-job-temp-allocator-block-size=2097152"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-job-temp-allocator-block-size-background=1048576"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-temp-allocator-size-background-worker=32768"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-allocator-temp-initial-block-size-main=262144"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-allocator-temp-initial-block-size-worker=262144"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-temp-allocator-size-audio-worker=65536"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-entities-archetype-allocator-budget=16777216"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-entities-query-allocator-budget=16777216"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:     "memorysetup-remapper-allocator-initial-capacity=32768"
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: CodeReloadManager initialized
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: Input System module state changed to: Initialized.
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: [Physics::Module] Initialized fallback backend.
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: [Physics::Module] Id: 0xdecafbad
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: Loading player data from data.unity3d
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: Initialize engine version: 6000.7.0f1 (ea2b73bb28cf)
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: [EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: Creating WebGL 2.0 context.
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: Renderer: WebKit WebGL
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: Vendor:   WebKit
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: Version:  OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: GLES:     3
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log:  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic NV_shader_noperspective_interpolation OES_texture_float_linear WEBGL_clip_cull_distance WEBGL_compressed_texture_astc WEBGL_compressed_texture_etc WEBGL_compressed_texture_etc1 WEBGL_compressed_texture_s3tc WEBGL_compressed_texture_s3tc_srgb WEBGL_debug_renderer_info WEBGL_debug_shaders WEBGL_lose_context WEBGL_multi_draw WEBGL_polygon_mode GL_EXT_clip_control GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_depth_clamp GL_EXT_disjoint_timer_query_webgl2 GL_EXT_float_blend GL_EXT_polygon_offset_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_NV_shader_noperspective_interpolation GL_OES_texture_float_linear GL_WEBGL_clip_cull_distance GL_WEBGL_co
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: mpressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb GL_WEBGL_debug_renderer_info GL_WEBGL_debug_shaders GL_WEBGL_lose_context GL_WEBGL_multi_draw GL_WEBGL_polygon_mode
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: OPENGL LOG: Creating OpenGL ES 3.0 graphics device ; Context level  <OpenGL ES 3.0> ; Context handle 1
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: [Physics::Module] Selected backend (deferred post-plugins).
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: [Physics::Module] Name: PhysX
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: [Physics::Module] Id: 0xf2b8ea05
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: [Physics::Module] SDK Version: 4.1.2
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: [Physics::Module] Integration Version: 1.0.0
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: [Physics::Module] Threading Mode: Single-Threaded
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: Input System initialize...
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: UnloadTime: 0.800000 ms
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: MocapLibrary: 9 mocap clips (6 move groups) at 60 fps.
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: Audio context resumed after 0.634 seconds.
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: Online: started in room 'ci' as controller 0
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=host] log: LocalInputReader: keyboard=True, gamepads=0
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: [UnityCache] 'http://localhost:8080/Build/soccer-game.data' successfully downloaded and stored in the browser cache
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: Online: started in room 'ci' as controller 1
+
+[online=1&room=ci&arena=fire&bot=1&low=1&side=guest] log: LocalInputReader: keyboard=True, gamepads=0
+
