@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>نار ضد ثلج</title>
+<meta name="claude:search" content="Playable browser trial of an original 3v3 arcade soccer game, Fire vs Ice, with touch controls for phones and keyboard on a computer. Two teams of three painted characters play in a volcano or a glacier arena, against the computer or two on one screen. Full-screen game canvas with a loading poster and a small frames-per-second readout. Also: arcade football, street soccer brawler, Unity WebGL game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#0b0a16;color:#fff;font:16px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif}
+#stage,#unity-canvas{position:fixed;inset:0;width:100%;height:100%;height:100dvh}
+#unity-canvas{display:block;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;outline:0;background:#0b0a16}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;background:#0b0a16 url(cover.jpg) center 30%/cover no-repeat;z-index:3}
+#load[hidden],#turn[hidden],#fail[hidden]{display:none}
+#box{padding:72px max(24px,env(safe-area-inset-left)) calc(28px + env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-right));background:linear-gradient(transparent,#0b0a16 55%)}
+#bar{height:10px;border-radius:5px;background:#ffffff2e;overflow:hidden;direction:ltr}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#ff6a1f,#ffd23a 48%,#7fd4ff 52%,#38aaff)}
+#msg{margin:10px 0 0;font-weight:600}
+#sub{margin:2px 0 0;color:#cfd3e6;font-size:14px}
+#fail{margin:10px 0 0;color:#ffb4a8}
+#fps{position:fixed;z-index:2;right:calc(60px + env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));padding:2px 8px;border-radius:6px;background:#0b0a16a6;font:600 13px/1.6 ui-monospace,monospace;direction:ltr;pointer-events:none}
+#full{position:fixed;z-index:2;right:calc(8px + env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));width:44px;height:44px;border:0;border-radius:8px;background:#0b0a16a6;color:#fff;font-size:20px}
+#turn{position:fixed;z-index:4;inset:auto 16px 16px;padding:12px 16px;border-radius:10px;background:#ffd23a;color:#1a1206;font-weight:700;text-align:center;border:0;font-size:16px;font-family:inherit}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas></div>
+<div id="load"><div id="box">
+  <div id="bar"><div id="fill"></div></div>
+  <p id="msg">تنزل اللعبة…</p>
+  <p id="sub">31 ميجا تقريباً، والأفضل تفتحها على واي فاي.</p>
+  <p id="fail" hidden></p>
+</div></div>
+<div id="fps" hidden>-- fps</div>
+<button id="full" aria-label="ملء الشاشة" hidden>⛶</button>
+<button id="turn" hidden>لف الجوال بالعرض عشان تلعب مرتاح</button>
+<script>
+{
+  // Chrome's new stack switching breaks this engine version's touch handler (each tap throws a SuspendError).
+  // Without these two the engine falls back to its older path, the one Safari uses.
+  try { delete WebAssembly.promising; delete WebAssembly.Suspending; } catch (e) { console.warn(e); }
+
+  const $ = (id) => document.getElementById(id);
+  // Files are stored gzipped (31 MB in place of 64) and unpacked here on the way to the engine.
+  const packed = {
+    'soccer-game.data': { size: 29477786, type: 'application/octet-stream' },
+    'soccer-game.wasm': { size: 33892734, type: 'application/wasm' },
+  };
+  const realFetch = window.fetch.bind(window);
+  window.fetch = async (input, init) => {
+    const url = typeof input === 'string' ? input : input.url || String(input);
+    const name = url.split('/').pop().split('?')[0];
+    const p = packed[name];
+    if (!p) return realFetch(input, init);
+    const headers = { 'Content-Type': p.type, 'Content-Length': String(p.size) };
+    if (init && init.method === 'HEAD') return new Response(null, { headers });
+    const res = await realFetch('Build/' + name + '.gz');
+    if (!res.ok) throw new Error(name + ': ' + res.status);
+    // Some hosts already unpack .gz for the browser: look at the first two bytes.
+    const reader = res.body.getReader();
+    const first = await reader.read();
+    const gz = first.value && first.value[0] === 0x1f && first.value[1] === 0x8b;
+    let stream = new ReadableStream({
+      start(c) { if (first.value) c.enqueue(first.value); if (first.done) c.close(); },
+      async pull(c) { const r = await reader.read(); if (r.done) c.close(); else c.enqueue(r.value); },
+    });
+    if (gz) stream = stream.pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream, { headers });
+  };
+
+  const fail = (m) => { $('load').hidden = false; $('fail').hidden = false; $('fail').textContent = 'ما اشتغلت اللعبة: ' + m; };
+  const phone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && matchMedia('(pointer:coarse)').matches);
+  const canvas = $('unity-canvas');
+  const config = {
+    arguments: [], dataUrl: 'Build/soccer-game.data', frameworkUrl: 'Build/soccer-game.framework.js', codeUrl: 'Build/soccer-game.wasm',
+    streamingAssetsUrl: 'StreamingAssets', companyName: 'DefaultCompany', productName: 'unity', productVersion: '1.0',
+    showBanner: (m, type) => { if (type === 'error') fail(m); else console.warn(m); },
+  };
+  if (phone) config.devicePixelRatio = Math.min(window.devicePixelRatio, 1.5);
+
+  const turn = () => { $('turn').hidden = !(phone && $('load').hidden && innerHeight > innerWidth); };
+  addEventListener('resize', turn);
+  $('turn').onclick = () => { $('turn').remove(); removeEventListener('resize', turn); };
+
+  const measure = () => {
+    let n = 0, t0 = performance.now();
+    $('fps').hidden = false;
+    const tick = (t) => {
+      n++;
+      if (t - t0 >= 1000) { $('fps').textContent = Math.round(n * 1000 / (t - t0)) + ' fps'; n = 0; t0 = t; }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+
+  if (document.fullscreenEnabled) {
+    $('full').onclick = async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else { await document.documentElement.requestFullscreen(); await screen.orientation?.lock?.('landscape'); }
+      } catch (e) { console.warn('fullscreen', e); }
+    };
+  }
+
+  if (typeof DecompressionStream === 'undefined') fail('المتصفح قديم، حدّثه وجرب مرة ثانية.');
+  else {
+    const s = document.createElement('script');
+    s.src = 'Build/soccer-game.loader.js';
+    s.onerror = () => fail('ملف التشغيل ما نزل.');
+    s.onload = () => createUnityInstance(canvas, config, (p) => {
+      $('fill').style.width = Math.round(p * 100) + '%';
+      $('msg').textContent = p < 0.9 ? 'تنزل اللعبة… ' + Math.round(p * 100) + '%' : 'تجهز الملعب…';
+    }).then(() => {
+      $('load').hidden = true;
+      if (document.fullscreenEnabled) $('full').hidden = false;
+      measure(); turn();
+      console.log('GAME_READY');
+    }).catch((m) => fail(String(m && m.message || m)));
+    document.body.appendChild(s);
+  }
+}
+</script>
+</body>
+</html>

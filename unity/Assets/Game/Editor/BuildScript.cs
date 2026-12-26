@@ -107,7 +107,12 @@ html,body{overscroll-behavior:none;background:#090d19}
   #unity-container,#unity-canvas{position:fixed!important;inset:0!important;transform:none!important;width:100%!important;height:100%!important;height:100dvh!important}
   #unity-footer{display:none}
 }
-</style>";
+</style>
+<script>
+// Chrome's stack switching (JSPI) breaks this engine version's touch handler: every tap throws a SuspendError.
+// Without these two the engine uses its older path, the one Safari uses. Remove once Unity fixes it.
+try { delete WebAssembly.promising; delete WebAssembly.Suspending; } catch (e) { console.warn(e); }
+</script>";
             html = html.Replace("</head>", gameStyle + "</head>");
             File.WriteAllText(index, html);
             Debug.Log("Mobile viewport and touch surface configured.");
